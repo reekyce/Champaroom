@@ -22,7 +22,8 @@
     <div class="card border-0 shadow-sm">
         <div class="card-body p-4">
 
-            <form method="POST">
+            <form method="POST"
+                  enctype="multipart/form-data">
 
                 <input type="hidden" name="csrf_token"
                        value="{{ csrf_token() }}">
@@ -148,6 +149,113 @@
                                   placeholder="Enter address">{{ request.form.get('address', tenant.address or '') }}</textarea>
                     </div>
 
+                    <!-- ID CARD FRONT IMAGE -->
+                    <div class="col-12">
+
+                        <hr class="my-2">
+
+                        <label class="form-label fw-semibold">
+                            ID Card Front Image
+                        </label>
+
+                        <!-- Existing Image -->
+                        {% if tenant.id_card_front %}
+
+                        <div id="existingIdCardContainer"
+                             class="mb-3">
+
+                            <p class="small text-muted mb-2">
+                                Current ID card image
+                            </p>
+
+                            <div class="card border"
+                                 style="max-width: 420px;">
+
+                                <div class="card-body text-center">
+
+                                    <img src="{{ url_for('static', filename=tenant.id_card_front) }}"
+                                         alt="Current ID Card"
+                                         class="img-fluid rounded"
+                                         style="max-height: 250px; object-fit: contain;">
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        {% else %}
+
+                        <div id="noExistingImage"
+                             class="alert alert-light border small">
+                            <i class="bi bi-info-circle me-1"></i>
+                            No ID card image uploaded yet.
+                        </div>
+
+                        {% endif %}
+
+                        <!-- Upload Replacement -->
+                        <input type="file"
+                               name="id_card_front"
+                               id="id_card_front"
+                               class="form-control"
+                               accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+
+                        <small class="text-muted d-block mt-2">
+                            Select a new image to replace the current one.
+                            Leave empty to keep the existing image.
+                            JPG or PNG only. Maximum size: 5 MB.
+                        </small>
+
+                        <!-- New Image Preview -->
+                        <div id="idCardPreviewContainer"
+                             class="mt-3 d-none">
+
+                            <div class="card border"
+                                 style="max-width: 420px;">
+
+                                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+
+                                    <span class="fw-semibold small">
+                                        <i class="bi bi-image me-1"></i>
+                                        New Image Preview
+                                    </span>
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            id="removeIdCard">
+
+                                        <i class="bi bi-x-lg me-1"></i>
+                                        Cancel Replacement
+
+                                    </button>
+
+                                </div>
+
+                                <div class="card-body text-center">
+
+                                    <img id="idCardPreview"
+                                         src=""
+                                         alt="New ID Card Preview"
+                                         class="img-fluid rounded"
+                                         style="max-height: 250px; object-fit: contain;">
+
+                                    <div id="idCardFileName"
+                                         class="small text-muted mt-2">
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div id="idCardError"
+                             class="text-danger small mt-2 d-none">
+                        </div>
+
+                    </div>
+
                 </div>
 
                 <hr class="my-4">
@@ -172,5 +280,108 @@
     </div>
 
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const fileInput = document.getElementById("id_card_front");
+    const previewContainer = document.getElementById("idCardPreviewContainer");
+    const previewImage = document.getElementById("idCardPreview");
+    const fileName = document.getElementById("idCardFileName");
+    const removeButton = document.getElementById("removeIdCard");
+    const errorMessage = document.getElementById("idCardError");
+
+    const maxSize = 5 * 1024 * 1024;
+    const allowedTypes = ["image/jpeg", "image/png"];
+
+    let previewUrl = null;
+
+    function clearPreview() {
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+        }
+
+        previewImage.src = "";
+        fileName.textContent = "";
+
+        previewContainer.classList.add("d-none");
+    }
+
+    function showError(message) {
+
+        errorMessage.textContent = message;
+        errorMessage.classList.remove("d-none");
+    }
+
+    function clearError() {
+
+        errorMessage.textContent = "";
+        errorMessage.classList.add("d-none");
+    }
+
+    fileInput.addEventListener("change", function () {
+
+        clearPreview();
+        clearError();
+
+        const file = this.files[0];
+
+        if (!file) return;
+
+        if (!allowedTypes.includes(file.type)) {
+
+            showError("Please select a JPG or PNG image.");
+            this.value = "";
+            return;
+        }
+
+        if (file.size > maxSize) {
+
+            showError("Image size must not exceed 5 MB.");
+            this.value = "";
+            return;
+        }
+
+        if (file.size === 0) {
+
+            showError("The selected image is empty.");
+            this.value = "";
+            return;
+        }
+
+        previewUrl = URL.createObjectURL(file);
+
+        previewImage.src = previewUrl;
+        fileName.textContent = file.name;
+
+        previewContainer.classList.remove("d-none");
+    });
+
+    removeButton.addEventListener("click", function () {
+
+        fileInput.value = "";
+
+        clearPreview();
+        clearError();
+
+    });
+
+    fileInput.form.addEventListener("reset", function () {
+
+        setTimeout(function () {
+
+            fileInput.value = "";
+
+            clearPreview();
+            clearError();
+
+        }, 0);
+
+    });
+
+});
+</script>
 
 {% endblock %}

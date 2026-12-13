@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const summaryFloor = document.getElementById("summary_floor");
     const summaryRent = document.getElementById("summary_rent");
 
-    if (roomSelect) {
+    if (roomSelect && rentPreview && roomSummary) {
 
         function updateRoomInformation() {
 
@@ -31,11 +31,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const rent = selectedOption.dataset.rent || "0";
             const floor = selectedOption.dataset.floor || "";
-            const roomNumber = selectedOption.textContent.trim().split("-")[0].trim();
+
+            const roomNumber = selectedOption.textContent
+                .trim()
+                .split("-")[0]
+                .trim();
 
             const rentNumber = Number(rent);
 
-            rentPreview.value = "$" + rentNumber.toLocaleString(
+            const formattedRent = "$" + rentNumber.toLocaleString(
                 "en-US",
                 {
                     minimumFractionDigits: 2,
@@ -43,16 +47,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             );
 
-            summaryRoom.textContent = roomNumber;
-            summaryFloor.textContent = floor;
+            rentPreview.value = formattedRent;
 
-            summaryRent.textContent = "$" + rentNumber.toLocaleString(
-                "en-US",
-                {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                }
-            );
+            if (summaryRoom) {
+                summaryRoom.textContent = roomNumber;
+            }
+
+            if (summaryFloor) {
+                summaryFloor.textContent = floor;
+            }
+
+            if (summaryRent) {
+                summaryRent.textContent = formattedRent;
+            }
 
             roomSummary.hidden = false;
         }
@@ -73,73 +80,130 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const idCardInput = document.getElementById("id_card_front");
     const idCardPreview = document.getElementById("id_card_preview");
-    const previewContainer = document.getElementById("id_card_preview_container");
+
+    const previewContainer = document.getElementById(
+        "id_card_preview_container"
+    );
+
     const removeButton = document.getElementById("remove_id_card");
+
+    const idCardError = document.getElementById("id_card_error");
 
     if (idCardInput && idCardPreview && previewContainer) {
 
         let currentPreviewUrl = null;
 
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png"
+        ];
+
+        const maxSize = 5 * 1024 * 1024; // 5 MB
+
+        function clearPreview() {
+
+            idCardInput.value = "";
+            idCardPreview.src = "";
+
+            previewContainer.style.display = "none";
+
+            if (currentPreviewUrl) {
+                URL.revokeObjectURL(currentPreviewUrl);
+                currentPreviewUrl = null;
+            }
+        }
+
+        function showError(message) {
+
+            if (idCardError) {
+                idCardError.textContent = message;
+            } else {
+                alert(message);
+            }
+        }
+
         idCardInput.addEventListener("change", function () {
 
             const file = this.files[0];
 
-            if (!file) return;
+            if (idCardError) {
+                idCardError.textContent = "";
+            }
 
-            // Allowed image formats
-            const allowedTypes = [
-                "image/jpeg",
-                "image/png"
-            ];
+            if (!file) {
+                clearPreview();
+                return;
+            }
 
-            // Validate image format
+            // Validate image format.
             if (!allowedTypes.includes(file.type)) {
 
-                alert("Please select a JPG or PNG image.");
+                clearPreview();
 
-                this.value = "";
+                showError(
+                    "Please select a JPG or PNG image."
+                );
+
                 return;
             }
 
-            // Maximum image size: 5 MB
-            const maxSize = 5 * 1024 * 1024;
-
+            // Validate maximum image size.
             if (file.size > maxSize) {
 
-                alert("Image size must not exceed 5 MB.");
+                clearPreview();
 
-                this.value = "";
+                showError(
+                    "Image size must not exceed 5 MB."
+                );
+
                 return;
             }
 
-            // Clean up previous preview URL
+            // Remove previous preview URL.
             if (currentPreviewUrl) {
                 URL.revokeObjectURL(currentPreviewUrl);
+                currentPreviewUrl = null;
             }
 
-            // Display image preview
+            // Create new image preview.
             currentPreviewUrl = URL.createObjectURL(file);
 
             idCardPreview.src = currentPreviewUrl;
+
             previewContainer.style.display = "block";
         });
 
 
-        // Remove selected image
+        // Remove selected ID card image.
         if (removeButton) {
 
             removeButton.addEventListener("click", function () {
 
-                idCardInput.value = "";
+                clearPreview();
 
-                idCardPreview.src = "";
-
-                previewContainer.style.display = "none";
-
-                if (currentPreviewUrl) {
-                    URL.revokeObjectURL(currentPreviewUrl);
-                    currentPreviewUrl = null;
+                if (idCardError) {
+                    idCardError.textContent = "";
                 }
+            });
+        }
+
+
+        // Clear preview when the form is reset.
+        const bookingForm = idCardInput.closest("form");
+
+        if (bookingForm) {
+
+            bookingForm.addEventListener("reset", function () {
+
+                setTimeout(function () {
+
+                    clearPreview();
+
+                    if (idCardError) {
+                        idCardError.textContent = "";
+                    }
+
+                }, 0);
             });
         }
     }

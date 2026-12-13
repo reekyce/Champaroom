@@ -325,6 +325,20 @@ document.addEventListener("DOMContentLoaded", function () {
         }, 0);
     });
 
+    fileInput.form.addEventListener("submit", function (event) {
+    if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+
+        if (!allowedTypes.includes(file.type) ||
+            file.size === 0 ||
+            file.size > maxSize) {
+
+            event.preventDefault();
+            showError("Please select a valid JPG or PNG image under 5 MB.");
+        }
+    }
+});
+
 });
 </script>
 

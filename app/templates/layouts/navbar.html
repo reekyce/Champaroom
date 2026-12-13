@@ -14,27 +14,26 @@
             <i class="bi bi-list" id="sidebarToggleIcon"></i>
         </button>
 
-        <!-- LIVE GLOBAL SEARCH: ALL SCREEN SIZES -->
-        <div class="topbar-search"
-            id="globalSearch">
+        <!-- LIVE GLOBAL SEARCH -->
+        <div class="topbar-search" id="globalSearch">
 
             <i class="bi bi-search"></i>
 
             <input type="search"
-                id="globalSearchInput"
-                data-i18n-placeholder="navbar.search"
-                placeholder="Search rooms, tenants, bookings, invoices..."
-                aria-label="Search rooms, tenants, bookings and invoices"
-                aria-autocomplete="list"
-                aria-controls="globalSearchResults"
-                aria-expanded="false"
-                autocomplete="off">
+                   id="globalSearchInput"
+                   data-i18n-placeholder="navbar.search"
+                   placeholder="Search rooms, tenants, bookings, invoices..."
+                   aria-label="Search rooms, tenants, bookings and invoices"
+                   aria-autocomplete="list"
+                   aria-controls="globalSearchResults"
+                   aria-expanded="false"
+                   autocomplete="off">
 
             <!-- SEARCH RESULTS -->
             <div class="global-search-results"
-                id="globalSearchResults"
-                role="listbox"
-                hidden>
+                 id="globalSearchResults"
+                 role="listbox"
+                 hidden>
             </div>
         </div>
     </div>
@@ -190,7 +189,7 @@
             </ul>
         </div>
 
-        <!-- PROFILE -->
+        <!-- PROFILE DROPDOWN -->
         <div class="dropdown profile-dropdown">
 
             <button class="profile-trigger"
@@ -212,6 +211,7 @@
 
             <ul class="dropdown-menu dropdown-menu-end profile-menu">
 
+                <!-- USER INFORMATION -->
                 <li class="profile-menu-heading">
                     <strong>{{ current_user.full_name or current_user.username }}</strong>
                     <small>{{ current_user.username }}</small>
@@ -219,15 +219,18 @@
 
                 <li><hr class="dropdown-divider"></li>
 
+                <!-- MY PROFILE -->
                 <li>
-                    <span class="dropdown-item-text">
-                        <i class="bi bi-shield-check me-2"></i>
-                        {{ current_user.role }}
-                    </span>
+                    <a class="dropdown-item"
+                       href="{{ url_for('my_profile.index') }}">
+                        <i class="bi bi-person-circle me-2"></i>
+                        <span data-i18n="navbar.my_profile">My Profile</span>
+                    </a>
                 </li>
 
                 <li><hr class="dropdown-divider"></li>
 
+                <!-- SIGN OUT -->
                 <li>
                     <form method="POST"
                           action="{{ url_for('auth.logout') }}">

@@ -8,12 +8,6 @@
 {% set settings = active_template.customization_data or {} if active_template else {} %}
 {% set current_design = design_key|default('modern') %}
 
-{% set logo_url = url_for('static', filename=active_template.logo_path) if active_template and active_template.logo_path else '' %}
-{% set usd_qr_path = settings.get('usd_qr_path', '') %}
-{% set khr_qr_path = settings.get('khr_qr_path', '') %}
-{% set usd_qr_url = url_for('static', filename=usd_qr_path) if usd_qr_path else '' %}
-{% set khr_qr_url = url_for('static', filename=khr_qr_path) if khr_qr_path else '' %}
-
 <link rel="stylesheet"
       href="{{ url_for('static', filename='css/invoice_customize.css') }}">
 
@@ -24,7 +18,6 @@
 
     <!-- PAGE HEADER -->
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-
         <div>
             <h2 class="mb-1">
                 {% if active_template %}
@@ -44,7 +37,6 @@
             <i class="bi bi-arrow-left me-1"></i>
             Back to Templates
         </a>
-
     </div>
 
     <!-- CUSTOMIZATION FORM -->
@@ -66,9 +58,7 @@
 
         <!-- MOBILE VIEW SWITCHER -->
         <div class="mobile-preview-switch d-lg-none mb-3">
-
             <div class="btn-group w-100" role="group">
-
                 <button type="button"
                         class="btn btn-primary active"
                         id="mobileEditButton">
@@ -82,9 +72,7 @@
                     <i class="bi bi-eye me-1"></i>
                     Preview
                 </button>
-
             </div>
-
         </div>
 
         <div class="row g-4">
@@ -97,14 +85,12 @@
 
                     <!-- TEMPLATE INFORMATION -->
                     <div class="customize-section">
-
                         <h5>
                             <i class="bi bi-file-earmark-text me-2"></i>
                             Template Information
                         </h5>
 
                         <div class="mb-3">
-
                             <label for="templateName" class="form-label">
                                 Template Name
                             </label>
@@ -116,21 +102,17 @@
                                    value="{{ active_template.template_name if active_template else 'My Invoice Template' }}"
                                    maxlength="100"
                                    required>
-
                         </div>
-
                     </div>
 
                     <!-- BUSINESS INFORMATION -->
                     <div class="customize-section">
-
                         <h5>
                             <i class="bi bi-building me-2"></i>
                             Business Information
                         </h5>
 
                         <div class="mb-3">
-
                             <label for="businessName" class="form-label">
                                 Business Name
                             </label>
@@ -141,11 +123,9 @@
                                    name="business_name"
                                    value="{{ active_template.business_name or '' if active_template else '' }}"
                                    placeholder="Enter business name">
-
                         </div>
 
                         <div class="mb-3">
-
                             <label for="businessAddress" class="form-label">
                                 Business Address
                             </label>
@@ -155,13 +135,10 @@
                                       name="business_address"
                                       rows="2"
                                       placeholder="Enter business address">{{ active_template.business_address or '' if active_template else '' }}</textarea>
-
                         </div>
 
                         <div class="row g-3">
-
                             <div class="col-md-6">
-
                                 <label for="businessPhone" class="form-label">
                                     Phone Number
                                 </label>
@@ -172,11 +149,9 @@
                                        name="business_phone"
                                        value="{{ active_template.business_phone or '' if active_template else '' }}"
                                        placeholder="012 345 678">
-
                             </div>
 
                             <div class="col-md-6">
-
                                 <label for="businessEmail" class="form-label">
                                     Email
                                 </label>
@@ -187,13 +162,11 @@
                                        name="business_email"
                                        value="{{ active_template.business_email or '' if active_template else '' }}"
                                        placeholder="example@email.com">
-
                             </div>
-
                         </div>
 
+                        <!-- BUSINESS LOGO -->
                         <div class="mt-3">
-
                             <label for="businessLogo" class="form-label">
                                 Business Logo
                             </label>
@@ -209,37 +182,34 @@
                             </div>
 
                             {% if logo_url %}
-                                <div class="mt-3">
+                                <div class="mt-3" id="currentLogoContainer">
                                     <img src="{{ logo_url }}"
                                          alt="Current Business Logo"
-                                         style="max-width:150px; max-height:100px; object-fit:contain;">
+                                         id="currentBusinessLogo"
+                                         style="max-width:150px; max-height:100px; object-fit:contain;"
+                                         onerror="this.closest('#currentLogoContainer').style.display='none';">
 
                                     <div class="form-text">
                                         Current logo. Upload another image to replace it.
                                     </div>
                                 </div>
                             {% endif %}
-
                         </div>
-
                     </div>
 
                     <!-- DESIGN SETTINGS -->
                     <div class="customize-section">
-
                         <h5>
                             <i class="bi bi-palette me-2"></i>
                             Design Settings
                         </h5>
 
                         <div class="mb-3">
-
                             <label for="primaryColor" class="form-label">
                                 Primary Color
                             </label>
 
                             <div class="d-flex align-items-center gap-3">
-
                                 <input type="color"
                                        class="form-control form-control-color live-input"
                                        id="primaryColor"
@@ -249,13 +219,10 @@
                                 <span id="colorValue">
                                     {{ selected_primary_color|default('#800000') }}
                                 </span>
-
                             </div>
-
                         </div>
 
                         <div class="mb-3">
-
                             <label for="invoiceLanguage" class="form-label">
                                 Invoice Language
                             </label>
@@ -278,13 +245,10 @@
                                     {% if active_template and active_template.language == 'both' %}selected{% endif %}>
                                     English + Khmer
                                 </option>
-
                             </select>
-
                         </div>
 
                         <div class="mb-3">
-
                             <label for="footerText" class="form-label">
                                 Footer Message
                             </label>
@@ -293,14 +257,11 @@
                                       id="footerText"
                                       name="footer_text"
                                       rows="2">{{ settings.get('footer_text', 'Thank you for choosing us.') }}</textarea>
-
                         </div>
-
                     </div>
 
                     <!-- PAYMENT QR CODES -->
                     <div class="customize-section">
-
                         <h5>
                             <i class="bi bi-qr-code me-2"></i>
                             Payment QR Codes
@@ -312,16 +273,13 @@
 
                         <!-- USD QR -->
                         <div class="qr-upload-card mb-3">
-
                             <div class="d-flex justify-content-between align-items-center mb-2">
-
                                 <label for="usdQrCode"
                                        class="form-label fw-semibold mb-0">
                                     USD Payment QR Code
                                 </label>
 
                                 <div class="form-check form-switch">
-
                                     <input class="form-check-input live-toggle"
                                            type="checkbox"
                                            id="showUsdQr"
@@ -333,9 +291,7 @@
                                            for="showUsdQr">
                                         Show
                                     </label>
-
                                 </div>
-
                             </div>
 
                             <input type="file"
@@ -353,9 +309,10 @@
 
                                 <img id="usdQrPreview"
                                      class="qr-preview-image"
-                                     src="{{ usd_qr_url }}"
+                                     src="{{ usd_qr_url or '' }}"
                                      alt="USD Payment QR Code Preview"
-                                     {% if not usd_qr_url %}hidden{% endif %}>
+                                     {% if not usd_qr_url %}hidden{% endif %}
+                                     onerror="this.hidden=true; document.getElementById('usdQrEmpty').hidden=false;">
 
                                 <span class="qr-empty-text"
                                       id="usdQrEmpty"
@@ -363,7 +320,6 @@
                                     <i class="bi bi-qr-code fs-2"></i>
                                     <span>No USD QR code uploaded</span>
                                 </span>
-
                             </div>
 
                             {% if usd_qr_url %}
@@ -371,21 +327,17 @@
                                     Current USD QR code. Upload another image to replace it.
                                 </div>
                             {% endif %}
-
                         </div>
 
                         <!-- KHR QR -->
                         <div class="qr-upload-card">
-
                             <div class="d-flex justify-content-between align-items-center mb-2">
-
                                 <label for="khrQrCode"
                                        class="form-label fw-semibold mb-0">
                                     KHR Payment QR Code
                                 </label>
 
                                 <div class="form-check form-switch">
-
                                     <input class="form-check-input live-toggle"
                                            type="checkbox"
                                            id="showKhrQr"
@@ -397,9 +349,7 @@
                                            for="showKhrQr">
                                         Show
                                     </label>
-
                                 </div>
-
                             </div>
 
                             <input type="file"
@@ -417,9 +367,10 @@
 
                                 <img id="khrQrPreview"
                                      class="qr-preview-image"
-                                     src="{{ khr_qr_url }}"
+                                     src="{{ khr_qr_url or '' }}"
                                      alt="KHR Payment QR Code Preview"
-                                     {% if not khr_qr_url %}hidden{% endif %}>
+                                     {% if not khr_qr_url %}hidden{% endif %}
+                                     onerror="this.hidden=true; document.getElementById('khrQrEmpty').hidden=false;">
 
                                 <span class="qr-empty-text"
                                       id="khrQrEmpty"
@@ -427,7 +378,6 @@
                                     <i class="bi bi-qr-code fs-2"></i>
                                     <span>No KHR QR code uploaded</span>
                                 </span>
-
                             </div>
 
                             {% if khr_qr_url %}
@@ -435,14 +385,11 @@
                                     Current KHR QR code. Upload another image to replace it.
                                 </div>
                             {% endif %}
-
                         </div>
-
                     </div>
 
                     <!-- INVOICE INFORMATION -->
                     <div class="customize-section">
-
                         <h5>
                             <i class="bi bi-eye me-2"></i>
                             Invoice Information
@@ -454,108 +401,35 @@
 
                         <div class="visible-field-list">
 
-                            <div class="form-check">
+                            {% set visible_fields = [
+                                ('show_tenant_phone', 'showTenantPhone', 'Tenant Phone Number'),
+                                ('show_tenant_address', 'showTenantAddress', 'Tenant Address'),
+                                ('show_room_number', 'showRoomNumber', 'Room Number'),
+                                ('show_payment_status', 'showPaymentStatus', 'Payment Status'),
+                                ('show_paid_amount', 'showPaidAmount', 'Paid Amount'),
+                                ('show_balance', 'showBalance', 'Remaining Balance')
+                            ] %}
 
-                                <input class="form-check-input live-toggle"
-                                       type="checkbox"
-                                       id="showTenantPhone"
-                                       name="show_tenant_phone"
-                                       value="1"
-                                       {% if settings.get('show_tenant_phone', true) %}checked{% endif %}>
+                            {% for field_name, field_id, field_label in visible_fields %}
+                                <div class="form-check">
+                                    <input class="form-check-input live-toggle"
+                                           type="checkbox"
+                                           id="{{ field_id }}"
+                                           name="{{ field_name }}"
+                                           value="1"
+                                           {% if settings.get(field_name, true) %}checked{% endif %}>
 
-                                <label class="form-check-label"
-                                       for="showTenantPhone">
-                                    Tenant Phone Number
-                                </label>
-
-                            </div>
-
-                            <div class="form-check">
-
-                                <input class="form-check-input live-toggle"
-                                       type="checkbox"
-                                       id="showTenantAddress"
-                                       name="show_tenant_address"
-                                       value="1"
-                                       {% if settings.get('show_tenant_address', true) %}checked{% endif %}>
-
-                                <label class="form-check-label"
-                                       for="showTenantAddress">
-                                    Tenant Address
-                                </label>
-
-                            </div>
-
-                            <div class="form-check">
-
-                                <input class="form-check-input live-toggle"
-                                       type="checkbox"
-                                       id="showRoomNumber"
-                                       name="show_room_number"
-                                       value="1"
-                                       {% if settings.get('show_room_number', true) %}checked{% endif %}>
-
-                                <label class="form-check-label"
-                                       for="showRoomNumber">
-                                    Room Number
-                                </label>
-
-                            </div>
-
-                            <div class="form-check">
-
-                                <input class="form-check-input live-toggle"
-                                       type="checkbox"
-                                       id="showPaymentStatus"
-                                       name="show_payment_status"
-                                       value="1"
-                                       {% if settings.get('show_payment_status', true) %}checked{% endif %}>
-
-                                <label class="form-check-label"
-                                       for="showPaymentStatus">
-                                    Payment Status
-                                </label>
-
-                            </div>
-
-                            <div class="form-check">
-
-                                <input class="form-check-input live-toggle"
-                                       type="checkbox"
-                                       id="showPaidAmount"
-                                       name="show_paid_amount"
-                                       value="1"
-                                       {% if settings.get('show_paid_amount', true) %}checked{% endif %}>
-
-                                <label class="form-check-label"
-                                       for="showPaidAmount">
-                                    Paid Amount
-                                </label>
-
-                            </div>
-
-                            <div class="form-check">
-
-                                <input class="form-check-input live-toggle"
-                                       type="checkbox"
-                                       id="showBalance"
-                                       name="show_balance"
-                                       value="1"
-                                       {% if settings.get('show_balance', true) %}checked{% endif %}>
-
-                                <label class="form-check-label"
-                                       for="showBalance">
-                                    Remaining Balance
-                                </label>
-
-                            </div>
+                                    <label class="form-check-label"
+                                           for="{{ field_id }}">
+                                        {{ field_label }}
+                                    </label>
+                                </div>
+                            {% endfor %}
 
                         </div>
-
                     </div>
 
                 </div>
-
             </div>
 
             <!-- RIGHT: LIVE PREVIEW -->
@@ -563,11 +437,8 @@
                  id="invoicePreviewColumn">
 
                 <div class="invoice-preview-panel">
-
                     <div class="preview-toolbar">
-
                         <div>
-
                             <h5 class="mb-1">
                                 Live Preview
                             </h5>
@@ -576,11 +447,9 @@
                                   id="previewDesignName">
                                 {{ current_design|capitalize }} Invoice Design
                             </span>
-
                         </div>
 
                         <div class="d-flex align-items-center gap-2">
-
                             <button type="button"
                                     class="btn btn-outline-secondary btn-sm d-lg-none"
                                     id="backToEditButton">
@@ -594,9 +463,7 @@
                                 <i class="bi bi-printer me-1"></i>
                                 Print Preview
                             </button>
-
                         </div>
-
                     </div>
 
                     <div class="invoice-live-frame-wrapper"
@@ -609,18 +476,14 @@
                             class="invoice-design-frame"
                             loading="eager">
                         </iframe>
-
                     </div>
-
                 </div>
-
             </div>
 
         </div>
 
         <!-- SAVE ACTIONS -->
         <div class="customize-save-actions mt-4">
-
             <div>
                 <span class="text-muted small">
                     Save your changes to make this your active invoice template.
@@ -628,7 +491,6 @@
             </div>
 
             <div class="d-flex gap-2 flex-wrap">
-
                 <button type="button"
                         class="btn btn-outline-secondary"
                         id="resetCustomizeButton">
@@ -642,9 +504,7 @@
                     <i class="bi bi-check-circle me-1"></i>
                     Save Template
                 </button>
-
             </div>
-
         </div>
 
     </form>
@@ -657,11 +517,9 @@
          aria-hidden="true">
 
         <div class="modal-dialog modal-dialog-centered modal-lg">
-
             <div class="modal-content">
 
                 <div class="modal-header">
-
                     <div>
                         <h5 class="modal-title" id="qrCropModalLabel">
                             <i class="bi bi-crop me-2"></i>
@@ -678,11 +536,9 @@
                             data-bs-dismiss="modal"
                             aria-label="Close">
                     </button>
-
                 </div>
 
                 <div class="modal-body">
-
                     <div class="qr-crop-image-container">
                         <img id="qrCropImage"
                              src=""
@@ -690,7 +546,6 @@
                     </div>
 
                     <div class="d-flex justify-content-center align-items-center gap-2 mt-3">
-
                         <button type="button"
                                 class="btn btn-outline-secondary btn-sm"
                                 id="qrCropZoomOut"
@@ -712,7 +567,6 @@
                             <i class="bi bi-arrow-counterclockwise me-1"></i>
                             Reset
                         </button>
-
                     </div>
 
                     <div class="alert alert-info small mt-3 mb-0">
@@ -720,11 +574,9 @@
                         Move and zoom the image until the complete QR code fits
                         inside the square. Avoid cutting off any QR code corners.
                     </div>
-
                 </div>
 
                 <div class="modal-footer">
-
                     <button type="button"
                             class="btn btn-outline-secondary"
                             id="cancelQrCropButton"
@@ -738,13 +590,10 @@
                         <i class="bi bi-check-circle me-1"></i>
                         Apply Crop
                     </button>
-
                 </div>
 
             </div>
-
         </div>
-
     </div>
 
 </div>

@@ -2,7 +2,9 @@ import os
 import uuid
 import csv
 import io
+import boto3
 
+from botocore.exceptions import BotoCoreError, ClientError
 from datetime import datetime, date
 from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
 
@@ -54,16 +56,54 @@ ALLOWED_ID_CARD_EXTENSIONS = {"jpg", "jpeg", "png"}
 MAX_ID_CARD_SIZE = 5 * 1024 * 1024  # 5 MB
 
 
+
+
+def get_r2_client():
+    """Create a Cloudflare R2 S3-compatible client."""
+
+    endpoint = os.getenv("R2_ENDPOINT_URL")
+    access_key = os.getenv("R2_ACCESS_KEY_ID")
+    secret_key = os.getenv("R2_SECRET_ACCESS_KEY")
+    bucket = os.getenv("R2_BUCKET_NAME")
+
+    missing = [
+        name for name, value in {
+            "R2_ENDPOINT_URL": endpoint,
+            "R2_ACCESS_KEY_ID": access_key,
+            "R2_SECRET_ACCESS_KEY": secret_key,
+            "R2_BUCKET_NAME": bucket
+        }.items()
+        if not value
+    ]
+
+    if missing:
+        raise RuntimeError(
+            "Missing R2 environment settings: " + ", ".join(missing)
+        )
+
+    return boto3.client(
+        "s3",
+        endpoint_url=endpoint,
+        aws_access_key_id=access_key,
+        aws_secret_access_key=secret_key,
+        region_name="auto"
+    )
+
+
+
+
 def save_id_card_image(file, tenant_id):
+    """Validate and upload an ID card image to private Cloudflare R2."""
+
     if not file or not file.filename:
         return None
 
-    original_name = secure_filename(file.filename)
+    filename = secure_filename(file.filename)
 
-    if "." not in original_name:
+    if "." not in filename:
         raise ValueError("Invalid ID card image file.")
 
-    extension = original_name.rsplit(".", 1)[1].lower()
+    extension = filename.rsplit(".", 1)[1].lower()
 
     if extension not in ALLOWED_ID_CARD_EXTENSIONS:
         raise ValueError("ID card image must be JPG or PNG.")
@@ -72,29 +112,69 @@ def save_id_card_image(file, tenant_id):
     file_size = file.stream.tell()
     file.stream.seek(0)
 
+    if file_size == 0:
+        raise ValueError("The selected ID card image is empty.")
+
     if file_size > MAX_ID_CARD_SIZE:
         raise ValueError("ID card image must not exceed 5 MB.")
 
-    filename = (
-        f"tenant_{tenant_id}_{uuid.uuid4().hex}.{extension}"
+    content_types = {
+        "jpg": "image/jpeg",
+        "jpeg": "image/jpeg",
+        "png": "image/png"
+    }
+
+    object_key = (
+        f"id_cards/tenant_{tenant_id}_{uuid.uuid4().hex}.{extension}"
     )
 
-    upload_folder = os.path.join(
-        current_app.static_folder,
-        "uploads",
-        "id_cards"
+    client = get_r2_client()
+
+    client.upload_fileobj(
+        file.stream,
+        os.getenv("R2_BUCKET_NAME"),
+        object_key,
+        ExtraArgs={
+            "ContentType": content_types[extension]
+        }
     )
 
-    os.makedirs(upload_folder, exist_ok=True)
+    return object_key
 
-    file_path = os.path.join(
-        upload_folder,
-        filename
+
+def delete_r2_image(object_key):
+    """Delete an image from R2, while preserving legacy local images."""
+
+    if not object_key or object_key.startswith("uploads/"):
+        return
+
+    client = get_r2_client()
+
+    client.delete_object(
+        Bucket=os.getenv("R2_BUCKET_NAME"),
+        Key=object_key
     )
 
-    file.save(file_path)
 
-    return f"uploads/id_cards/{filename}"
+
+def get_id_card_image_url(image_key):
+    if not image_key:
+        return None
+
+    if image_key.startswith("uploads/"):
+        return url_for("static", filename=image_key)
+
+    client = get_r2_client()
+
+    return client.generate_presigned_url(
+        "get_object",
+        Params={
+            "Bucket": os.getenv("R2_BUCKET_NAME"),
+            "Key": image_key
+        },
+        ExpiresIn=300
+    )
+
 
 # =========================
 # ACCESS CONTROL
@@ -420,15 +500,9 @@ def add_booking():
     selected_room = None
 
     if request.method == "POST":
-        selected_room_id = request.form.get(
-            "room_id",
-            type=int
-        )
+        selected_room_id = request.form.get("room_id", type=int)
     else:
-        selected_room_id = request.args.get(
-            "room_id",
-            type=int
-        )
+        selected_room_id = request.args.get("room_id", type=int)
 
     reserved_room_ids = db.session.query(
         Booking.room_id
@@ -450,19 +524,14 @@ def add_booking():
             Room.created_by == current_user.user_id
         )
 
-    rooms = room_query.order_by(
-        Room.room_number
-    ).all()
+    rooms = room_query.order_by(Room.room_number).all()
 
     if selected_room_id:
         try:
-            selected_room = get_accessible_room(
-                selected_room_id
-            )
+            selected_room = get_accessible_room(selected_room_id)
 
             if selected_room.status != "Available":
                 selected_room = None
-
                 flash(
                     "This room is not available for booking.",
                     "warning"
@@ -470,7 +539,6 @@ def add_booking():
 
             elif get_active_booking_for_room(selected_room_id):
                 selected_room = None
-
                 flash(
                     "This room already has an active booking.",
                     "warning"
@@ -483,21 +551,10 @@ def add_booking():
 
         room_id = selected_room_id
 
-        full_name = request.form.get(
-            "full_name", ""
-        ).strip()
-
-        gender = request.form.get(
-            "gender", ""
-        ).strip()
-
-        id_card_number = request.form.get(
-            "id_card_number", ""
-        ).strip()
-
-        phone = request.form.get(
-            "phone", ""
-        ).strip()
+        full_name = request.form.get("full_name", "").strip()
+        gender = request.form.get("gender", "").strip()
+        id_card_number = request.form.get("id_card_number", "").strip()
+        phone = request.form.get("phone", "").strip()
 
         move_in_input = request.form.get(
             "move_in_date", ""
@@ -507,12 +564,11 @@ def add_booking():
             "deposit_amount", "0"
         ).strip()
 
-        notes = request.form.get(
-            "notes", ""
-        ).strip()
+        notes = request.form.get("notes", "").strip()
 
-        # ID card image upload.
         id_card_file = request.files.get("id_card_front")
+
+        # R2 object key, used for cleanup if database saving fails.
         saved_image_path = None
 
         try:
@@ -529,14 +585,9 @@ def add_booking():
                 )
 
             if gender not in ["Male", "Female", "Other"]:
-                raise ValueError(
-                    "Please select a valid gender."
-                )
+                raise ValueError("Please select a valid gender.")
 
-            room = get_accessible_room(
-                room_id,
-                lock=True
-            )
+            room = get_accessible_room(room_id, lock=True)
 
             if room.status != "Available":
                 raise ValueError(
@@ -597,11 +648,8 @@ def add_booking():
                 "booking_code"
             )
 
-            monthly_rent = Decimal(
-                str(room.monthly_rent)
-            )
+            monthly_rent = Decimal(str(room.monthly_rent))
 
-            # Provisional meter readings.
             initial_water = Decimal(
                 str(room.water_meter_reading or 0)
             )
@@ -610,7 +658,7 @@ def add_booking():
                 str(room.electricity_meter_reading or 0)
             )
 
-            # Create tenant.
+            # Create tenant first to generate tenant_id.
             tenant = Tenant(
                 tenant_code=tenant_code,
                 full_name=full_name,
@@ -624,7 +672,7 @@ def add_booking():
             db.session.add(tenant)
             db.session.flush()
 
-            # Save ID card image after tenant ID is generated.
+            # Upload ID card to R2 after tenant_id is generated.
             if id_card_file and id_card_file.filename:
 
                 saved_image_path = save_id_card_image(
@@ -656,9 +704,11 @@ def add_booking():
             )
 
             db.session.add(booking)
-
-            # Room remains Available until actual move-in.
             db.session.commit()
+
+            # The database now stores the R2 object key.
+            # Do not delete the uploaded image.
+            saved_image_path = None
 
             flash(
                 f"Booking {booking.booking_code} created successfully. "
@@ -673,67 +723,103 @@ def add_booking():
                 )
             )
 
-        except (ValueError, TypeError, IntegrityError, OSError) as error:
+        except (ValueError, TypeError, IntegrityError,
+                BotoCoreError, ClientError, RuntimeError) as error:
 
             db.session.rollback()
 
-            # Remove uploaded image if database saving fails.
+            # Delete the newly uploaded R2 image if saving failed.
             if saved_image_path:
-
-                image_full_path = os.path.join(
-                    current_app.static_folder,
-                    saved_image_path
-                )
-
-                if os.path.exists(image_full_path):
-                    os.remove(image_full_path)
+                try:
+                    delete_r2_image(saved_image_path)
+                except Exception:
+                    current_app.logger.exception(
+                        "Failed to clean up R2 image after booking failure."
+                    )
 
             if isinstance(error, IntegrityError):
-
+                current_app.logger.exception(
+                    "Database error while creating booking."
+                )
                 flash(
                     "A duplicate code or record was detected. "
-                    "Please try again.",
+                    "Please refresh and try again.",
                     "danger"
                 )
 
-            elif isinstance(error, OSError):
-
+            elif isinstance(error, (BotoCoreError, ClientError, RuntimeError)):
+                current_app.logger.exception(
+                    "Cloudflare R2 upload failed."
+                )
                 flash(
-                    "Unable to save the ID card image. "
-                    "Please check the upload folder permissions.",
+                    "Unable to upload the ID card image. "
+                    "Please check your R2 settings and try again.",
                     "danger"
                 )
 
             else:
                 flash(str(error), "danger")
 
-            selected_room = None
+        except Exception:
+            db.session.rollback()
 
-            if room_id:
+            if saved_image_path:
                 try:
-                    selected_room = get_accessible_room(room_id)
-                except (ValueError, TypeError):
-                    selected_room = None
+                    delete_r2_image(saved_image_path)
+                except Exception:
+                    current_app.logger.exception(
+                        "Failed to clean up R2 image after unexpected error."
+                    )
 
-            room_query = Room.query.filter_by(
-                status="Available"
+            current_app.logger.exception(
+                "Unexpected error while creating booking."
             )
 
-            if not current_user.is_admin():
-                room_query = room_query.filter_by(
-                    created_by=current_user.user_id
-                )
+            flash(
+                "An unexpected error occurred while creating the booking.",
+                "danger"
+            )
 
-            rooms = room_query.order_by(
-                Room.room_number
-            ).all()
+        # Reload room choices after an error.
+        selected_room = None
+
+        if room_id:
+            try:
+                selected_room = get_accessible_room(room_id)
+
+                if selected_room.status != "Available":
+                    selected_room = None
+
+            except (ValueError, TypeError):
+                selected_room = None
+
+        reserved_room_ids = db.session.query(
+            Booking.room_id
+        ).filter(
+            Booking.is_active.is_(True),
+            Booking.booking_status.in_(["Pending", "Confirmed"]),
+            Booking.move_out_date.is_(None)
+        ).subquery()
+
+        room_query = Room.query.filter(
+            Room.status == "Available",
+            ~Room.room_id.in_(
+                db.session.query(reserved_room_ids.c.room_id)
+            )
+        )
+
+        if not current_user.is_admin():
+            room_query = room_query.filter(
+                Room.created_by == current_user.user_id
+            )
+
+        rooms = room_query.order_by(Room.room_number).all()
 
     return render_template(
         "bookings/add.html",
         rooms=rooms,
         selected_room=selected_room
     )
-
 
 # =========================
 # EXPORT BOOKINGS
@@ -898,6 +984,7 @@ def export_bookings():
     )
 
 
+
 # =========================
 # BOOKING DETAILS
 # =========================
@@ -918,12 +1005,32 @@ def booking_detail(booking_id):
         .all()
     )
 
+    id_card_url = None
+
+    if booking.tenant and booking.tenant.id_card_front:
+        try:
+            id_card_url = get_id_card_image_url(
+                booking.tenant.id_card_front
+            )
+
+        except (BotoCoreError, ClientError, RuntimeError):
+            current_app.logger.exception(
+                "Unable to generate tenant ID card URL."
+            )
+
+            flash(
+                "Unable to load the tenant ID card image.",
+                "warning"
+            )
+
     return render_template(
         "bookings/detail.html",
         booking=booking,
-        room_transfers=room_transfers
-    )   
-    
+        room_transfers=room_transfers,
+        id_card_url=id_card_url
+    )
+
+
 # =========================
 # CHANGE ROOM
 # =========================

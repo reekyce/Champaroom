@@ -1,6 +1,12 @@
 
 {% extends "invoices/designs/base_design.html" %}
 
+{% set logo_image_url = template.get('logo_url') or business.get('logo_url') or '' %}
+{% set usd_qr_image_url = template.get('usd_qr_url') or '' %}
+{% set khr_qr_image_url = template.get('khr_qr_url') or '' %}
+{% set show_usd_qr = template.get('show_usd_qr', true) %}
+{% set show_khr_qr = template.get('show_khr_qr', true) %}
+
 {% block custom_style %}
 <style>
     /* ==========================================
@@ -93,17 +99,10 @@
     .premium .gold-divider {
         height: 1px;
         margin: 30px 0;
-        background: linear-gradient(
-            to right,
-            transparent,
-            #b99a5d,
-            transparent
-        );
+        background: linear-gradient(to right, transparent, #b99a5d, transparent);
     }
 
-    /* ==========================================
-       TENANT AND PROPERTY DETAILS
-    ========================================== */
+    /* TENANT AND PROPERTY DETAILS */
 
     .premium .details {
         display: grid;
@@ -138,9 +137,7 @@
         margin: 7px 0;
     }
 
-    /* ==========================================
-       INVOICE ITEMS
-    ========================================== */
+    /* INVOICE ITEMS */
 
     .premium .items-heading {
         color: #80632f;
@@ -180,9 +177,7 @@
         text-align: right;
     }
 
-    /* ==========================================
-       PAYMENT SUMMARY
-    ========================================== */
+    /* PAYMENT SUMMARY */
 
     .premium .summary-area {
         display: flex;
@@ -220,9 +215,7 @@
         margin-top: 8px;
     }
 
-    /* ==========================================
-       QR PAYMENT SECTION
-    ========================================== */
+    /* QR PAYMENT SECTION */
 
     .premium .qr-payment-section {
         width: 100%;
@@ -297,9 +290,7 @@
         text-align: center;
     }
 
-    /* ==========================================
-       NOTES AND FOOTER
-    ========================================== */
+    /* NOTES AND FOOTER */
 
     .premium .notes {
         margin-top: 35px;
@@ -324,9 +315,7 @@
         text-align: center;
     }
 
-    /* ==========================================
-       RESPONSIVE
-    ========================================== */
+    /* RESPONSIVE */
 
     @media (max-width: 600px) {
         .premium .premium-header {
@@ -375,9 +364,7 @@
         }
     }
 
-    /* ==========================================
-       PRINT
-    ========================================== */
+    /* PRINT */
 
     @media print {
         .premium .qr-payment-section {
@@ -397,21 +384,18 @@
 
         <div class="brand-area">
 
-            {% if business.get('logo') %}
-                <img
-                    src="{{ business.logo }}"
-                    class="logo"
-                    data-preview="business-logo"
-                    alt="Business Logo"
-                >
-            {% else %}
-                <img
-                    class="logo"
-                    data-preview="business-logo"
+            <img
+                {% if logo_image_url %}
+                    src="{{ logo_image_url }}"
+                {% endif %}
+                class="logo"
+                data-preview="business-logo"
+                alt="Business Logo"
+                {% if not logo_image_url %}
                     style="display:none;"
-                    alt="Business Logo"
-                >
-            {% endif %}
+                {% endif %}
+                onerror="this.style.display='none';"
+            >
 
             <div class="business-name" data-preview="business-name">
                 {{ business.get('name', 'Your Property Name') }}
@@ -582,7 +566,7 @@
     </div>
 
 
-    <!-- QR PAYMENT SECTION: BELOW TOTALS -->
+    <!-- QR PAYMENT SECTION -->
     <div class="qr-payment-section">
 
         <div class="qr-payment-heading">Pay here</div>
@@ -595,11 +579,19 @@
             <div
                 class="qr-payment-card"
                 data-preview="usd-qr-block"
-                style="display:none;"
+                {% if usd_qr_image_url and show_usd_qr %}
+                    style="display: block;"
+                {% else %}
+                    style="display: none;"
+                {% endif %}
             >
                 <img
+                    {% if usd_qr_image_url %}
+                        src="{{ usd_qr_image_url }}"
+                    {% endif %}
                     data-preview="usd-qr"
                     alt="USD QR Code"
+                    onerror="this.closest('.qr-payment-card').style.display='none';"
                 >
 
                 <div class="qr-currency">USD</div>
@@ -609,11 +601,19 @@
             <div
                 class="qr-payment-card"
                 data-preview="khr-qr-block"
-                style="display:none;"
+                {% if khr_qr_image_url and show_khr_qr %}
+                    style="display: block;"
+                {% else %}
+                    style="display: none;"
+                {% endif %}
             >
                 <img
+                    {% if khr_qr_image_url %}
+                        src="{{ khr_qr_image_url }}"
+                    {% endif %}
                     data-preview="khr-qr"
                     alt="KHR QR Code"
+                    onerror="this.closest('.qr-payment-card').style.display='none';"
                 >
 
                 <div class="qr-currency">KHR</div>
@@ -622,6 +622,7 @@
         </div>
 
     </div>
+
 
     <!-- FOOTER -->
     <div class="footer" data-preview="footer">

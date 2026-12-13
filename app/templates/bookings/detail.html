@@ -99,24 +99,13 @@
                             <div class="mt-1">
 
                                 {% if booking.booking_status == "Pending" %}
-                                    <span class="badge bg-warning text-dark">
-                                        Pending
-                                    </span>
-
+                                    <span class="badge bg-warning text-dark">Pending</span>
                                 {% elif booking.booking_status == "Confirmed" %}
-                                    <span class="badge bg-success">
-                                        Confirmed
-                                    </span>
-
+                                    <span class="badge bg-success">Confirmed</span>
                                 {% elif booking.booking_status == "Cancelled" %}
-                                    <span class="badge bg-danger">
-                                        Cancelled
-                                    </span>
-
+                                    <span class="badge bg-danger">Cancelled</span>
                                 {% else %}
-                                    <span class="badge bg-secondary">
-                                        Completed
-                                    </span>
+                                    <span class="badge bg-secondary">Completed</span>
                                 {% endif %}
 
                             </div>
@@ -142,9 +131,7 @@
                                 {% if booking.actual_move_in_date %}
                                     {{ booking.actual_move_in_date.strftime('%d %B %Y') }}
                                 {% else %}
-                                    <span class="text-muted">
-                                        Not moved in yet
-                                    </span>
+                                    <span class="text-muted">Not moved in yet</span>
                                 {% endif %}
                             </div>
                         </div>
@@ -182,21 +169,13 @@
                             <div class="mt-1">
 
                                 {% if booking.is_move_in_completed %}
-                                    <span class="badge bg-success">
-                                        Move-in Completed
-                                    </span>
+                                    <span class="badge bg-success">Move-in Completed</span>
                                 {% elif booking.booking_status == "Cancelled" %}
-                                    <span class="badge bg-danger">
-                                        Cancelled
-                                    </span>
+                                    <span class="badge bg-danger">Cancelled</span>
                                 {% elif booking.booking_status == "Completed" %}
-                                    <span class="badge bg-secondary">
-                                        Completed
-                                    </span>
+                                    <span class="badge bg-secondary">Completed</span>
                                 {% else %}
-                                    <span class="badge bg-warning text-dark">
-                                        Waiting for Move-in
-                                    </span>
+                                    <span class="badge bg-warning text-dark">Waiting for Move-in</span>
                                 {% endif %}
 
                             </div>
@@ -213,7 +192,6 @@
 
                 </div>
             </div>
-
 
 
             <!-- TENANT INFORMATION -->
@@ -262,18 +240,15 @@
                             <small class="text-muted">Tenant Status</small>
                             <div class="mt-1">
                                 {% if booking.tenant.status == "Active" %}
-                                    <span class="badge bg-success">
-                                        Active
-                                    </span>
+                                    <span class="badge bg-success">Active</span>
                                 {% else %}
-                                    <span class="badge bg-secondary">
-                                        Inactive
-                                    </span>
+                                    <span class="badge bg-secondary">Inactive</span>
                                 {% endif %}
                             </div>
                         </div>
 
                     </div>
+
 
                     <!-- ID CARD IMAGE -->
                     <hr class="my-4">
@@ -290,7 +265,7 @@
                             </small>
                         </div>
 
-                        {% if booking.tenant.id_card_front %}
+                        {% if id_card_url %}
                             <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2">
                                 <i class="bi bi-check-circle-fill me-1"></i>
                                 Uploaded
@@ -304,18 +279,18 @@
 
                     </div>
 
-                    {% if booking.tenant.id_card_front %}
+                    {% if id_card_url %}
 
                         <div class="border rounded-3 p-3 text-center bg-light">
 
                             <img
-                                src="{{ url_for('static', filename=booking.tenant.id_card_front) }}"
+                                src="{{ id_card_url }}"
                                 alt="Tenant ID Card Front"
                                 class="img-fluid rounded"
                                 style="max-width: 100%;
-                                    max-height: 250px;
-                                    object-fit: contain;
-                                    cursor: pointer;"
+                                       max-height: 250px;
+                                       object-fit: contain;
+                                       cursor: pointer;"
                                 data-bs-toggle="modal"
                                 data-bs-target="#idCardModal">
 
@@ -331,7 +306,7 @@
                         <div class="border border-2 border-dashed rounded-3 p-4 text-center bg-light">
 
                             <i class="bi bi-card-image text-muted"
-                            style="font-size: 2.5rem;"></i>
+                               style="font-size: 2.5rem;"></i>
 
                             <h6 class="fw-semibold mt-2 mb-1">
                                 No ID Card Image
@@ -349,43 +324,43 @@
             </div>
 
 
-<!-- ID CARD FULL SIZE MODAL -->
-{% if booking.tenant.id_card_front %}
-<div class="modal fade" id="idCardModal" tabindex="-1"
-     aria-labelledby="idCardModalLabel" aria-hidden="true">
+            <!-- ID CARD FULL SIZE MODAL -->
+            {% if id_card_url %}
 
-    <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal fade" id="idCardModal" tabindex="-1"
+                 aria-labelledby="idCardModalLabel" aria-hidden="true">
 
-        <div class="modal-content border-0 shadow">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
 
-            <div class="modal-header">
-                <h5 class="modal-title fw-bold" id="idCardModalLabel">
-                    <i class="bi bi-card-image me-2"></i>
-                    Tenant ID Card
-                </h5>
+                    <div class="modal-content border-0 shadow">
 
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="modal"
-                        aria-label="Close"></button>
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold" id="idCardModalLabel">
+                                <i class="bi bi-card-image me-2"></i>
+                                Tenant ID Card
+                            </h5>
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                        </div>
+
+                        <div class="modal-body text-center bg-light p-3">
+
+                            <img
+                                src="{{ id_card_url }}"
+                                alt="Tenant ID Card Full Size"
+                                class="img-fluid rounded"
+                                style="max-height: 75vh;">
+
+                        </div>
+
+                    </div>
+                </div>
             </div>
 
-            <div class="modal-body text-center bg-light p-3">
-
-                <img
-                    src="{{ url_for('static', filename=booking.tenant.id_card_front) }}"
-                    alt="Tenant ID Card Full Size"
-                    class="img-fluid rounded"
-                    style="max-height: 75vh;">
-
-            </div>
-
-        </div>
-
-    </div>
-</div>
-{% endif %}
-
+            {% endif %}
 
 
             <!-- ROOM INFORMATION -->
@@ -427,20 +402,11 @@
                             <div class="mt-1">
 
                                 {% if booking.room.status == "Occupied" %}
-                                    <span class="badge bg-danger">
-                                        Occupied
-                                    </span>
-
+                                    <span class="badge bg-danger">Occupied</span>
                                 {% elif booking.room.status == "Available" %}
-                                    <span class="badge bg-success">
-                                        Available
-                                    </span>
-
+                                    <span class="badge bg-success">Available</span>
                                 {% elif booking.room.status == "Maintenance" %}
-                                    <span class="badge bg-warning text-dark">
-                                        Maintenance
-                                    </span>
-
+                                    <span class="badge bg-warning text-dark">Maintenance</span>
                                 {% else %}
                                     <span class="badge bg-secondary">
                                         {{ booking.room.status }}
@@ -476,9 +442,7 @@
 
                         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
 
-                            <strong>
-                                Transfer #{{ loop.index }}
-                            </strong>
+                            <strong>Transfer #{{ loop.index }}</strong>
 
                             <span class="badge bg-info text-dark">
                                 {{ transfer.transfer_date.strftime('%d %B %Y') if transfer.transfer_date else '-' }}
@@ -601,35 +565,25 @@
                             <div class="mt-1">
 
                                 {% if booking.move_out_date %}
-                                    <span class="badge bg-secondary">
-                                        Checked Out
-                                    </span>
+                                    <span class="badge bg-secondary">Checked Out</span>
                                 {% else %}
-                                    <span class="badge bg-success">
-                                        Currently Staying
-                                    </span>
+                                    <span class="badge bg-success">Currently Staying</span>
                                 {% endif %}
 
                             </div>
                         </div>
 
                         <div class="col-md-6">
-                            <small class="text-muted">
-                                Initial Water Meter Reading
-                            </small>
+                            <small class="text-muted">Initial Water Meter Reading</small>
                             <div class="fw-semibold mt-1">
-                                {{ booking.move_in_water_reading if booking.move_in_water_reading is not none else '-' }}
-                                m³
+                                {{ booking.move_in_water_reading if booking.move_in_water_reading is not none else '-' }} m³
                             </div>
                         </div>
 
                         <div class="col-md-6">
-                            <small class="text-muted">
-                                Initial Electricity Meter Reading
-                            </small>
+                            <small class="text-muted">Initial Electricity Meter Reading</small>
                             <div class="fw-semibold mt-1">
-                                {{ booking.move_in_electricity_reading if booking.move_in_electricity_reading is not none else '-' }}
-                                kWh
+                                {{ booking.move_in_electricity_reading if booking.move_in_electricity_reading is not none else '-' }} kWh
                             </div>
                         </div>
 
@@ -667,9 +621,7 @@
                         <div class="col-md-6">
                             <small class="text-muted">Checkout Status</small>
                             <div class="mt-1">
-                                <span class="badge bg-secondary">
-                                    Completed
-                                </span>
+                                <span class="badge bg-secondary">Completed</span>
                             </div>
                         </div>
 
@@ -702,14 +654,12 @@
                         </div>
 
                         {% if booking.checkout.notes %}
-
                         <div class="col-12">
                             <small class="text-muted">Checkout Notes</small>
                             <div class="mt-1">
                                 {{ booking.checkout.notes }}
                             </div>
                         </div>
-
                         {% endif %}
 
                     </div>

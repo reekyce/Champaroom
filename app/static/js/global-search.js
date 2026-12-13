@@ -263,7 +263,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
-    // Keep dropdown open when clicking inside it.
+    // Keep dropdown open when clicking inside it..
     resultsContainer.addEventListener("click", function (event) {
         const resultLink = event.target.closest(".global-search-item");
 

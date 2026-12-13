@@ -46,6 +46,11 @@ class User(UserMixin, db.Model):
         db.String(20),
         nullable=True
     )
+    
+    gender = db.Column(
+        db.String(20),
+        nullable=True
+    )
 
     telegram_username = db.Column(
         db.String(50),

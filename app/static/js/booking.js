@@ -22,10 +22,8 @@ document.addEventListener("DOMContentLoaded", function () {
             ];
 
             if (!selectedOption || !selectedOption.value) {
-
                 rentPreview.value = "";
                 roomSummary.hidden = true;
-
                 return;
             }
 
@@ -79,31 +77,42 @@ document.addEventListener("DOMContentLoaded", function () {
     // =====================================
 
     const idCardInput = document.getElementById("id_card_front");
-    const idCardPreview = document.getElementById("id_card_preview");
+
+    const idCardPreview = document.getElementById(
+        "id_card_preview"
+    );
 
     const previewContainer = document.getElementById(
         "id_card_preview_container"
     );
 
-    const removeButton = document.getElementById("remove_id_card");
+    const removeButton = document.getElementById(
+        "remove_id_card"
+    );
 
-    const idCardError = document.getElementById("id_card_error");
+    const idCardError = document.getElementById(
+        "id_card_error"
+    );
 
     if (idCardInput && idCardPreview && previewContainer) {
 
         let currentPreviewUrl = null;
 
+        // Supported image formats.
         const allowedTypes = [
             "image/jpeg",
-            "image/png"
+            "image/png",
+            "image/webp"
         ];
 
-        const maxSize = 5 * 1024 * 1024; // 5 MB
+        // Maximum upload size: 5 MB.
+        const maxSize = 5 * 1024 * 1024;
 
         function clearPreview() {
 
             idCardInput.value = "";
-            idCardPreview.src = "";
+
+            idCardPreview.removeAttribute("src");
 
             previewContainer.style.display = "none";
 
@@ -117,31 +126,58 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (idCardError) {
                 idCardError.textContent = message;
+                idCardError.style.display = "block";
             } else {
                 alert(message);
             }
+        }
+
+        function clearError() {
+
+            if (idCardError) {
+                idCardError.textContent = "";
+                idCardError.style.display = "none";
+            }
+        }
+
+        function getFileExtension(filename) {
+
+            return filename
+                .split(".")
+                .pop()
+                .toLowerCase();
         }
 
         idCardInput.addEventListener("change", function () {
 
             const file = this.files[0];
 
-            if (idCardError) {
-                idCardError.textContent = "";
-            }
+            clearError();
 
             if (!file) {
                 clearPreview();
                 return;
             }
 
-            // Validate image format.
-            if (!allowedTypes.includes(file.type)) {
+            const allowedExtensions = [
+                "jpg",
+                "jpeg",
+                "png",
+                "webp"
+            ];
+
+            const extension = getFileExtension(file.name);
+
+            // Validate image extension and MIME type.
+            if (
+                !allowedExtensions.includes(extension) ||
+                !allowedTypes.includes(file.type)
+            ) {
 
                 clearPreview();
 
                 showError(
-                    "Please select a JPG or PNG image."
+                    "Please select a valid JPG, JPEG, PNG, or WEBP image."
                 );
 
                 return;
@@ -153,7 +189,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 clearPreview();
 
                 showError(
-                    "Image size must not exceed 5 MB."
+                    "ID card image size must not exceed 5 MB."
                 );
 
                 return;
@@ -171,24 +207,39 @@ document.addEventListener("DOMContentLoaded", function () {
             idCardPreview.src = currentPreviewUrl;
 
             previewContainer.style.display = "block";
-        });
 
-
-        // Remove selected ID card image.
-        if (removeButton) {
-
-            removeButton.addEventListener("click", function () {
+            // Handle invalid image preview.
+            idCardPreview.onerror = function () {
 
                 clearPreview();
 
-                if (idCardError) {
-                    idCardError.textContent = "";
-                }
+                showError(
+                    "Unable to preview this image. Please select another file."
+                );
+            };
+        });
+
+
+        // =====================================
+        // REMOVE SELECTED ID CARD IMAGE
+        // =====================================
+
+        if (removeButton) {
+
+            removeButton.addEventListener("click", function (event) {
+
+                event.preventDefault();
+
+                clearPreview();
+                clearError();
             });
         }
 
 
-        // Clear preview when the form is reset.
+        // =====================================
+        // FORM RESET
+        // =====================================
+
         const bookingForm = idCardInput.closest("form");
 
         if (bookingForm) {
@@ -198,14 +249,24 @@ document.addEventListener("DOMContentLoaded", function () {
                 setTimeout(function () {
 
                     clearPreview();
-
-                    if (idCardError) {
-                        idCardError.textContent = "";
-                    }
+                    clearError();
 
                 }, 0);
             });
         }
+
+
+        // =====================================
+        // CLEAN UP PREVIEW URL
+        // =====================================
+
+        window.addEventListener("beforeunload", function () {
+
+            if (currentPreviewUrl) {
+                URL.revokeObjectURL(currentPreviewUrl);
+            }
+        });
+
     }
 
 });

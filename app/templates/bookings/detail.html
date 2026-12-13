@@ -7,7 +7,6 @@
 
     <!-- PAGE HEADER -->
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-
         <div>
             <h2 class="fw-bold mb-1">Booking Details</h2>
             <p class="text-muted mb-0">
@@ -20,54 +19,41 @@
             {% if booking.booking_status == "Confirmed"
                   and not booking.is_move_in_completed
                   and not booking.move_out_date %}
-
                 <a href="{{ url_for('bookings.edit_booking', booking_id=booking.booking_id) }}"
                    class="btn btn-primary">
-                    <i class="bi bi-pencil-square"></i>
-                    Edit Booking
+                    <i class="bi bi-pencil-square"></i> Edit Booking
                 </a>
-
             {% endif %}
 
             {% if booking.booking_status == "Confirmed"
                   and not booking.is_move_in_completed
                   and not booking.move_out_date %}
-
                 <a href="{{ url_for('bookings.move_in', booking_id=booking.booking_id) }}"
                    class="btn btn-success">
-                    <i class="bi bi-box-arrow-in-right"></i>
-                    Move In
+                    <i class="bi bi-box-arrow-in-right"></i> Move In
                 </a>
-
             {% endif %}
 
             {% if booking.is_move_in_completed
                   and booking.booking_status == "Confirmed"
                   and not booking.move_out_date %}
-
                 <a href="{{ url_for('bookings.checkout', booking_id=booking.booking_id) }}"
                    class="btn btn-warning">
-                    <i class="bi bi-box-arrow-right"></i>
-                    Checkout
+                    <i class="bi bi-box-arrow-right"></i> Checkout
                 </a>
 
                 <a href="{{ url_for('bookings.change_room', booking_id=booking.booking_id) }}"
                    class="btn btn-info text-white">
-                    <i class="bi bi-arrow-left-right"></i>
-                    Change Room
+                    <i class="bi bi-arrow-left-right"></i> Change Room
                 </a>
-
             {% endif %}
 
             <a href="{{ url_for('bookings.list_bookings') }}"
                class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i>
-                Back
+                <i class="bi bi-arrow-left"></i> Back
             </a>
-
         </div>
     </div>
-
 
     <div class="row g-4">
 
@@ -76,28 +62,21 @@
 
             <!-- BOOKING INFORMATION -->
             <div class="card border-0 shadow-sm mb-4">
-
                 <div class="card-header bg-white py-3">
-                    <h5 class="fw-bold mb-0">
-                        Booking Information
-                    </h5>
+                    <h5 class="fw-bold mb-0">Booking Information</h5>
                 </div>
 
                 <div class="card-body">
-
                     <div class="row g-4">
 
                         <div class="col-md-6">
                             <small class="text-muted">Booking Code</small>
-                            <div class="fw-semibold mt-1">
-                                {{ booking.booking_code }}
-                            </div>
+                            <div class="fw-semibold mt-1">{{ booking.booking_code }}</div>
                         </div>
 
                         <div class="col-md-6">
                             <small class="text-muted">Booking Status</small>
                             <div class="mt-1">
-
                                 {% if booking.booking_status == "Pending" %}
                                     <span class="badge bg-warning text-dark">Pending</span>
                                 {% elif booking.booking_status == "Confirmed" %}
@@ -107,7 +86,6 @@
                                 {% else %}
                                     <span class="badge bg-secondary">Completed</span>
                                 {% endif %}
-
                             </div>
                         </div>
 
@@ -167,7 +145,6 @@
                         <div class="col-md-6">
                             <small class="text-muted">Move-in Progress</small>
                             <div class="mt-1">
-
                                 {% if booking.is_move_in_completed %}
                                     <span class="badge bg-success">Move-in Completed</span>
                                 {% elif booking.booking_status == "Cancelled" %}
@@ -177,26 +154,20 @@
                                 {% else %}
                                     <span class="badge bg-warning text-dark">Waiting for Move-in</span>
                                 {% endif %}
-
                             </div>
                         </div>
 
                         <div class="col-12">
                             <small class="text-muted">Notes</small>
-                            <div class="mt-1">
-                                {{ booking.notes or 'No additional notes.' }}
-                            </div>
+                            <div class="mt-1">{{ booking.notes or 'No additional notes.' }}</div>
                         </div>
 
                     </div>
-
                 </div>
             </div>
 
-
             <!-- TENANT INFORMATION -->
             <div class="card border-0 shadow-sm mb-4">
-
                 <div class="card-header bg-white py-3">
                     <h5 class="fw-bold mb-0">
                         <i class="bi bi-person-vcard text-primary me-2"></i>
@@ -205,35 +176,26 @@
                 </div>
 
                 <div class="card-body">
-
                     <div class="row g-3">
 
                         <div class="col-md-6">
                             <small class="text-muted">Tenant Code</small>
-                            <div class="fw-semibold mt-1">
-                                {{ booking.tenant.tenant_code }}
-                            </div>
+                            <div class="fw-semibold mt-1">{{ booking.tenant.tenant_code }}</div>
                         </div>
 
                         <div class="col-md-6">
                             <small class="text-muted">Full Name</small>
-                            <div class="fw-semibold mt-1">
-                                {{ booking.tenant.full_name }}
-                            </div>
+                            <div class="fw-semibold mt-1">{{ booking.tenant.full_name }}</div>
                         </div>
 
                         <div class="col-md-6">
                             <small class="text-muted">Phone</small>
-                            <div class="fw-semibold mt-1">
-                                {{ booking.tenant.phone }}
-                            </div>
+                            <div class="fw-semibold mt-1">{{ booking.tenant.phone }}</div>
                         </div>
 
                         <div class="col-md-6">
                             <small class="text-muted">Email</small>
-                            <div class="fw-semibold mt-1">
-                                {{ booking.tenant.email or '-' }}
-                            </div>
+                            <div class="fw-semibold mt-1">{{ booking.tenant.email or '-' }}</div>
                         </div>
 
                         <div class="col-md-6">
@@ -249,12 +211,10 @@
 
                     </div>
 
-
-                    <!-- ID CARD IMAGE -->
+                    <!-- CLOUDFLARE R2 ID CARD -->
                     <hr class="my-4">
 
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-
                         <div>
                             <h6 class="fw-bold mb-1">
                                 <i class="bi bi-card-image text-primary me-2"></i>
@@ -276,62 +236,49 @@
                                 Not Uploaded
                             </span>
                         {% endif %}
-
                     </div>
 
                     {% if id_card_url %}
-
                         <div class="border rounded-3 p-3 text-center bg-light">
 
                             <img
                                 src="{{ id_card_url }}"
                                 alt="Tenant ID Card Front"
                                 class="img-fluid rounded"
-                                style="max-width: 100%;
-                                       max-height: 250px;
-                                       object-fit: contain;
-                                       cursor: pointer;"
+                                style="max-width: 100%; max-height: 250px; object-fit: contain; cursor: pointer;"
                                 data-bs-toggle="modal"
-                                data-bs-target="#idCardModal">
+                                data-bs-target="#idCardModal"
+                                onerror="this.style.display='none'; document.getElementById('idCardLoadError').classList.remove('d-none');">
+
+                            <div id="idCardLoadError" class="d-none text-danger small mt-2">
+                                <i class="bi bi-exclamation-triangle me-1"></i>
+                                Unable to load the ID card image. Please refresh the page.
+                            </div>
 
                             <div class="small text-muted mt-3">
                                 <i class="bi bi-zoom-in me-1"></i>
                                 Click image to view full size
                             </div>
-
                         </div>
-
                     {% else %}
-
                         <div class="border border-2 border-dashed rounded-3 p-4 text-center bg-light">
-
-                            <i class="bi bi-card-image text-muted"
-                               style="font-size: 2.5rem;"></i>
-
-                            <h6 class="fw-semibold mt-2 mb-1">
-                                No ID Card Image
-                            </h6>
-
+                            <i class="bi bi-card-image text-muted" style="font-size: 2.5rem;"></i>
+                            <h6 class="fw-semibold mt-2 mb-1">No ID Card Image</h6>
                             <p class="text-muted small mb-0">
                                 The tenant has not uploaded an ID card image yet.
                             </p>
-
                         </div>
-
                     {% endif %}
 
                 </div>
             </div>
 
-
-            <!-- ID CARD FULL SIZE MODAL -->
+            <!-- FULL SIZE ID CARD MODAL -->
             {% if id_card_url %}
-
             <div class="modal fade" id="idCardModal" tabindex="-1"
                  aria-labelledby="idCardModalLabel" aria-hidden="true">
 
                 <div class="modal-dialog modal-dialog-centered modal-lg">
-
                     <div class="modal-content border-0 shadow">
 
                         <div class="modal-header">
@@ -339,68 +286,49 @@
                                 <i class="bi bi-card-image me-2"></i>
                                 Tenant ID Card
                             </h5>
-
-                            <button type="button"
-                                    class="btn-close"
-                                    data-bs-dismiss="modal"
-                                    aria-label="Close"></button>
+                            <button type="button" class="btn-close"
+                                    data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
 
                         <div class="modal-body text-center bg-light p-3">
-
-                            <img
-                                src="{{ id_card_url }}"
-                                alt="Tenant ID Card Full Size"
-                                class="img-fluid rounded"
-                                style="max-height: 75vh;">
-
+                            <img src="{{ id_card_url }}"
+                                 alt="Tenant ID Card Full Size"
+                                 class="img-fluid rounded"
+                                 style="max-height: 75vh;">
                         </div>
 
                     </div>
                 </div>
             </div>
-
             {% endif %}
-
 
             <!-- ROOM INFORMATION -->
             <div class="card border-0 shadow-sm mb-4">
-
                 <div class="card-header bg-white py-3">
-                    <h5 class="fw-bold mb-0">
-                        Room Information
-                    </h5>
+                    <h5 class="fw-bold mb-0">Room Information</h5>
                 </div>
 
                 <div class="card-body">
-
                     <div class="row g-3">
 
                         <div class="col-md-6">
                             <small class="text-muted">Room Number</small>
-                            <div class="fw-semibold mt-1">
-                                {{ booking.room.room_number }}
-                            </div>
+                            <div class="fw-semibold mt-1">{{ booking.room.room_number }}</div>
                         </div>
 
                         <div class="col-md-6">
                             <small class="text-muted">Room Name</small>
-                            <div class="fw-semibold mt-1">
-                                {{ booking.room.room_name or '-' }}
-                            </div>
+                            <div class="fw-semibold mt-1">{{ booking.room.room_name or '-' }}</div>
                         </div>
 
                         <div class="col-md-6">
                             <small class="text-muted">Floor</small>
-                            <div class="fw-semibold mt-1">
-                                {{ booking.room.floor }}
-                            </div>
+                            <div class="fw-semibold mt-1">{{ booking.room.floor }}</div>
                         </div>
 
                         <div class="col-md-6">
                             <small class="text-muted">Current Room Status</small>
                             <div class="mt-1">
-
                                 {% if booking.room.status == "Occupied" %}
                                     <span class="badge bg-danger">Occupied</span>
                                 {% elif booking.room.status == "Available" %}
@@ -408,25 +336,18 @@
                                 {% elif booking.room.status == "Maintenance" %}
                                     <span class="badge bg-warning text-dark">Maintenance</span>
                                 {% else %}
-                                    <span class="badge bg-secondary">
-                                        {{ booking.room.status }}
-                                    </span>
+                                    <span class="badge bg-secondary">{{ booking.room.status }}</span>
                                 {% endif %}
-
                             </div>
                         </div>
 
                     </div>
-
                 </div>
             </div>
 
-
             <!-- ROOM TRANSFER HISTORY -->
             {% if room_transfers %}
-
             <div class="card border-0 shadow-sm mb-4">
-
                 <div class="card-header bg-white py-3">
                     <h5 class="fw-bold mb-0">
                         <i class="bi bi-arrow-left-right text-info"></i>
@@ -435,19 +356,14 @@
                 </div>
 
                 <div class="card-body">
-
                     {% for transfer in room_transfers %}
-
                     <div class="{% if not loop.last %}border-bottom pb-3 mb-3{% endif %}">
 
                         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-
                             <strong>Transfer #{{ loop.index }}</strong>
-
                             <span class="badge bg-info text-dark">
                                 {{ transfer.transfer_date.strftime('%d %B %Y') if transfer.transfer_date else '-' }}
                             </span>
-
                         </div>
 
                         <div class="row g-3">
@@ -458,8 +374,7 @@
                                     {{ transfer.from_room.room_number if transfer.from_room else '-' }}
                                 </div>
                                 <small class="text-muted">
-                                    Previous Rent:
-                                    ${{ "%.2f"|format(transfer.old_monthly_rent or 0) }}
+                                    Previous Rent: ${{ "%.2f"|format(transfer.old_monthly_rent or 0) }}
                                 </small>
                             </div>
 
@@ -469,37 +384,28 @@
                                     {{ transfer.to_room.room_number if transfer.to_room else '-' }}
                                 </div>
                                 <small class="text-muted">
-                                    New Rent:
-                                    ${{ "%.2f"|format(transfer.new_monthly_rent or 0) }}
+                                    New Rent: ${{ "%.2f"|format(transfer.new_monthly_rent or 0) }}
                                 </small>
                             </div>
 
                             <div class="col-md-6">
                                 <small class="text-muted">Old Room Closing Water</small>
-                                <div class="fw-semibold mt-1">
-                                    {{ transfer.closing_water }} m³
-                                </div>
+                                <div class="fw-semibold mt-1">{{ transfer.closing_water }} m³</div>
                             </div>
 
                             <div class="col-md-6">
                                 <small class="text-muted">Old Room Closing Electricity</small>
-                                <div class="fw-semibold mt-1">
-                                    {{ transfer.closing_electric }} kWh
-                                </div>
+                                <div class="fw-semibold mt-1">{{ transfer.closing_electric }} kWh</div>
                             </div>
 
                             <div class="col-md-6">
                                 <small class="text-muted">New Room Opening Water</small>
-                                <div class="fw-semibold mt-1">
-                                    {{ transfer.opening_water }} m³
-                                </div>
+                                <div class="fw-semibold mt-1">{{ transfer.opening_water }} m³</div>
                             </div>
 
                             <div class="col-md-6">
                                 <small class="text-muted">New Room Opening Electricity</small>
-                                <div class="fw-semibold mt-1">
-                                    {{ transfer.opening_electric }} kWh
-                                </div>
+                                <div class="fw-semibold mt-1">{{ transfer.opening_electric }} kWh</div>
                             </div>
 
                             <div class="col-md-6">
@@ -519,29 +425,20 @@
                             {% if transfer.notes %}
                             <div class="col-12">
                                 <small class="text-muted">Notes</small>
-                                <div class="mt-1">
-                                    {{ transfer.notes }}
-                                </div>
+                                <div class="mt-1">{{ transfer.notes }}</div>
                             </div>
                             {% endif %}
 
                         </div>
-
                     </div>
-
                     {% endfor %}
-
                 </div>
             </div>
-
             {% endif %}
-
 
             <!-- MOVE-IN INFORMATION -->
             {% if booking.is_move_in_completed %}
-
             <div class="card border-0 shadow-sm mb-4">
-
                 <div class="card-header bg-white py-3">
                     <h5 class="fw-bold mb-0">
                         <i class="bi bi-box-arrow-in-right text-success"></i>
@@ -550,7 +447,6 @@
                 </div>
 
                 <div class="card-body">
-
                     <div class="row g-3">
 
                         <div class="col-md-6">
@@ -563,13 +459,11 @@
                         <div class="col-md-6">
                             <small class="text-muted">Move-in Status</small>
                             <div class="mt-1">
-
                                 {% if booking.move_out_date %}
                                     <span class="badge bg-secondary">Checked Out</span>
                                 {% else %}
                                     <span class="badge bg-success">Currently Staying</span>
                                 {% endif %}
-
                             </div>
                         </div>
 
@@ -588,18 +482,13 @@
                         </div>
 
                     </div>
-
                 </div>
             </div>
-
             {% endif %}
-
 
             <!-- CHECKOUT INFORMATION -->
             {% if booking.checkout %}
-
             <div class="card border-0 shadow-sm mb-4">
-
                 <div class="card-header bg-white py-3">
                     <h5 class="fw-bold mb-0">
                         <i class="bi bi-box-arrow-right text-warning"></i>
@@ -608,7 +497,6 @@
                 </div>
 
                 <div class="card-body">
-
                     <div class="row g-3">
 
                         <div class="col-md-6">
@@ -656,41 +544,29 @@
                         {% if booking.checkout.notes %}
                         <div class="col-12">
                             <small class="text-muted">Checkout Notes</small>
-                            <div class="mt-1">
-                                {{ booking.checkout.notes }}
-                            </div>
+                            <div class="mt-1">{{ booking.checkout.notes }}</div>
                         </div>
                         {% endif %}
 
                     </div>
-
                 </div>
             </div>
-
             {% endif %}
 
         </div>
 
-
         <!-- RIGHT CONTENT -->
         <div class="col-lg-4">
-
-            <!-- RECORD INFORMATION -->
             <div class="card border-0 shadow-sm">
-
                 <div class="card-header bg-white py-3">
-                    <h5 class="fw-bold mb-0">
-                        Record Information
-                    </h5>
+                    <h5 class="fw-bold mb-0">Record Information</h5>
                 </div>
 
                 <div class="card-body">
 
                     <div class="mb-3">
                         <small class="text-muted">Booking ID</small>
-                        <div class="fw-semibold">
-                            #{{ booking.booking_id }}
-                        </div>
+                        <div class="fw-semibold">#{{ booking.booking_id }}</div>
                     </div>
 
                     <hr>
@@ -701,9 +577,7 @@
                             {{ booking.created_at.strftime('%d %b %Y, %I:%M %p') if booking.created_at else '-' }}
                         </div>
                     </div>
-
                     <hr>
-
                     <div>
                         <small class="text-muted">Last Updated</small>
                         <div class="fw-semibold">
@@ -713,11 +587,9 @@
 
                 </div>
             </div>
-
         </div>
 
     </div>
-
 </div>
 
 {% endblock %}

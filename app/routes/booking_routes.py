@@ -1,8 +1,9 @@
-import os
 import uuid
 import csv
 import io
-import boto3
+
+from io import BytesIO
+from PIL import Image
 
 from botocore.exceptions import BotoCoreError, ClientError
 from datetime import datetime, date
@@ -16,14 +17,13 @@ from flask import (
     url_for,
     flash,
     abort,
-    Response
+    Response,
+    current_app
 )
 
 from flask_login import login_required, current_user
 from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
-from flask import current_app
-from werkzeug.utils import secure_filename
 
 from app.extensions import db
 from app.models.booking import Booking
@@ -35,6 +35,12 @@ from app.models.room_transfer import RoomTransfer
 from app.models.meter_reading import MeterReading
 from app.models.payment import Payment
 from app.models.utility_rate import UtilityRate
+
+from app.services.r2_storage_service import (
+    upload_r2_image,
+    delete_r2_image,
+    get_r2_image_url
+)
 
 
 booking_bp = Blueprint(
@@ -52,7 +58,7 @@ BOOKING_STATUSES = [
 ]
 
 
-ALLOWED_ID_CARD_EXTENSIONS = {"jpg", "jpeg", "png"}
+ALLOWED_ID_CARD_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
 MAX_ID_CARD_SIZE = 5 * 1024 * 1024  # 5 MB
 
 
@@ -93,12 +99,23 @@ def get_r2_client():
 
 
 def save_id_card_image(file, tenant_id):
-    """Validate and upload an ID card image to private Cloudflare R2."""
+    """
+    Validate and upload a tenant ID card image to Cloudflare R2.
+
+    Supported formats:
+    JPG, JPEG, PNG, WEBP
+
+    Maximum size:
+    5 MB
+
+    Returns:
+        Cloudflare R2 object key.
+    """
 
     if not file or not file.filename:
         return None
 
-    filename = secure_filename(file.filename)
+    filename = file.filename.strip()
 
     if "." not in filename:
         raise ValueError("Invalid ID card image file.")
@@ -106,40 +123,78 @@ def save_id_card_image(file, tenant_id):
     extension = filename.rsplit(".", 1)[1].lower()
 
     if extension not in ALLOWED_ID_CARD_EXTENSIONS:
-        raise ValueError("ID card image must be JPG or PNG.")
+        raise ValueError(
+            "ID card image must be JPG, PNG, or WEBP."
+        )
 
-    file.stream.seek(0, os.SEEK_END)
-    file_size = file.stream.tell()
-    file.stream.seek(0)
+    image_data = file.read()
 
-    if file_size == 0:
-        raise ValueError("The selected ID card image is empty.")
+    if not image_data:
+        raise ValueError(
+            "The selected ID card image is empty."
+        )
 
-    if file_size > MAX_ID_CARD_SIZE:
-        raise ValueError("ID card image must not exceed 5 MB.")
+    if len(image_data) > MAX_ID_CARD_SIZE:
+        raise ValueError(
+            "ID card image must not exceed 5 MB."
+        )
 
-    content_types = {
-        "jpg": "image/jpeg",
-        "jpeg": "image/jpeg",
-        "png": "image/png"
+    # Verify the actual image content using Pillow.
+    try:
+        image = Image.open(BytesIO(image_data))
+        image.verify()
+
+        image = Image.open(BytesIO(image_data))
+        image_format = image.format
+
+    except Exception:
+        raise ValueError(
+            "The selected file is not a valid image."
+        )
+
+    format_details = {
+        "JPEG": {
+            "extensions": {"jpg", "jpeg"},
+            "content_type": "image/jpeg",
+            "extension": "jpg"
+        },
+        "PNG": {
+            "extensions": {"png"},
+            "content_type": "image/png",
+            "extension": "png"
+        },
+        "WEBP": {
+            "extensions": {"webp"},
+            "content_type": "image/webp",
+            "extension": "webp"
+        }
     }
 
+    image_details = format_details.get(image_format)
+
+    if (
+        not image_details
+        or extension not in image_details["extensions"]
+    ):
+        raise ValueError(
+            "Image content does not match the selected file extension."
+        )
+
+    # Save image under the required R2 folder.
     object_key = (
-        f"id_cards/tenant_{tenant_id}_{uuid.uuid4().hex}.{extension}"
+        f"id_cards/tenant_{tenant_id}_"
+        f"{uuid.uuid4().hex}."
+        f"{image_details['extension']}"
     )
 
-    client = get_r2_client()
-
-    client.upload_fileobj(
-        file.stream,
-        os.getenv("R2_BUCKET_NAME"),
-        object_key,
-        ExtraArgs={
-            "ContentType": content_types[extension]
-        }
+    upload_r2_image(
+        image_data=image_data,
+        object_key=object_key,
+        content_type=image_details["content_type"]
     )
 
     return object_key
+
 
 
 def delete_r2_image(object_key):
@@ -158,24 +213,32 @@ def delete_r2_image(object_key):
 
 
 def get_id_card_image_url(image_key):
+    """
+    Generate a display URL for Cloudflare R2 images.
+
+    Supports:
+    - New private R2 images.
+    - Existing local uploads/id_cards images.
+    """
+
     if not image_key:
         return None
 
+    # Preserve old local image paths.
     if image_key.startswith("uploads/"):
-        return url_for("static", filename=image_key)
+        return url_for(
+            "static",
+            filename=image_key
+        )
 
-    client = get_r2_client()
-
-    return client.generate_presigned_url(
-        "get_object",
-        Params={
-            "Bucket": os.getenv("R2_BUCKET_NAME"),
-            "Key": image_key
-        },
-        ExpiresIn=300
+    # Generate a temporary URL for private R2 images.
+    return get_r2_image_url(
+        image_key,
+        expires_in=3600
     )
 
 
+    
 # =========================
 # ACCESS CONTROL
 # =========================

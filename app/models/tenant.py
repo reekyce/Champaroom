@@ -70,8 +70,10 @@ class Tenant(db.Model):
         db.String(150),
         nullable=True
     )
-    
-    # Local path of the tenant's front ID card image.
+
+    # Stores the Cloudflare R2 object key for the front ID card image.
+    # Example: id_cards/tenant_abc123.png
+    # Existing local image paths remain supported during migration.
     id_card_front = db.Column(
         db.String(255),
         nullable=True

@@ -159,7 +159,7 @@
                         </label>
 
                         <!-- Existing Image -->
-                        {% if tenant.id_card_front %}
+                        {% if id_card_front_url %}
 
                         <div id="existingIdCardContainer"
                              class="mb-3">
@@ -173,10 +173,11 @@
 
                                 <div class="card-body text-center">
 
-                                    <img src="{{ url_for('static', filename=tenant.id_card_front) }}"
+                                    <img src="{{ id_card_front_url }}"
                                          alt="Current ID Card"
                                          class="img-fluid rounded"
-                                         style="max-height: 250px; object-fit: contain;">
+                                         style="max-height: 250px; object-fit: contain;"
+                                         onerror="this.parentElement.innerHTML='<p class=\'text-danger small mb-0\'>Unable to load ID card image.</p>'">
 
                                 </div>
 
@@ -199,12 +200,12 @@
                                name="id_card_front"
                                id="id_card_front"
                                class="form-control"
-                               accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+                               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
 
                         <small class="text-muted d-block mt-2">
                             Select a new image to replace the current one.
                             Leave empty to keep the existing image.
-                            JPG or PNG only. Maximum size: 5 MB.
+                            JPG, JPEG, PNG or WEBP. Maximum size: 5 MB.
                         </small>
 
                         <!-- New Image Preview -->
@@ -292,7 +293,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const errorMessage = document.getElementById("idCardError");
 
     const maxSize = 5 * 1024 * 1024;
-    const allowedTypes = ["image/jpeg", "image/png"];
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
 
     let previewUrl = null;
 
@@ -332,7 +338,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!allowedTypes.includes(file.type)) {
 
-            showError("Please select a JPG or PNG image.");
+            showError("Please select a JPG, PNG or WEBP image.");
             this.value = "";
             return;
         }

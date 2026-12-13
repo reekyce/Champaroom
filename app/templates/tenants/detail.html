@@ -146,7 +146,7 @@
                                     </div>
                                 </div>
 
-                                {% if tenant.id_card_front %}
+                                {% if id_card_front_url %}
                                     <span class="badge bg-success-subtle text-success">
                                         <i class="bi bi-check-circle me-1"></i>
                                         Uploaded
@@ -158,20 +158,27 @@
                                 {% endif %}
                             </div>
 
-                            {% if tenant.id_card_front %}
+                            {% if id_card_front_url %}
 
                                 <div class="border rounded-3 p-2 bg-light text-center">
 
                                     <img
-                                        src="{{ url_for('static', filename=tenant.id_card_front) }}"
+                                        src="{{ id_card_front_url }}"
                                         alt="Tenant ID Card Front"
                                         class="img-fluid rounded"
-                                        style="max-width: 100%; 
-                                            max-height: 220px;
-                                            object-fit: contain; 
-                                            cursor: pointer;"
+                                        style="max-width: 100%;
+                                               max-height: 220px;
+                                               object-fit: contain;
+                                               cursor: pointer;"
                                         data-bs-toggle="modal"
-                                        data-bs-target="#idCardModal">
+                                        data-bs-target="#idCardModal"
+                                        onerror="this.style.display='none'; document.getElementById('idCardLoadError').classList.remove('d-none');">
+
+                                    <div id="idCardLoadError"
+                                         class="d-none text-danger small py-3">
+                                        <i class="bi bi-exclamation-circle me-1"></i>
+                                        Unable to load ID card image.
+                                    </div>
 
                                     <div class="small text-muted mt-2">
                                         <i class="bi bi-zoom-in me-1"></i>
@@ -475,7 +482,7 @@
 
 
 <!-- ID CARD IMAGE MODAL -->
-{% if tenant.id_card_front %}
+{% if id_card_front_url %}
 
 <div class="modal fade"
      id="idCardModal"
@@ -503,7 +510,7 @@
             <div class="modal-body text-center p-3">
 
                 <img
-                    src="{{ url_for('static', filename=tenant.id_card_front) }}"
+                    src="{{ id_card_front_url }}"
                     alt="Tenant ID Card Front"
                     class="img-fluid rounded"
                     style="max-height: 75vh; object-fit: contain;">

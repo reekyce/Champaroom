@@ -2,7 +2,10 @@
 import os
 import uuid
 
+from io import BytesIO
 from datetime import datetime
+
+from PIL import Image
 
 from flask import (
     Blueprint,
@@ -24,6 +27,12 @@ from app.models.tenant import Tenant
 from app.models.booking import Booking
 from app.models.payment import Payment
 
+from app.services.r2_storage_service import (
+    upload_r2_image,
+    delete_r2_image,
+    get_r2_image_url
+)
+
 
 tenant_bp = Blueprint(
     "tenants",
@@ -36,9 +45,25 @@ tenant_bp = Blueprint(
 # ID CARD IMAGE SETTINGS
 # =========================
 
-ALLOWED_ID_CARD_EXTENSIONS = {"jpg", "jpeg", "png"}
+ALLOWED_ID_CARD_EXTENSIONS = {
+    "jpg",
+    "jpeg",
+    "png",
+    "webp"
+}
+
 MAX_ID_CARD_SIZE = 5 * 1024 * 1024  # 5 MB
 
+ALLOWED_IMAGE_FORMATS = {
+    "JPEG": ("jpg", "image/jpeg"),
+    "PNG": ("png", "image/png"),
+    "WEBP": ("webp", "image/webp")
+}
+
+
+# =========================
+# UPLOAD ID CARD TO R2
+# =========================
 
 def save_id_card_image(file, tenant_id):
 
@@ -53,8 +78,11 @@ def save_id_card_image(file, tenant_id):
     extension = original_name.rsplit(".", 1)[1].lower()
 
     if extension not in ALLOWED_ID_CARD_EXTENSIONS:
-        raise ValueError("ID card image must be JPG or PNG.")
+        raise ValueError(
+            "ID card image must be JPG, JPEG, PNG, or WEBP."
+        )
 
+    # Read image data.
     file.stream.seek(0, os.SEEK_END)
     file_size = file.stream.tell()
     file.stream.seek(0)
@@ -63,56 +91,127 @@ def save_id_card_image(file, tenant_id):
         raise ValueError("The uploaded ID card image is empty.")
 
     if file_size > MAX_ID_CARD_SIZE:
-        raise ValueError("ID card image must not exceed 5 MB.")
+        raise ValueError(
+            "ID card image must not exceed 5 MB."
+        )
 
-    filename = (
-        f"tenant_{tenant_id}_{uuid.uuid4().hex}.{extension}"
+    image_data = file.read()
+
+    if not image_data:
+        raise ValueError("The uploaded ID card image is empty.")
+
+    # Validate the actual image content.
+    try:
+        image = Image.open(BytesIO(image_data))
+        image.verify()
+
+        # Reopen after verify to read its actual format.
+        image = Image.open(BytesIO(image_data))
+        image_format = image.format
+
+    except Exception:
+        raise ValueError(
+            "The uploaded file is not a valid image."
+        )
+
+    if image_format not in ALLOWED_IMAGE_FORMATS:
+        raise ValueError(
+            "Only JPG, PNG, and WEBP images are supported."
+        )
+
+    expected_extension, content_type = (
+        ALLOWED_IMAGE_FORMATS[image_format]
     )
 
-    upload_folder = os.path.join(
-        current_app.static_folder,
-        "uploads",
-        "id_cards"
+    if extension not in (
+        {expected_extension, "jpeg"}
+        if expected_extension == "jpg"
+        else {expected_extension}
+    ):
+        raise ValueError(
+            "The image file extension does not match its content."
+        )
+
+    # Generate a unique R2 object key.
+    object_key = (
+        f"id_cards/tenant_{tenant_id}_"
+        f"{uuid.uuid4().hex}.{expected_extension}"
     )
 
-    os.makedirs(upload_folder, exist_ok=True)
-
-    file_path = os.path.join(
-        upload_folder,
-        filename
+    # Upload directly to Cloudflare R2.
+    upload_r2_image(
+        image_data=image_data,
+        object_key=object_key,
+        content_type=content_type
     )
 
-    file.save(file_path)
+    # Return the R2 object key for database storage.
+    return object_key
 
-    return f"uploads/id_cards/{filename}"
 
+# =========================
+# DELETE ID CARD IMAGE
+# =========================
 
 def delete_id_card_image(image_path):
 
     if not image_path:
         return
 
-    upload_folder = os.path.realpath(
-        os.path.join(
-            current_app.static_folder,
-            "uploads",
-            "id_cards"
-        )
-    )
+    # New Cloudflare R2 images.
+    if image_path.startswith("id_cards/"):
+        delete_r2_image(image_path)
+        return
 
-    file_path = os.path.realpath(
-        os.path.join(
-            current_app.static_folder,
-            image_path
-        )
-    )
+    # Legacy local images.
+    if image_path.startswith("uploads/id_cards/"):
 
-    # Only delete files inside the ID card upload directory.
-    if (
-        os.path.commonpath([upload_folder, file_path]) == upload_folder
-        and os.path.isfile(file_path)
-    ):
-        os.remove(file_path)
+        upload_folder = os.path.realpath(
+            os.path.join(
+                current_app.static_folder,
+                "uploads",
+                "id_cards"
+            )
+        )
+
+        file_path = os.path.realpath(
+            os.path.join(
+                current_app.static_folder,
+                image_path
+            )
+        )
+
+        # Only delete files inside the old ID card directory.
+        if (
+            os.path.commonpath(
+                [upload_folder, file_path]
+            ) == upload_folder
+            and os.path.isfile(file_path)
+        ):
+            os.remove(file_path)
+
+
+# =========================
+# GET ID CARD DISPLAY URL
+# =========================
+
+def get_id_card_display_url(image_path):
+
+    if not image_path:
+        return None
+
+    # New R2 image: generate a temporary signed URL.
+    if image_path.startswith("id_cards/"):
+        return get_r2_image_url(image_path)
+
+    # Old local image: continue using Flask static files.
+    if image_path.startswith("uploads/"):
+        return url_for(
+            "static",
+            filename=image_path
+        )
+
+    return None
 
 
 # =========================
@@ -336,7 +435,7 @@ def add_tenant():
 
             db.session.add(tenant)
 
-            # Generate tenant ID before saving the image.
+            # Generate tenant ID before uploading the image.
             db.session.flush()
 
             if id_card_file and id_card_file.filename:
@@ -359,20 +458,34 @@ def add_tenant():
                 url_for("tenants.list_tenants")
             )
 
-        except (ValueError, OSError, IntegrityError) as error:
+        except Exception as error:
 
             db.session.rollback()
 
+            # Remove newly uploaded R2 image if saving failed.
             if saved_image_path:
-                delete_id_card_image(saved_image_path)
+                try:
+                    delete_id_card_image(saved_image_path)
+                except Exception:
+                    current_app.logger.exception(
+                        "Could not clean up the uploaded tenant ID card."
+                    )
 
             if isinstance(error, IntegrityError):
                 flash(
                     "Tenant code or ID card number already exists.",
                     "danger"
                 )
-            else:
+            elif isinstance(error, ValueError):
                 flash(str(error), "danger")
+            else:
+                current_app.logger.exception(
+                    "Failed to add tenant."
+                )
+                flash(
+                    "Could not add tenant. Please try again.",
+                    "danger"
+                )
 
     return render_template("tenants/add.html")
 
@@ -433,7 +546,10 @@ def tenant_detail(tenant_id):
         "tenants/detail.html",
         tenant=tenant,
         current_booking=current_booking,
-        payment_history=payment_history
+        payment_history=payment_history,
+        id_card_front_url=get_id_card_display_url(
+            tenant.id_card_front
+        )
     )
 
 
@@ -527,22 +643,17 @@ def edit_tenant(tenant_id):
             # Check duplicate tenant code.
             duplicate_code_query = Tenant.query.filter(
                 Tenant.tenant_code == tenant_code,
-                Tenant.tenant_id != tenant.tenant_id
-            )
-
-            # Check duplicate ID card number.
-            duplicate_id_query = Tenant.query.filter(
-                Tenant.id_card_number == id_card_number,
-                Tenant.tenant_id != tenant.tenant_id
-            ) if id_card_number else None
-
-            # Keep duplicate checks within the same owner.
-            duplicate_code_query = duplicate_code_query.filter(
+                Tenant.tenant_id != tenant.tenant_id,
                 Tenant.created_by == tenant.created_by
             )
 
-            if duplicate_id_query is not None:
-                duplicate_id_query = duplicate_id_query.filter(
+            # Check duplicate ID card number.
+            duplicate_id_query = None
+
+            if id_card_number:
+                duplicate_id_query = Tenant.query.filter(
+                    Tenant.id_card_number == id_card_number,
+                    Tenant.tenant_id != tenant.tenant_id,
                     Tenant.created_by == tenant.created_by
                 )
 
@@ -570,7 +681,7 @@ def edit_tenant(tenant_id):
             tenant.id_card_number = id_card_number or None
             tenant.status = status
 
-            # Replace ID card image only if a new image is uploaded.
+            # Replace image only when a new image is uploaded.
             if id_card_file and id_card_file.filename:
 
                 saved_image_path = save_id_card_image(
@@ -582,11 +693,11 @@ def edit_tenant(tenant_id):
 
             db.session.commit()
 
-            # Remove old image only after database commit succeeds.
+            # Delete old image only after successful DB commit.
             if saved_image_path and old_image_path:
                 try:
                     delete_id_card_image(old_image_path)
-                except OSError:
+                except Exception:
                     current_app.logger.exception(
                         "Could not delete the old tenant ID card image."
                     )
@@ -603,17 +714,17 @@ def edit_tenant(tenant_id):
                 )
             )
 
-        except (ValueError, OSError, IntegrityError) as error:
+        except Exception as error:
 
             db.session.rollback()
 
-            # Remove newly uploaded image if update fails.
+            # Delete the new upload if the update failed.
             if saved_image_path:
                 try:
                     delete_id_card_image(saved_image_path)
-                except OSError:
+                except Exception:
                     current_app.logger.exception(
-                        "Could not clean up the new ID card image."
+                        "Could not clean up the new tenant ID card image."
                     )
 
             if isinstance(error, IntegrityError):
@@ -621,12 +732,23 @@ def edit_tenant(tenant_id):
                     "Tenant code or ID card number already exists.",
                     "danger"
                 )
-            else:
+            elif isinstance(error, ValueError):
                 flash(str(error), "danger")
+            else:
+                current_app.logger.exception(
+                    "Failed to update tenant."
+                )
+                flash(
+                    "Could not update tenant. Please try again.",
+                    "danger"
+                )
 
     return render_template(
         "tenants/edit.html",
-        tenant=tenant
+        tenant=tenant,
+        id_card_front_url=get_id_card_display_url(
+            tenant.id_card_front
+        )
     )
 
 
@@ -651,7 +773,7 @@ def delete_tenant(tenant_id):
         if old_image_path:
             try:
                 delete_id_card_image(old_image_path)
-            except OSError:
+            except Exception:
                 current_app.logger.exception(
                     "Could not delete tenant ID card image."
                 )

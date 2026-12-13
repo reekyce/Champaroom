@@ -33,7 +33,7 @@
 
     <div class="row g-4 align-items-start">
 
-        <!-- LEFT COLUMN: TENANT INFORMATION -->
+        <!-- LEFT COLUMN -->
         <div class="col-12 col-xl-5">
 
             <!-- Tenant Profile -->
@@ -81,6 +81,7 @@
                 </div>
 
                 <div class="card-body px-4 pb-4">
+
                     <div class="row g-4">
 
                         <div class="col-6">
@@ -133,6 +134,64 @@
                             </div>
                         </div>
 
+                        <!-- ID Card Front Image -->
+                        <div class="col-12">
+                            <hr class="my-0">
+
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <small class="text-muted">ID Card Image</small>
+                                    <div class="fw-semibold mt-1">
+                                        Front Side
+                                    </div>
+                                </div>
+
+                                {% if tenant.id_card_front %}
+                                    <span class="badge bg-success-subtle text-success">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Uploaded
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary">
+                                        Not Uploaded
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            {% if tenant.id_card_front %}
+
+                                <div class="border rounded-3 p-2 bg-light text-center">
+
+                                    <img
+                                        src="{{ url_for('static', filename=tenant.id_card_front) }}"
+                                        alt="Tenant ID Card Front"
+                                        class="img-fluid rounded"
+                                        style="max-width: 100%; max-height: 220px;
+                                               object-fit: contain; cursor: pointer;"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#idCardModal">
+
+                                    <div class="small text-muted mt-2">
+                                        <i class="bi bi-zoom-in me-1"></i>
+                                        Click image to view full size
+                                    </div>
+
+                                </div>
+
+                            {% else %}
+
+                                <div class="border rounded-3 p-4 text-center bg-light">
+                                    <i class="bi bi-card-image fs-1 text-muted"></i>
+                                    <p class="text-muted small mb-0 mt-2">
+                                        No ID card image uploaded.
+                                    </p>
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                        <!-- Address -->
                         <div class="col-12">
                             <hr class="my-0">
                             <small class="text-muted">Address</small>
@@ -168,7 +227,8 @@
                         <div class="col-6">
                             <small class="text-muted">Registered At</small>
                             <div class="fw-semibold mt-1">
-                                {{ tenant.created_at.strftime('%d/%m/%Y') }}
+                                {{ tenant.created_at.strftime('%d/%m/%Y')
+                                   if tenant.created_at else '-' }}
                             </div>
                         </div>
                     </div>
@@ -217,7 +277,8 @@
                             <div class="col-6">
                                 <small class="text-muted">Check-in Date</small>
                                 <div class="fw-semibold mt-1">
-                                    {{ current_booking.actual_move_in_date.strftime('%d/%m/%Y') }}
+                                    {{ current_booking.actual_move_in_date.strftime('%d/%m/%Y')
+                                       if current_booking.actual_move_in_date else '-' }}
                                 </div>
                             </div>
 
@@ -263,7 +324,6 @@
 
             <div class="card border-0 shadow-sm">
 
-                <!-- Payment History Header -->
                 <div class="card-header bg-white border-0 py-3">
                     <div class="d-flex flex-wrap justify-content-between
                                 align-items-center gap-2">
@@ -310,7 +370,6 @@
 
                                         <tr>
 
-                                            <!-- Invoice Number -->
                                             <td class="ps-3">
                                                 <div class="fw-semibold text-primary">
                                                     {{ payment.invoice_number }}
@@ -321,14 +380,12 @@
                                                 </small>
                                             </td>
 
-                                            <!-- Room -->
                                             <td>
                                                 {{ payment.booking.room.room_number
                                                    if payment.booking and payment.booking.room
                                                    else '-' }}
                                             </td>
 
-                                            <!-- Billing Period -->
                                             <td>
                                                 <small>
                                                     {{ payment.period_start.strftime('%d/%m/%Y')
@@ -341,19 +398,16 @@
                                                 </div>
                                             </td>
 
-                                            <!-- Total Amount -->
                                             <td class="fw-semibold text-nowrap">
                                                 ${{ "%.2f"|format(payment.total_amount or 0) }}
                                             </td>
 
-                                            <!-- Amount Paid -->
                                             <td class="text-success fw-semibold text-nowrap">
-                                                ${{ "%.2f"|format(payment.amount_paid) }}
+                                                ${{ "%.2f"|format(payment.amount_paid or 0) }}
                                             </td>
 
-                                            <!-- Remaining Balance -->
                                             <td class="text-nowrap">
-                                                {% if payment.remaining_balance > 0 %}
+                                                {% if (payment.remaining_balance or 0) > 0 %}
                                                     <span class="text-danger fw-semibold">
                                                         ${{ "%.2f"|format(payment.remaining_balance) }}
                                                     </span>
@@ -364,23 +418,19 @@
                                                 {% endif %}
                                             </td>
 
-                                            <!-- Payment Status -->
                                             <td>
                                                 {% if payment.payment_status == 'Paid' %}
                                                     <span class="badge bg-success-subtle text-success">
                                                         Paid
                                                     </span>
-
                                                 {% elif payment.payment_status == 'Partial' %}
                                                     <span class="badge bg-warning-subtle text-warning">
                                                         Partial
                                                     </span>
-
                                                 {% elif payment.payment_status == 'Overdue' %}
                                                     <span class="badge bg-danger-subtle text-danger">
                                                         Overdue
                                                     </span>
-
                                                 {% else %}
                                                     <span class="badge bg-secondary-subtle text-secondary">
                                                         {{ payment.payment_status }}
@@ -420,5 +470,58 @@
     </div>
 
 </div>
+
+
+<!-- ID CARD IMAGE MODAL -->
+{% if tenant.id_card_front %}
+
+<div class="modal fade"
+     id="idCardModal"
+     tabindex="-1"
+     aria-labelledby="idCardModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="idCardModalLabel">
+                    <i class="bi bi-person-vcard text-primary me-2"></i>
+                    Tenant ID Card (Front)
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+            </div>
+
+            <div class="modal-body text-center p-3">
+
+                <img
+                    src="{{ url_for('static', filename=tenant.id_card_front) }}"
+                    alt="Tenant ID Card Front"
+                    class="img-fluid rounded"
+                    style="max-height: 75vh; object-fit: contain;">
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Close
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
 
 {% endblock %}

@@ -70,6 +70,12 @@ class Tenant(db.Model):
         db.String(150),
         nullable=True
     )
+    
+    # Local path of the tenant's front ID card image.
+    id_card_front = db.Column(
+        db.String(255),
+        nullable=True
+    )
 
     # Active or Inactive.
     status = db.Column(

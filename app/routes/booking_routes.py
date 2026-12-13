@@ -1,4 +1,5 @@
-
+import os
+import uuid
 import csv
 import io
 
@@ -19,6 +20,8 @@ from flask import (
 from flask_login import login_required, current_user
 from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
+from flask import current_app
+from werkzeug.utils import secure_filename
 
 from app.extensions import db
 from app.models.booking import Booking
@@ -46,6 +49,52 @@ BOOKING_STATUSES = [
     "Completed"
 ]
 
+
+ALLOWED_ID_CARD_EXTENSIONS = {"jpg", "jpeg", "png"}
+MAX_ID_CARD_SIZE = 5 * 1024 * 1024  # 5 MB
+
+
+def save_id_card_image(file, tenant_id):
+    if not file or not file.filename:
+        return None
+
+    original_name = secure_filename(file.filename)
+
+    if "." not in original_name:
+        raise ValueError("Invalid ID card image file.")
+
+    extension = original_name.rsplit(".", 1)[1].lower()
+
+    if extension not in ALLOWED_ID_CARD_EXTENSIONS:
+        raise ValueError("ID card image must be JPG or PNG.")
+
+    file.stream.seek(0, os.SEEK_END)
+    file_size = file.stream.tell()
+    file.stream.seek(0)
+
+    if file_size > MAX_ID_CARD_SIZE:
+        raise ValueError("ID card image must not exceed 5 MB.")
+
+    filename = (
+        f"tenant_{tenant_id}_{uuid.uuid4().hex}.{extension}"
+    )
+
+    upload_folder = os.path.join(
+        current_app.static_folder,
+        "uploads",
+        "id_cards"
+    )
+
+    os.makedirs(upload_folder, exist_ok=True)
+
+    file_path = os.path.join(
+        upload_folder,
+        filename
+    )
+
+    file.save(file_path)
+
+    return f"uploads/id_cards/{filename}"
 
 # =========================
 # ACCESS CONTROL
@@ -371,14 +420,11 @@ def add_booking():
     selected_room = None
 
     if request.method == "POST":
-
         selected_room_id = request.form.get(
             "room_id",
             type=int
         )
-
     else:
-
         selected_room_id = request.args.get(
             "room_id",
             type=int
@@ -409,15 +455,12 @@ def add_booking():
     ).all()
 
     if selected_room_id:
-
         try:
-
             selected_room = get_accessible_room(
                 selected_room_id
             )
 
             if selected_room.status != "Available":
-
                 selected_room = None
 
                 flash(
@@ -426,7 +469,6 @@ def add_booking():
                 )
 
             elif get_active_booking_for_room(selected_room_id):
-
                 selected_room = None
 
                 flash(
@@ -435,7 +477,6 @@ def add_booking():
                 )
 
         except ValueError as error:
-
             flash(str(error), "danger")
 
     if request.method == "POST":
@@ -469,6 +510,10 @@ def add_booking():
         notes = request.form.get(
             "notes", ""
         ).strip()
+
+        # ID card image upload.
+        id_card_file = request.files.get("id_card_front")
+        saved_image_path = None
 
         try:
 
@@ -556,9 +601,7 @@ def add_booking():
                 str(room.monthly_rent)
             )
 
-            # These are provisional readings.
-            # They will be replaced with actual readings
-            # when the tenant completes the move-in process.
+            # Provisional meter readings.
             initial_water = Decimal(
                 str(room.water_meter_reading or 0)
             )
@@ -567,8 +610,7 @@ def add_booking():
                 str(room.electricity_meter_reading or 0)
             )
 
-            # Create tenant as Inactive.
-            # The tenant becomes Active after actual move-in.
+            # Create tenant.
             tenant = Tenant(
                 tenant_code=tenant_code,
                 full_name=full_name,
@@ -582,6 +624,17 @@ def add_booking():
             db.session.add(tenant)
             db.session.flush()
 
+            # Save ID card image after tenant ID is generated.
+            if id_card_file and id_card_file.filename:
+
+                saved_image_path = save_id_card_image(
+                    id_card_file,
+                    tenant.tenant_id
+                )
+
+                tenant.id_card_front = saved_image_path
+
+            # Create booking.
             booking = Booking(
                 booking_code=booking_code,
                 tenant_id=tenant.tenant_id,
@@ -604,10 +657,7 @@ def add_booking():
 
             db.session.add(booking)
 
-            # IMPORTANT:
-            # Do not mark the room Occupied here.
-            # The room is only occupied after actual move-in.
-
+            # Room remains Available until actual move-in.
             db.session.commit()
 
             flash(
@@ -623,9 +673,20 @@ def add_booking():
                 )
             )
 
-        except (ValueError, TypeError, IntegrityError) as error:
+        except (ValueError, TypeError, IntegrityError, OSError) as error:
 
             db.session.rollback()
+
+            # Remove uploaded image if database saving fails.
+            if saved_image_path:
+
+                image_full_path = os.path.join(
+                    current_app.static_folder,
+                    saved_image_path
+                )
+
+                if os.path.exists(image_full_path):
+                    os.remove(image_full_path)
 
             if isinstance(error, IntegrityError):
 
@@ -635,18 +696,22 @@ def add_booking():
                     "danger"
                 )
 
-            else:
+            elif isinstance(error, OSError):
 
+                flash(
+                    "Unable to save the ID card image. "
+                    "Please check the upload folder permissions.",
+                    "danger"
+                )
+
+            else:
                 flash(str(error), "danger")
 
             selected_room = None
 
             if room_id:
-
                 try:
-                    selected_room = get_accessible_room(
-                        room_id
-                    )
+                    selected_room = get_accessible_room(room_id)
                 except (ValueError, TypeError):
                     selected_room = None
 

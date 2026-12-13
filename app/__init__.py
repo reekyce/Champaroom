@@ -248,6 +248,7 @@ def create_app():
     from app.routes.settings_routes import settings_bp
     from app.routes.github_routes import github_bp
     from app.routes.profile_routes import profile_bp
+    from app.routes.my_profile_routes import my_profile_bp
     from app.routes.utility_report_routes import utility_report_bp
     from app.routes.search_routes import search_bp
 
@@ -269,6 +270,7 @@ def create_app():
     app.register_blueprint(settings_bp)
     app.register_blueprint(github_bp)
     app.register_blueprint(profile_bp)
+    app.register_blueprint(my_profile_bp)
     app.register_blueprint(utility_report_bp)
     app.register_blueprint(search_bp)
     
@@ -300,3 +302,14 @@ def create_app():
         return redirect(url_for("auth.login"))
 
     return app
+
+@property
+def first_name(self):
+    parts = (self.full_name or "").strip().split(maxsplit=1)
+    return parts[0] if parts else ""
+
+
+@property
+def last_name(self):
+    parts = (self.full_name or "").strip().split(maxsplit=1)
+    return parts[1] if len(parts) > 1 else ""

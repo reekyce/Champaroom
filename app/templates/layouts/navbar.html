@@ -227,8 +227,21 @@
                         <span data-i18n="navbar.my_profile">My Profile</span>
                     </a>
                 </li>
+                
+                <li><hr class="dropdown-divider"></li>
+                
+                <!-- MY PROFILE -->
+                <li>
+                    <a class="dropdown-item"
+                    href="{{ url_for('settings.appearance') }}">
+                    <i class="bi bi-palette me-2"></i>
+                    <span data-i18n="navbar.my_profile">Appearance</span>
+                </a>
 
                 <li><hr class="dropdown-divider"></li>
+
+            </li>
+
 
                 <!-- SIGN OUT -->
                 <li>

@@ -355,6 +355,11 @@
 
 {% set invoice_language = template.get('language', 'en') %}
 
+{# Cloudflare R2 image URLs #}
+{% set logo_image_url = template.get('logo_url') or business.get('logo_url') or '' %}
+{% set usd_qr_image_url = template.get('usd_qr_url') or '' %}
+{% set khr_qr_image_url = template.get('khr_qr_url') or '' %}
+
 {% macro label(en, km) %}
     {% if invoice_language == 'km' %}
         {{ km }}
@@ -372,12 +377,14 @@
 
         <div class="brand-area">
 
-            {% if business.get('logo') %}
+            <!-- BUSINESS LOGO FROM CLOUDFLARE R2 -->
+            {% if logo_image_url %}
                 <img
-                    src="{{ business.logo }}"
+                    src="{{ logo_image_url }}"
                     class="logo"
                     data-preview="business-logo"
                     alt="Business Logo"
+                    onerror="this.style.display='none';"
                 >
             {% else %}
                 <img
@@ -586,7 +593,7 @@
     </div>
 
 
-    <!-- QR PAYMENT SECTION: DIRECTLY BELOW TOTALS -->
+    <!-- QR PAYMENT SECTION -->
     <div class="qr-payment-section">
 
         <div class="qr-payment-heading">
@@ -597,16 +604,23 @@
 
         <div class="qr-payment-list">
 
-            <!-- USD QR CODE -->
+            <!-- USD QR CODE FROM CLOUDFLARE R2 -->
             <div
                 class="qr-payment-card"
                 data-preview="usd-qr-block"
-                style="display:none;"
+                {% if usd_qr_image_url and template.get('show_usd_qr', true) %}
+                    style="display:block;"
+                {% else %}
+                    style="display:none;"
+                {% endif %}
             >
 
                 <img
+                    src="{{ usd_qr_image_url }}"
                     data-preview="usd-qr"
                     alt="USD QR Code"
+                    {% if not usd_qr_image_url %}hidden{% endif %}
+                    onerror="this.closest('.qr-payment-card').style.display='none';"
                 >
 
                 <div class="qr-currency">
@@ -616,16 +630,23 @@
             </div>
 
 
-            <!-- KHR QR CODE -->
+            <!-- KHR QR CODE FROM CLOUDFLARE R2 -->
             <div
                 class="qr-payment-card"
                 data-preview="khr-qr-block"
-                style="display:none;"
+                {% if khr_qr_image_url and template.get('show_khr_qr', true) %}
+                    style="display:block;"
+                {% else %}
+                    style="display:none;"
+                {% endif %}
             >
 
                 <img
+                    src="{{ khr_qr_image_url }}"
                     data-preview="khr-qr"
                     alt="KHR QR Code"
+                    {% if not khr_qr_image_url %}hidden{% endif %}
+                    onerror="this.closest('.qr-payment-card').style.display='none';"
                 >
 
                 <div class="qr-currency">
@@ -637,6 +658,7 @@
         </div>
 
     </div>
+
 
     <!-- FOOTER -->
     <div class="footer" data-preview="footer">

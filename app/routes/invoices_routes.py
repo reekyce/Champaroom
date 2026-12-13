@@ -1,6 +1,9 @@
 
 import os
-import uuid
+import cv2
+import numpy as np
+
+from io import BytesIO
 from datetime import date
 
 from flask import (
@@ -13,14 +16,22 @@ from flask import (
     request,
     current_app,
 )
+
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
+from PIL import Image
 
 from app.extensions import db
 from app.models.payment import Payment
 from app.models.booking import Booking
 from app.models.invoice_template import InvoiceTemplate
 from app.services.invoice_snapshot_service import issue_invoice
+from app.services.r2_storage_service import (
+    get_r2_image_url,
+    upload_r2_image,
+    delete_r2_image,
+    create_invoice_image_key,
+)
 
 
 invoice_bp = Blueprint(
@@ -80,7 +91,6 @@ def validate_design(design_key):
 def get_design_primary_color(invoice_template, design_key):
     """
     Get the saved primary color for a specific design.
-
     Each design keeps its own independent color.
     """
 
@@ -89,21 +99,15 @@ def get_design_primary_color(invoice_template, design_key):
     if not invoice_template:
         return DEFAULT_DESIGN_COLORS[design_key]
 
-    customization_data = (
-        invoice_template.customization_data or {}
-    )
+    customization_data = invoice_template.customization_data or {}
 
-    design_colors = customization_data.get(
-        "design_colors",
-        {}
-    )
+    design_colors = customization_data.get("design_colors", {})
 
     saved_color = design_colors.get(design_key)
 
     if saved_color:
         return saved_color
 
-    # Preserve the existing color for the active design.
     if invoice_template.design_key == design_key:
         return (
             invoice_template.primary_color
@@ -118,11 +122,7 @@ def get_design_primary_color(invoice_template, design_key):
 # ==========================================
 
 def get_form_checkbox(name):
-    """
-    Read checkbox values.
-
-    Supports both value="1" and the default value="on".
-    """
+    """Read checkbox values."""
 
     return request.form.get(name) in {
         "1",
@@ -136,9 +136,7 @@ def get_form_checkbox(name):
 # ==========================================
 
 def get_template_owner_id():
-    """
-    Admin and Operators each own their own templates.
-    """
+    """Admin and Operators each own their own templates."""
 
     return current_user.user_id
 
@@ -200,6 +198,40 @@ def get_active_template(owner_id=None):
 
 
 # ==========================================
+# CLOUDFLARE IMAGE URL
+# ==========================================
+
+def get_template_image_url(image_key):
+    """
+    Generate an image URL from Cloudflare R2.
+
+    Also supports old local uploads.
+    """
+
+    if not image_key:
+        return ""
+
+    # Backward compatibility with old local images.
+    if image_key.startswith("uploads/"):
+        return url_for(
+            "static",
+            filename=image_key
+        )
+
+    try:
+        return get_r2_image_url(
+            image_key,
+            expires_in=3600
+        )
+
+    except Exception:
+        current_app.logger.exception(
+            "Unable to generate invoice template image URL."
+        )
+        return ""
+
+
+# ==========================================
 # PAYMENT ACCESS
 # ==========================================
 
@@ -236,9 +268,6 @@ def get_accessible_payment(payment_id):
 def get_payment_template(payment):
     """
     Use the template belonging to the booking owner.
-
-    When Admin views an Operator's payment,
-    the Operator's template must be used.
     """
 
     booking = Booking.query.filter_by(
@@ -256,9 +285,7 @@ def get_payment_template(payment):
 # ==========================================
 
 def get_sample_invoice_data(invoice_template=None):
-    """
-    Create sample invoice data for template previews.
-    """
+    """Create sample invoice data for template previews."""
 
     if invoice_template:
 
@@ -362,8 +389,8 @@ def get_sample_invoice_data(invoice_template=None):
 
 def render_design_preview(design_key, invoice_template=None):
     """
-    Render the selected invoice design
-    using that design's own primary color.
+    Render the selected invoice design with saved images.
+    Supports old local images and Cloudflare R2 images.
     """
 
     design_key = validate_design(design_key)
@@ -382,6 +409,39 @@ def render_design_preview(design_key, invoice_template=None):
 
     business["primary_color"] = primary_color
 
+    settings = template.get("customization_data") or {}
+
+    # Generate image URLs.
+    logo_url = get_template_image_url(
+        template.get("logo_path")
+    )
+
+    usd_qr_url = get_template_image_url(
+        settings.get("usd_qr_path")
+    )
+
+    khr_qr_url = get_template_image_url(
+        settings.get("khr_qr_path")
+    )
+
+    # Make image URLs available to the design templates.
+    business["logo_url"] = logo_url
+
+    template["logo_url"] = logo_url
+    template["usd_qr_url"] = usd_qr_url
+    template["khr_qr_url"] = khr_qr_url
+
+    # Respect saved QR visibility settings.
+    template["show_usd_qr"] = settings.get(
+        "show_usd_qr",
+        True
+    )
+
+    template["show_khr_qr"] = settings.get(
+        "show_khr_qr",
+        True
+    )
+
     design_template = (
         f"invoices/designs/{design_key}.html"
     )
@@ -392,7 +452,10 @@ def render_design_preview(design_key, invoice_template=None):
         invoice=invoice,
         items=items,
         template=template,
-        design_key=design_key
+        design_key=design_key,
+        logo_url=logo_url,
+        usd_qr_url=usd_qr_url,
+        khr_qr_url=khr_qr_url
     )
 
 
@@ -433,6 +496,7 @@ def issue_invoice_route(payment_id):
             "This invoice has already been issued.",
             "info"
         )
+
         return redirect(
             url_for(
                 "invoices.preview_invoice",
@@ -475,8 +539,8 @@ def issue_invoice_route(payment_id):
             payment_id=payment.payment_id
         )
     )
-    
-    
+
+
 # ==========================================
 # PDF DOWNLOAD
 # ==========================================
@@ -549,7 +613,6 @@ def preview_template(design_key):
 
     design_key = validate_design(design_key)
 
-    # Use the current account's template settings.
     active_template = get_active_template()
 
     return render_design_preview(
@@ -600,11 +663,34 @@ def customize_template(design_key):
         design_key
     )
 
+    settings = (
+        active_template.customization_data or {}
+        if active_template
+        else {}
+    )
+
+    logo_url = get_template_image_url(
+        active_template.logo_path
+        if active_template
+        else None
+    )
+
+    usd_qr_url = get_template_image_url(
+        settings.get("usd_qr_path")
+    )
+
+    khr_qr_url = get_template_image_url(
+        settings.get("khr_qr_path")
+    )
+
     return render_template(
         "invoices/customize.html",
         design_key=design_key,
         active_template=active_template,
-        selected_primary_color=selected_primary_color
+        selected_primary_color=selected_primary_color,
+        logo_url=logo_url,
+        usd_qr_url=usd_qr_url,
+        khr_qr_url=khr_qr_url
     )
 
 
@@ -612,13 +698,14 @@ def customize_template(design_key):
 # IMAGE UPLOAD
 # ==========================================
 
-
-def save_template_image(file, owner_id, image_type, require_qr=False):
+def save_template_image(
+    file,
+    owner_id,
+    image_type,
+    require_qr=False
+):
     """
-    Save an uploaded template image.
-
-    When require_qr=True, verify that the image contains
-    a readable QR code before saving it.
+    Validate and upload an invoice image directly to R2.
     """
 
     if not file or not file.filename:
@@ -644,18 +731,13 @@ def save_template_image(file, owner_id, image_type, require_qr=False):
         )
 
     if not image_data:
-        raise ValueError(
-            "The uploaded image is empty."
-        )
+        raise ValueError("The uploaded image is empty.")
 
     # ======================================
     # CHECK ACTUAL IMAGE CONTENT
     # ======================================
 
     try:
-        from PIL import Image
-        from io import BytesIO
-
         image = Image.open(BytesIO(image_data))
         image.verify()
 
@@ -671,9 +753,6 @@ def save_template_image(file, owner_id, image_type, require_qr=False):
     if require_qr:
 
         try:
-            import cv2
-            import numpy as np
-
             image_array = np.frombuffer(
                 image_data,
                 dtype=np.uint8
@@ -685,7 +764,9 @@ def save_template_image(file, owner_id, image_type, require_qr=False):
             )
 
             if decoded_image is None:
-                raise ValueError()
+                raise ValueError(
+                    "Invalid image. Unable to read QR Code."
+                )
 
             detector = cv2.QRCodeDetector()
 
@@ -693,18 +774,22 @@ def save_template_image(file, owner_id, image_type, require_qr=False):
                 decoded_image
             )
 
-            qr_found = bool(qr_data and qr_data.strip())
+            qr_found = bool(
+                qr_data and qr_data.strip()
+            )
 
-            # Also check for multiple QR codes.
+            # Check for multiple QR codes.
             if not qr_found and hasattr(
                 detector,
                 "detectAndDecodeMulti"
             ):
+
                 result = detector.detectAndDecodeMulti(
                     decoded_image
                 )
 
                 if result and result[0]:
+
                     decoded_values = result[1]
 
                     qr_found = any(
@@ -721,76 +806,106 @@ def save_template_image(file, owner_id, image_type, require_qr=False):
             raise
 
         except ImportError:
+            current_app.logger.exception(
+                "QR validation dependency is missing."
+            )
+
             raise ValueError(
                 "QR validation is not installed. Please install the required packages."
             )
 
         except Exception:
+            current_app.logger.exception(
+                "QR Code verification failed."
+            )
+
             raise ValueError(
                 "Unable to verify the QR Code. Please upload a clear payment QR image."
             )
 
     # ======================================
-    # SAVE IMAGE
+    # UPLOAD TO CLOUDFLARE R2
     # ======================================
 
-    upload_folder = os.path.join(
-        current_app.root_path,
-        "static",
-        "uploads",
-        "invoice_templates",
-        str(owner_id)
+    content_types = {
+        "png": "image/png",
+        "jpg": "image/jpeg",
+        "jpeg": "image/jpeg",
+        "webp": "image/webp",
+    }
+
+    content_type = content_types[extension]
+
+    # Example:
+    # invoice_templates/operator_2/logo_xxxxx.png
+
+    object_key = create_invoice_image_key(
+        owner_id,
+        image_type,
+        extension
     )
 
-    os.makedirs(
-        upload_folder,
-        exist_ok=True
-    )
+    try:
+        upload_r2_image(
+            image_data,
+            object_key,
+            content_type
+        )
 
-    unique_filename = (
-        f"{image_type}_{uuid.uuid4().hex}.{extension}"
-    )
+        current_app.logger.info(
+            "Invoice image uploaded to R2: %s",
+            object_key
+        )
 
-    file_path = os.path.join(
-        upload_folder,
-        unique_filename
-    )
+        return object_key
 
-    with open(file_path, "wb") as image_file:
-        image_file.write(image_data)
+    except Exception:
+        current_app.logger.exception(
+            "Failed to upload invoice image to Cloudflare R2."
+        )
 
-    relative_path = (
-        f"uploads/invoice_templates/"
-        f"{owner_id}/{unique_filename}"
-    )
-
-    return relative_path
+        raise ValueError(
+            "Unable to upload the image to cloud storage. Please check your R2 configuration and try again."
+        )
 
 
+# ==========================================
+# DELETE UPLOADED IMAGES
+# ==========================================
 
 def delete_uploaded_template_images(paths):
     """
-    Delete newly uploaded files if saving the template fails.
+    Delete unused images from R2 or legacy local storage.
     """
 
-    for relative_path in paths:
+    for image_path in paths:
 
-        if not relative_path:
+        if not image_path:
             continue
 
-        file_path = os.path.join(
-            current_app.root_path,
-            "static",
-            relative_path
-        )
-
         try:
-            if os.path.isfile(file_path):
-                os.remove(file_path)
 
-        except OSError:
+            # Support old local images.
+            if image_path.startswith("uploads/"):
+
+                file_path = os.path.join(
+                    current_app.root_path,
+                    "static",
+                    image_path
+                )
+
+                if os.path.isfile(file_path):
+                    os.remove(file_path)
+
+            else:
+
+                # Delete Cloudflare R2 object.
+                delete_r2_image(image_path)
+
+        except Exception:
             current_app.logger.exception(
-                "Unable to remove unused invoice template image."
+                "Unable to remove invoice template image: %s",
+                image_path
             )
 
 
@@ -811,7 +926,6 @@ def use_template(design_key):
 
     active_template = get_active_template(owner_id)
 
-    # Keep one stable template record per account.
     template_name = DEFAULT_TEMPLATE_NAME
 
     primary_color = (
@@ -856,7 +970,7 @@ def use_template(design_key):
         )
 
     # ======================================
-    # CUSTOMIZATION SETTINGS
+    # EXISTING CUSTOMIZATION SETTINGS
     # ======================================
 
     customization_data = (
@@ -865,20 +979,41 @@ def use_template(design_key):
         else {}
     )
 
-    # Each design has its own saved color.
+    # Save old image paths before updating.
+    old_logo_path = (
+        active_template.logo_path
+        if active_template
+        else None
+    )
+
+    old_customization_data = (
+        dict(active_template.customization_data or {})
+        if active_template
+        else {}
+    )
+
+    old_usd_qr_path = old_customization_data.get(
+        "usd_qr_path"
+    )
+
+    old_khr_qr_path = old_customization_data.get(
+        "khr_qr_path"
+    )
+
+    # ======================================
+    # DESIGN COLORS
+    # ======================================
+
     design_colors = dict(
         customization_data.get("design_colors", {})
     )
 
-    # Set defaults for designs without saved colors.
     for key, default_color in DEFAULT_DESIGN_COLORS.items():
         design_colors.setdefault(
             key,
             default_color
         )
 
-    # Preserve the old active design's color
-    # when migrating an older template record.
     if active_template:
 
         old_design = active_template.design_key
@@ -896,7 +1031,6 @@ def use_template(design_key):
                 or DEFAULT_DESIGN_COLORS[old_design]
             )
 
-    # Update only the selected design's color.
     design_colors[design_key] = primary_color
 
     customization_data["design_colors"] = design_colors
@@ -978,9 +1112,7 @@ def use_template(design_key):
 
             uploaded_paths.append(usd_qr_path)
 
-            customization_data["usd_qr_path"] = (
-                usd_qr_path
-            )
+            customization_data["usd_qr_path"] = usd_qr_path
 
         # ==================================
         # UPLOAD KHR QR
@@ -997,12 +1129,10 @@ def use_template(design_key):
 
             uploaded_paths.append(khr_qr_path)
 
-            customization_data["khr_qr_path"] = (
-                khr_qr_path
-            )
+            customization_data["khr_qr_path"] = khr_qr_path
 
         # ==================================
-        # KEEP EXISTING LOGO
+        # KEEP EXISTING LOGO IF NO NEW ONE
         # ==================================
 
         final_logo_path = (
@@ -1019,9 +1149,6 @@ def use_template(design_key):
         # ==================================
 
         if active_template:
-
-            # Update the existing row.
-            # Do not create another row when switching designs.
 
             active_template.template_name = template_name
 
@@ -1061,9 +1188,7 @@ def use_template(design_key):
 
             active_template.logo_path = final_logo_path
 
-            active_template.customization_data = (
-                customization_data
-            )
+            active_template.customization_data = customization_data
 
             active_template.is_default = True
 
@@ -1150,6 +1275,44 @@ def use_template(design_key):
 
         db.session.commit()
 
+        # ======================================
+        # DELETE REPLACED IMAGES AFTER COMMIT
+        # ======================================
+
+        new_logo_path = final_logo_path
+
+        new_usd_qr_path = customization_data.get(
+            "usd_qr_path"
+        )
+
+        new_khr_qr_path = customization_data.get(
+            "khr_qr_path"
+        )
+
+        old_images_to_delete = []
+
+        if (
+            old_logo_path
+            and old_logo_path != new_logo_path
+        ):
+            old_images_to_delete.append(old_logo_path)
+
+        if (
+            old_usd_qr_path
+            and old_usd_qr_path != new_usd_qr_path
+        ):
+            old_images_to_delete.append(old_usd_qr_path)
+
+        if (
+            old_khr_qr_path
+            and old_khr_qr_path != new_khr_qr_path
+        ):
+            old_images_to_delete.append(old_khr_qr_path)
+
+        delete_uploaded_template_images(
+            old_images_to_delete
+        )
+
         flash(
             f"{AVAILABLE_DESIGNS[design_key]} invoice template saved successfully.",
             "success"
@@ -1163,9 +1326,8 @@ def use_template(design_key):
 
         db.session.rollback()
 
-        delete_uploaded_template_images(
-            uploaded_paths
-        )
+        # Remove newly uploaded R2 objects if saving fails.
+        delete_uploaded_template_images(uploaded_paths)
 
         flash(
             str(error),
@@ -1176,9 +1338,8 @@ def use_template(design_key):
 
         db.session.rollback()
 
-        delete_uploaded_template_images(
-            uploaded_paths
-        )
+        # Remove newly uploaded R2 objects if saving fails.
+        delete_uploaded_template_images(uploaded_paths)
 
         current_app.logger.exception(
             "Unable to save invoice template."

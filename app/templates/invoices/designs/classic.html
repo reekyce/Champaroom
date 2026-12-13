@@ -365,7 +365,20 @@
 </style>
 {% endblock %}
 
+
 {% block invoice_content %}
+
+{# ==========================================
+   CLOUDFLARE R2 IMAGE URLS
+========================================== #}
+
+{% set logo_image_url = template.get('logo_url') or business.get('logo_url') or '' %}
+{% set usd_qr_image_url = template.get('usd_qr_url') or '' %}
+{% set khr_qr_image_url = template.get('khr_qr_url') or '' %}
+
+{% set show_usd_qr = template.get('show_usd_qr', true) %}
+{% set show_khr_qr = template.get('show_khr_qr', true) %}
+
 <div class="classic">
 
     <!-- CLASSIC HEADER -->
@@ -373,12 +386,13 @@
 
         <div class="brand-area">
 
-            {% if business.get('logo') %}
+            {% if logo_image_url %}
                 <img
-                    src="{{ business.logo }}"
+                    src="{{ logo_image_url }}"
                     class="logo"
                     data-preview="business-logo"
                     alt="Business Logo"
+                    onerror="this.style.display='none';"
                 >
             {% else %}
                 <img
@@ -394,6 +408,7 @@
             </div>
 
             <div class="business-info">
+
                 <div data-preview="business-address">
                     {{ business.get('address', '') }}
                 </div>
@@ -411,6 +426,7 @@
                         {{ business.get('email', '') }}
                     </span>
                 </div>
+
             </div>
 
         </div>
@@ -435,6 +451,7 @@
         </div>
 
     </div>
+
 
     <!-- CUSTOMER AND RENTAL DETAILS -->
     <div class="details">
@@ -481,6 +498,7 @@
 
     </div>
 
+
     <!-- ITEM TABLE -->
     <div class="items-heading">Statement of Charges</div>
 
@@ -517,11 +535,13 @@
         </tbody>
     </table>
 
+
     <!-- PAYMENT SUMMARY -->
     <div class="summary-area">
 
         <div class="payment-note">
             <strong>Payment Terms</strong>
+
             <p>
                 Please settle the outstanding balance by the due date
                 shown on this invoice.
@@ -532,6 +552,7 @@
 
             <div class="total-row">
                 <span>Subtotal</span>
+
                 <strong>
                     {{ invoice.get('currency', 'USD') }}
                     {{ "%.2f"|format(invoice.get('subtotal', 0)|float) }}
@@ -540,6 +561,7 @@
 
             <div class="total-row">
                 <span>Previous Balance</span>
+
                 <strong>
                     {{ invoice.get('currency', 'USD') }}
                     {{ "%.2f"|format(invoice.get('previous_balance', 0)|float) }}
@@ -548,6 +570,7 @@
 
             <div class="total-row" data-preview="paid-amount">
                 <span>Paid</span>
+
                 <strong>
                     {{ invoice.get('currency', 'USD') }}
                     {{ "%.2f"|format(invoice.get('paid_amount', 0)|float) }}
@@ -556,6 +579,7 @@
 
             <div class="total-row grand-total" data-preview="balance">
                 <span>Amount Due</span>
+
                 <span>
                     {{ invoice.get('currency', 'USD') }}
                     {{ "%.2f"|format(invoice.get('balance', 0)|float) }}
@@ -566,7 +590,10 @@
 
     </div>
 
-    <!-- QR PAYMENT SECTION: BELOW TOTALS -->
+
+    <!-- QR PAYMENT SECTION -->
+    {% if (show_usd_qr and usd_qr_image_url) or (show_khr_qr and khr_qr_image_url) %}
+
     <div class="qr-payment-section">
 
         <div class="qr-payment-heading">Pay here</div>
@@ -576,40 +603,52 @@
         <div class="qr-payment-list">
 
             <!-- USD QR -->
+            {% if show_usd_qr and usd_qr_image_url %}
             <div
                 class="qr-payment-card"
                 data-preview="usd-qr-block"
-                style="display:none;"
             >
                 <img
+                    src="{{ usd_qr_image_url }}"
                     data-preview="usd-qr"
                     alt="USD QR Code"
+                    onerror="this.closest('.qr-payment-card').style.display='none';"
                 >
 
                 <div class="qr-currency">USD</div>
             </div>
+            {% endif %}
+
 
             <!-- KHR QR -->
+            {% if show_khr_qr and khr_qr_image_url %}
             <div
                 class="qr-payment-card"
                 data-preview="khr-qr-block"
-                style="display:none;"
             >
                 <img
+                    src="{{ khr_qr_image_url }}"
                     data-preview="khr-qr"
                     alt="KHR QR Code"
+                    onerror="this.closest('.qr-payment-card').style.display='none';"
                 >
 
                 <div class="qr-currency">KHR</div>
             </div>
+            {% endif %}
 
         </div>
 
     </div>
+
+    {% endif %}
+
+
     <!-- FOOTER -->
     <div class="footer" data-preview="footer">
-        {{ business.get('footer', 'Thank you for your business.') }}
+        {{ business.get('footer', template.get('customization_data', {}).get('footer_text', 'Thank you for your business.')) }}
     </div>
 
 </div>
+
 {% endblock %}

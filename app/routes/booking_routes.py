@@ -1361,6 +1361,7 @@ def change_room(booking_id):
         date=date
     )
 
+
 # =========================
 # COMPLETE MOVE-IN
 # =========================
@@ -1533,7 +1534,7 @@ def move_in(booking_id):
             # The room is now occupied.
             room.status = "Occupied"
 
-            # Save the actual move-in readings as the first
+            # Save actual move-in readings as the first
             # room-specific meter history record.
             db.session.add(
                 MeterReading(
@@ -1547,7 +1548,61 @@ def move_in(booking_id):
                 )
             )
 
+            # Save move-in before generating the invoice.
             db.session.commit()
+
+            # =====================================
+            # AUTOMATIC FIRST INVOICE GENERATION
+            # =====================================
+
+            try:
+
+                from app.services.automatic_invoice_service import (
+                    generate_invoices_for_booking
+                )
+
+                result = generate_invoices_for_booking(
+                    booking,
+                    through_date=actual_move_in_date
+                )
+
+                generated_invoices = (
+                    result.get("generated", [])
+                    if isinstance(result, dict)
+                    else []
+                )
+
+                if generated_invoices:
+
+                    first_invoice = generated_invoices[0]
+
+                    flash(
+                        f"First invoice {first_invoice.invoice_number} "
+                        "was generated successfully.",
+                        "success"
+                    )
+
+                else:
+
+                    flash(
+                        "Move-in completed successfully, but the first "
+                        "invoice was not generated. The automatic billing "
+                        "job will retry.",
+                        "warning"
+                    )
+
+            except Exception:
+
+                # Roll back only the invoice-generation transaction.
+                # The move-in transaction was already committed.
+                db.session.rollback()
+
+                flash(
+                    "Move-in completed successfully, but automatic "
+                    "invoice generation failed. The scheduled billing "
+                    "job will retry.",
+                    "warning"
+                )
 
             flash(
                 "Move-in completed successfully. "

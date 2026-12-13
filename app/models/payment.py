@@ -1,6 +1,7 @@
 
 from datetime import datetime, date, timezone
 from decimal import Decimal, ROUND_HALF_UP
+from zoneinfo import ZoneInfo
 
 from app.extensions import db
 
@@ -28,8 +29,6 @@ class Payment(db.Model):
             name="uq_payment_operator_invoice"
         ),
 
-        # Prevent duplicate invoices for the same booking
-        # and billing period.
         db.UniqueConstraint(
             "booking_id",
             "period_start",
@@ -55,9 +54,7 @@ class Payment(db.Model):
         index=True
     )
 
-    # BILLING METHOD SNAPSHOT
-    # calendar_month or move_in_date
-    # Saves the normal billing method used when this invoice was generated.
+    # BILLING METHOD
     billing_method = db.Column(
         db.String(30),
         nullable=False,
@@ -65,10 +62,7 @@ class Payment(db.Model):
         server_default="move_in_date"
     )
 
-    # EARLY CHECKOUT BILLING POLICY SNAPSHOT
-    # daily_prorated or full_monthly
-    # Only populated for invoices generated during early checkout.
-    # NULL means this invoice does not use an early checkout policy.
+    # EARLY CHECKOUT BILLING POLICY
     early_checkout_billing_policy = db.Column(
         db.String(30),
         nullable=True
@@ -184,7 +178,7 @@ class Payment(db.Model):
         nullable=False,
         default=Decimal("0.00")
     )
-    
+
     room_transfer_adjustment = db.Column(
         db.Numeric(10, 2),
         nullable=False,
@@ -216,7 +210,6 @@ class Payment(db.Model):
     )
 
     # INVOICE STATUS
-    # Draft, Issued
     invoice_status = db.Column(
         db.String(20),
         nullable=False,
@@ -368,9 +361,44 @@ class Payment(db.Model):
             f"- {self.period_end.strftime('%d %b %Y')}"
         )
 
-    def __repr__(self):
-        return f"<Payment {self.invoice_number}>"
+    # =================================================
+    # OVERDUE PAYMENT
+    # =================================================
 
+    @property
+    def is_overdue(self):
+        """
+        An issued invoice becomes overdue after its due date
+        if it still has an outstanding balance.
+        """
+
+        # Draft invoices are not overdue.
+        if self.invoice_status != "Issued":
+            return False
+
+        if not self.due_date:
+            return False
+
+        if self.remaining_balance <= 0:
+            return False
+
+        today = datetime.now(
+            ZoneInfo("Asia/Phnom_Penh")
+        ).date()
+
+        return today > self.due_date
+
+    @property
+    def display_payment_status(self):
+        """Return the calculated payment status for the interface."""
+
+        if self.remaining_balance <= 0:
+            return "Paid"
+
+        if self.is_overdue:
+            return "Overdue"
+
+        return self.payment_status
 
 # =====================================================
 # PAYMENT TRANSACTION MODEL
@@ -440,7 +468,7 @@ class PaymentTransaction(db.Model):
         nullable=True
     )
 
-    # USD EQUIVALENT SAVED WHEN TRANSACTION IS RECORDED
+    # USD EQUIVALENT
     amount_usd = db.Column(
         db.Numeric(12, 2),
         nullable=True
@@ -459,7 +487,6 @@ class PaymentTransaction(db.Model):
     )
 
     # TRANSACTION STATUS
-    # Pending, Confirmed, Reversed
     status = db.Column(
         db.String(20),
         nullable=False,
@@ -472,7 +499,7 @@ class PaymentTransaction(db.Model):
         nullable=True
     )
 
-    # ACTUAL USER WHO RECORDED THE PAYMENT
+    # ACTUAL USER WHO RECORDED PAYMENT
     created_by = db.Column(
         db.Integer,
         db.ForeignKey("users.user_id"),
@@ -485,7 +512,7 @@ class PaymentTransaction(db.Model):
         foreign_keys=[created_by]
     )
 
-    # USER WHO CONFIRMED THE PAYMENT
+    # USER WHO CONFIRMED PAYMENT
     confirmed_by = db.Column(
         db.Integer,
         db.ForeignKey("users.user_id"),

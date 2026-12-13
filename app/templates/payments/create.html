@@ -217,13 +217,10 @@
                                 </label>
 
                                 <input type="number"
-                                       name="water_current"
                                        id="waterCurrent"
-                                       class="form-control"
-                                       min="0"
-                                       step="0.001"
-                                       value="{{ request.form.get('water_current', '') }}"
-                                       required>
+                                       class="form-control bg-light"
+                                       value=""
+                                       readonly>
                             </div>
 
                             <div class="col-md-4">
@@ -295,13 +292,10 @@
                                 </label>
 
                                 <input type="number"
-                                       name="electricity_current"
                                        id="electricityCurrent"
-                                       class="form-control"
-                                       min="0"
-                                       step="0.01"
-                                       value="{{ request.form.get('electricity_current', '') }}"
-                                       required>
+                                       class="form-control bg-light"
+                                       value=""
+                                       readonly>
                             </div>
 
                             <div class="col-md-4">
@@ -470,6 +464,14 @@
 
 {% block scripts %}
 
+
+{% block scripts %}
+
+<!-- Pass Flask data to JavaScript separately -->
+<script type="application/json" id="bookingBillingData">
+{{ booking_billing_data | tojson }}
+</script>
+
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -478,14 +480,23 @@ document.addEventListener("DOMContentLoaded", function () {
     const submitButton = document.getElementById("submitButton");
     const bookingError = document.getElementById("bookingError");
 
-    const bookingBillingData = {{ booking_billing_data|tojson }};
+    // Read booking data safely from the HTML element
+    const dataElement = document.getElementById("bookingBillingData");
 
-    const fields = [
-        "waterCurrent",
-        "electricityCurrent"
-    ];
+    let bookingBillingData = {};
+
+    try {
+        bookingBillingData = JSON.parse(dataElement.textContent);
+    } catch (error) {
+        console.error("Could not load booking billing data:", error);
+        bookingError.textContent = "Could not load booking billing information.";
+        bookingError.classList.remove("d-none");
+        submitButton.disabled = true;
+        return;
+    }
 
     let selectedBillingData = null;
+    let submitting = false;
 
     function number(id) {
         const value = parseFloat(
@@ -525,17 +536,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         selectedBillingData = null;
 
-        document.getElementById("billingMethod").value =
-            "Not selected";
+        document.getElementById("billingMethod").value = "Not selected";
+        document.getElementById("periodStart").value = "Not selected";
+        document.getElementById("periodEnd").value = "Not selected";
 
-        document.getElementById("periodStart").value =
-            "Not selected";
-
-        document.getElementById("periodEnd").value =
-            "Not selected";
-
-        document.getElementById("roomRent").value =
-            "0.00";
+        document.getElementById("roomRent").value = "0.00";
 
         document.getElementById("rentDescription").textContent =
             "Select a booking to calculate rent.";
@@ -546,14 +551,9 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("waterCurrent").value = "";
         document.getElementById("electricityCurrent").value = "";
 
-        document.getElementById("waterRate").value =
-            "Not selected";
-
-        document.getElementById("electricityRate").value =
-            "Not selected";
-
-        document.getElementById("garbageRate").value =
-            "Not selected";
+        document.getElementById("waterRate").value = "Not selected";
+        document.getElementById("electricityRate").value = "Not selected";
+        document.getElementById("garbageRate").value = "Not selected";
 
         bookingError.classList.add("d-none");
         bookingError.textContent = "";
@@ -610,7 +610,7 @@ document.addEventListener("DOMContentLoaded", function () {
             waterUsage.toFixed(3) + " m³";
 
         document.getElementById("electricityUsageDisplay").textContent =
-            electricityUsage.toFixed(2) + " kWh";
+            electricityUsage.toFixed(3) + " kWh";
 
         document.getElementById("waterChargeDisplay").textContent =
             money(waterCharge);
@@ -672,49 +672,83 @@ document.addEventListener("DOMContentLoaded", function () {
             billing.billing_method;
 
         document.getElementById("periodStart").value =
-            billing.period_start;
+            billing.period_start || "";
 
         document.getElementById("periodEnd").value =
-            billing.period_end;
+            billing.period_end || "";
 
         document.getElementById("roomRent").value =
-            parseFloat(billing.room_rent).toFixed(2);
+            Number(billing.room_rent || 0).toFixed(2);
 
         document.getElementById("waterPrevious").value =
-            billing.water_previous;
+            billing.water_previous ?? "";
 
         document.getElementById("electricityPrevious").value =
-            billing.electricity_previous;
+            billing.electricity_previous ?? "";
+
+        // Load current readings from the saved MeterReading record.
+        document.getElementById("waterCurrent").value =
+            billing.water_current ?? "";
+
+        document.getElementById("electricityCurrent").value =
+            billing.electricity_current ?? "";
 
         document.getElementById("waterRate").value =
-            billing.water_rate || "Not configured";
+            billing.water_rate ?? "Not configured";
 
         document.getElementById("electricityRate").value =
-            billing.electricity_rate || "Not configured";
+            billing.electricity_rate ?? "Not configured";
 
         document.getElementById("garbageRate").value =
-            billing.garbage_rate || "Not configured";
+            billing.garbage_rate ?? "Not configured";
 
         if (billing.billing_method === "calendar_month") {
+
             document.getElementById("rentDescription").textContent =
                 "Calendar Month Billing. The first month's rent is prorated by actual calendar days.";
+
         } else {
+
             document.getElementById("rentDescription").textContent =
                 "Move-in Date Billing. Each billing period uses the full monthly rent.";
         }
 
-        const ratesAvailable = (
-            billing.water_rate &&
-            billing.electricity_rate &&
-            billing.garbage_rate
-        );
+        // Check whether an unused meter reading exists.
+        const hasMeterReading =
+            billing.meter_reading_id !== null &&
+            billing.meter_reading_id !== undefined &&
+            billing.water_current !== null &&
+            billing.water_current !== undefined &&
+            billing.electricity_current !== null &&
+            billing.electricity_current !== undefined &&
+            billing.water_current !== "" &&
+            billing.electricity_current !== "";
 
-        if (!ratesAvailable) {
+        // Check whether all utility rates are available.
+        const ratesAvailable =
+            billing.water_rate !== null &&
+            billing.water_rate !== undefined &&
+            billing.electricity_rate !== null &&
+            billing.electricity_rate !== undefined &&
+            billing.garbage_rate !== null &&
+            billing.garbage_rate !== undefined;
+
+        if (!hasMeterReading) {
+
             bookingError.textContent =
-                "The Operator has not configured all utility rates effective for this billing period.";
+                "No unused utility reading found. Please enter utility readings before creating an invoice.";
 
             bookingError.classList.remove("d-none");
+
+        } else if (!ratesAvailable) {
+
+            bookingError.textContent =
+                "The Operator has not configured all utility rates for this billing period.";
+
+            bookingError.classList.remove("d-none");
+
         } else {
+
             submitButton.disabled = false;
         }
 
@@ -726,69 +760,86 @@ document.addEventListener("DOMContentLoaded", function () {
         updateBookingInformation
     );
 
-    fields.forEach(function (id) {
+    invoiceForm.addEventListener("submit", function (event) {
 
-        document.getElementById(id).addEventListener(
-            "input",
-            calculateInvoice
-        );
+        if (
+            submitting ||
+            !bookingSelect.value ||
+            !selectedBillingData
+        ) {
+            event.preventDefault();
+            return;
+        }
 
+        const billing = selectedBillingData;
+
+        const hasMeterReading =
+            billing.meter_reading_id !== null &&
+            billing.meter_reading_id !== undefined &&
+            billing.water_current !== null &&
+            billing.water_current !== undefined &&
+            billing.electricity_current !== null &&
+            billing.electricity_current !== undefined &&
+            billing.water_current !== "" &&
+            billing.electricity_current !== "";
+
+        if (!hasMeterReading) {
+            event.preventDefault();
+
+            alert(
+                "No unused utility reading found. Please enter a new utility reading first."
+            );
+
+            return;
+        }
+
+        if (
+            billing.water_rate === null ||
+            billing.water_rate === undefined ||
+            billing.electricity_rate === null ||
+            billing.electricity_rate === undefined ||
+            billing.garbage_rate === null ||
+            billing.garbage_rate === undefined
+        ) {
+            event.preventDefault();
+
+            alert(
+                "The selected Operator has not configured all utility rates."
+            );
+
+            return;
+        }
+
+        if (number("waterCurrent") < number("waterPrevious")) {
+            event.preventDefault();
+
+            alert(
+                "Current water reading cannot be lower than previous reading."
+            );
+
+            return;
+        }
+
+        if (number("electricityCurrent") < number("electricityPrevious")) {
+            event.preventDefault();
+
+            alert(
+                "Current electricity reading cannot be lower than previous reading."
+            );
+
+            return;
+        }
+
+        submitting = true;
+        submitButton.disabled = true;
+
+        submitButton.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-2"></span>Creating...';
     });
 
-    invoiceForm.addEventListener(
-        "submit",
-        function (event) {
-
-            if (!bookingSelect.value || !selectedBillingData) {
-                event.preventDefault();
-                alert("Please select a valid booking.");
-                return;
-            }
-
-            if (
-                !selectedBillingData.water_rate ||
-                !selectedBillingData.electricity_rate ||
-                !selectedBillingData.garbage_rate
-            ) {
-                event.preventDefault();
-                alert(
-                    "The selected Operator has not configured all utility rates."
-                );
-                return;
-            }
-
-            if (
-                number("waterCurrent") <
-                number("waterPrevious")
-            ) {
-                event.preventDefault();
-                alert(
-                    "Current water reading cannot be lower than previous reading."
-                );
-                return;
-            }
-
-            if (
-                number("electricityCurrent") <
-                number("electricityPrevious")
-            ) {
-                event.preventDefault();
-                alert(
-                    "Current electricity reading cannot be lower than previous reading."
-                );
-                return;
-            }
-
-            submitButton.disabled = true;
-            submitButton.innerHTML =
-                '<span class="spinner-border spinner-border-sm me-2"></span>Creating...';
-        }
-    );
-
-    const previousBookingId = {{ request.form.get('booking_id', '')|tojson }};
-
-    if (previousBookingId) {
-        bookingSelect.value = previousBookingId;
+    // Restore the selected booking after a validation error.
+    // The selected option is already marked by Jinja in the HTML.
+    if (bookingSelect.value) {
         updateBookingInformation();
     } else {
         resetFormInformation();
@@ -796,5 +847,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 </script>
+
+{% endblock %}
+
 
 {% endblock %}

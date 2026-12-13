@@ -1,0 +1,217 @@
+
+{% extends "base.html" %}
+
+{% block title %}Enter Utility Reading{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Enter Utility Reading</h2>
+            <p class="text-muted mb-0">
+                Record the current water and electricity meter readings.
+            </p>
+        </div>
+
+        <a href="{{ url_for('utilities.utility_management') }}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back
+        </a>
+    </div>
+
+    <!-- Room Information -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-door-open me-2"></i>
+                Room Information
+            </h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-3">
+                    <div class="text-muted small">Room Number</div>
+                    <div class="fw-semibold">
+                        {{ room.room_number }}
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="text-muted small">Floor</div>
+                    <div class="fw-semibold">
+                        {{ room.floor or '-' }}
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="text-muted small">Tenant</div>
+                    <div class="fw-semibold">
+                        {{ tenant_name }}
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="text-muted small">Booking Code</div>
+                    <div class="fw-semibold">
+                        {{ booking.booking_code }}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Meter Reading Form -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-1">
+                Meter Readings
+            </h5>
+
+            <p class="text-muted small mb-4">
+                Previous readings are loaded automatically.
+                Enter the latest values from the meters.
+            </p>
+
+            <form method="POST"
+                  action="{{ url_for(
+                      'utilities.enter_reading',
+                      room_id=room.room_id
+                  ) }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="row g-4">
+
+                    <!-- Water -->
+                    <div class="col-md-6">
+
+                        <div class="border rounded-3 p-3 h-100">
+
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="bi bi-droplet-fill text-primary fs-4 me-2"></i>
+
+                                <div>
+                                    <h6 class="fw-bold mb-0">
+                                        Water Meter
+                                    </h6>
+                                    <small class="text-muted">
+                                        Unit: m³
+                                    </small>
+                                </div>
+                            </div>
+
+                            <label class="form-label text-muted small">
+                                Previous Reading
+                            </label>
+
+                            <input type="text"
+                                   class="form-control bg-light mb-3"
+                                   value="{{ '%.3f'|format(previous_water) }}"
+                                   readonly>
+
+                            <label for="water_reading"
+                                   class="form-label fw-semibold">
+                                Current Reading (m³)
+                            </label>
+
+                            <input type="number"
+                                   class="form-control"
+                                   id="water_reading"
+                                   name="water_reading"
+                                   min="{{ previous_water }}"
+                                   step="0.001"
+                                   placeholder="Enter current water reading"
+                                   value="{{ request.form.get('water_reading', '') }}"
+                                   required>
+
+                        </div>
+                    </div>
+
+                    <!-- Electricity -->
+                    <div class="col-md-6">
+
+                        <div class="border rounded-3 p-3 h-100">
+
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="bi bi-lightning-charge-fill text-warning fs-4 me-2"></i>
+
+                                <div>
+                                    <h6 class="fw-bold mb-0">
+                                        Electricity Meter
+                                    </h6>
+                                    <small class="text-muted">
+                                        Unit: kWh
+                                    </small>
+                                </div>
+                            </div>
+
+                            <label class="form-label text-muted small">
+                                Previous Reading
+                            </label>
+
+                            <input type="text"
+                                   class="form-control bg-light mb-3"
+                                   value="{{ '%.3f'|format(previous_electricity) }}"
+                                   readonly>
+
+                            <label for="electricity_reading"
+                                   class="form-label fw-semibold">
+                                Current Reading (kWh)
+                            </label>
+
+                            <input type="number"
+                                   class="form-control"
+                                   id="electricity_reading"
+                                   name="electricity_reading"
+                                   min="{{ previous_electricity }}"
+                                   step="0.001"
+                                   placeholder="Enter current electricity reading"
+                                   value="{{ request.form.get('electricity_reading', '') }}"
+                                   required>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Information -->
+                <div class="alert alert-info mt-4 mb-4">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Please check the meter values before saving.
+                    Utility usage and charges will be handled during invoice creation.
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a href="{{ url_for('utilities.utility_management') }}"
+                       class="btn btn-light border">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>
+                        Save Meter Reading
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

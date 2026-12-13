@@ -8,66 +8,58 @@ from app.models.invoice_sequence import InvoiceSequence
 from app.models.user import User
 
 
-def generate_invoice_number(operator_id):
-    """
-    Generate yearly invoice numbers separately for each Operator.
+def generate_invoice_number(operator_id, invoice_date=None):
 
-    Example:
-    Operator 1: INV-2026-0001
-    Operator 1: INV-2026-0002
-    Operator 2: INV-2026-0001
+    if not operator_id:
+        raise ValueError("Operator ID is required.")
 
-    The sequence resets each year for each Operator.
-    """
+    invoice_date = invoice_date or date.today()
 
-    current_year = date.today().year
+    if isinstance(invoice_date, str):
+        invoice_date = date.fromisoformat(invoice_date)
 
-    try:
-        # Lock the Operator row to prevent simultaneous
-        # creation of the first sequence for the same Operator.
-        operator = db.session.execute(
-            select(User.user_id)
-            .where(User.user_id == operator_id)
-            .with_for_update()
-        ).scalar_one_or_none()
+    if not isinstance(invoice_date, date):
+        raise ValueError("Invalid invoice date.")
 
-        if operator is None:
-            raise ValueError(
-                f"Operator {operator_id} does not exist."
-            )
+    current_year = invoice_date.year
 
-        # Find this Operator's sequence for the current year.
-        sequence = db.session.execute(
-            select(InvoiceSequence)
-            .where(
-                InvoiceSequence.operator_id == operator_id,
-                InvoiceSequence.year == current_year
-            )
-            .with_for_update()
-        ).scalar_one_or_none()
+    operator = db.session.execute(
+        select(User.user_id)
+        .where(User.user_id == operator_id)
+        .with_for_update()
+    ).scalar_one_or_none()
 
-        # Create a new yearly sequence if one does not exist.
-        if sequence is None:
-            sequence = InvoiceSequence(
-                operator_id=operator_id,
-                year=current_year,
-                last_number=0
-            )
-
-            db.session.add(sequence)
-            db.session.flush()
-
-        # Generate the next invoice number.
-        sequence.last_number += 1
-
-        invoice_number = (
-            f"INV-{current_year}-{sequence.last_number:04d}"
+    if operator is None:
+        raise ValueError(
+            "Operator not found."
         )
 
+    sequence = db.session.execute(
+        select(InvoiceSequence)
+        .where(
+            InvoiceSequence.operator_id == operator_id,
+            InvoiceSequence.year == current_year
+        )
+        .with_for_update()
+    ).scalar_one_or_none()
+
+    if sequence is None:
+
+        sequence = InvoiceSequence(
+            operator_id=operator_id,
+            year=current_year,
+            last_number=0
+        )
+
+        db.session.add(sequence)
         db.session.flush()
 
-        return invoice_number
+    sequence.last_number += 1
 
-    except Exception:
-        db.session.rollback()
-        raise
+    invoice_number = (
+        f"INV-{current_year}-{sequence.last_number:04d}"
+    )
+
+    db.session.flush()
+
+    return invoice_number

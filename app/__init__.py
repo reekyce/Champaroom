@@ -271,6 +271,25 @@ def create_app():
     app.register_blueprint(profile_bp)
     app.register_blueprint(utility_report_bp)
     app.register_blueprint(search_bp)
+    
+    
+    # ==========================================
+    # PAYMENT REMINDER CLI COMMAND
+    # ==========================================
+
+    @app.cli.command("send-payment-reminders")
+    def send_payment_reminders_command():
+
+        from app.services.payment_reminder_service import (
+            generate_payment_reminders
+        )
+
+        created_count = generate_payment_reminders()
+
+        print(
+            f"Payment reminders completed. "
+            f"{created_count} notification(s) created."
+        )
 
     # ==========================================
     # HOMEPAGE

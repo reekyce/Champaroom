@@ -151,13 +151,8 @@ body {
     width: 60px;
     height: 60px;
     display: flex;
-    align-items: center;
-    justify-content: center;
     margin: 0 auto 12px;
-    background: #eef0ff;
-    color: #6258d9;
-    border-radius: 16px;
-    font-size: 28px;
+
 }
 
 .auth-brand h2 {

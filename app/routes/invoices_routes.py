@@ -1,7 +1,10 @@
 
 import os
+import uuid
 import cv2
 import numpy as np
+import base64
+import mimetypes
 
 from io import BytesIO
 from datetime import date
@@ -15,6 +18,7 @@ from flask import (
     abort,
     request,
     current_app,
+    send_file,
 )
 
 from flask_login import login_required, current_user
@@ -26,8 +30,10 @@ from app.models.payment import Payment
 from app.models.booking import Booking
 from app.models.invoice_template import InvoiceTemplate
 from app.services.invoice_snapshot_service import issue_invoice
+from app.services.invoice_render_service import render_invoice_pdf
 from app.services.r2_storage_service import (
     get_r2_image_url,
+    get_r2_object_bytes,
     upload_r2_image,
     delete_r2_image,
     create_invoice_image_key,
@@ -227,6 +233,73 @@ def get_template_image_url(image_key):
     except Exception:
         current_app.logger.exception(
             "Unable to generate invoice template image URL."
+        )
+        return ""
+
+
+
+
+def get_template_image_data_uri(image_key):
+    """
+    Load an invoice image and convert it to a Base64 data URI.
+
+    Supports private Cloudflare R2 images and old local uploads.
+    """
+
+    if not image_key:
+        return ""
+
+    try:
+        # Legacy local uploads
+        if image_key.startswith("uploads/"):
+
+            static_folder = current_app.static_folder
+
+            file_path = os.path.abspath(
+                os.path.join(static_folder, image_key)
+            )
+
+            # Prevent access outside the static folder.
+            if os.path.commonpath([
+                os.path.abspath(static_folder),
+                file_path
+            ]) != os.path.abspath(static_folder):
+                raise ValueError("Invalid local image path.")
+
+            if not os.path.isfile(file_path):
+                return ""
+
+            with open(file_path, "rb") as image_file:
+                image_bytes = image_file.read()
+
+        else:
+            # Private Cloudflare R2 image
+            image_bytes = get_r2_object_bytes(image_key)
+
+        if not image_bytes:
+            return ""
+
+        mime_type, _ = mimetypes.guess_type(image_key)
+
+        if mime_type not in {
+            "image/png",
+            "image/jpeg",
+            "image/webp",
+        }:
+            mime_type = "image/png"
+
+        encoded_image = base64.b64encode(
+            image_bytes
+        ).decode("ascii")
+
+        return (
+            f"data:{mime_type};base64,{encoded_image}"
+        )
+
+    except Exception:
+        current_app.logger.exception(
+            "Unable to embed invoice image: %s",
+            image_key
         )
         return ""
 
@@ -545,28 +618,241 @@ def issue_invoice_route(payment_id):
 # PDF DOWNLOAD
 # ==========================================
 
+
 @invoice_bp.route("/<int:payment_id>/pdf")
 @login_required
 def download_invoice_pdf(payment_id):
 
     payment = get_accessible_payment(payment_id)
 
-    invoice_template = get_payment_template(payment)
+    if payment.invoice_status != "Issued":
+        flash(
+            "Only issued invoices can be downloaded.",
+            "warning"
+        )
 
-    # PDF generation will be connected later.
-    # It must use the invoice's saved snapshot,
-    # not the account's current active template.
+        return redirect(
+            url_for(
+                "invoices.preview_invoice",
+                payment_id=payment.payment_id
+            )
+        )
 
-    flash(
-        "PDF generation is not configured yet.",
-        "info"
+    try:
+        html_content = build_issued_invoice_html(payment)
+
+        pdf_bytes = render_invoice_pdf(html_content)
+
+        invoice_number = (
+            payment.invoice_snapshot.invoice_data.get(
+                "invoice_number",
+                payment.invoice_number
+            )
+        )
+
+        filename = secure_filename(
+            f"{invoice_number}.pdf"
+        )
+
+        return send_file(
+            BytesIO(pdf_bytes),
+            mimetype="application/pdf",
+            as_attachment=True,
+            download_name=filename,
+        )
+
+    except Exception:
+
+        current_app.logger.exception(
+            "Unable to generate invoice PDF."
+        )
+
+        flash(
+            "Unable to generate the invoice PDF. Please try again.",
+            "danger"
+        )
+
+        return redirect(
+            url_for(
+                "invoices.preview_invoice",
+                payment_id=payment.payment_id
+            )
+        )
+
+
+
+# ==========================================
+# PDF TO INVOICE DOWNLOAD
+# ==========================================
+
+
+def build_issued_invoice_html(payment):
+    """
+    Build invoice HTML using the original issued snapshot.
+    Payment progress remains live.
+    """
+
+    snapshot = payment.invoice_snapshot
+
+    if not snapshot:
+        raise ValueError(
+            "The original invoice snapshot was not found."
+        )
+
+    data = snapshot.invoice_data or {}
+    saved_template = snapshot.template_data or {}
+
+    settings = saved_template.get(
+        "customization_data", {}
+    ) or {}
+
+    design_key = validate_design(
+        saved_template.get("design_key", "modern")
     )
 
-    return redirect(
-        url_for(
-            "invoices.preview_invoice",
-            payment_id=payment.payment_id
-        )
+    # Original business information
+    business = {
+        "name": saved_template.get("business_name") or "",
+        "business_name": saved_template.get("business_name") or "",
+        "address": saved_template.get("business_address") or "",
+        "phone": saved_template.get("business_phone") or "",
+        "email": saved_template.get("business_email") or "",
+        "footer": settings.get("footer_text", "Thank you."),
+    }
+
+    # Original logo and QR images embedded for PDF rendering
+    logo_url = get_template_image_data_uri(
+        saved_template.get("logo_path")
+    )
+
+    usd_qr_url = get_template_image_data_uri(
+        settings.get("usd_qr_path")
+    )
+
+    khr_qr_url = get_template_image_data_uri(
+        settings.get("khr_qr_path")
+    )
+
+    business["logo_url"] = logo_url
+
+    template = {
+        "design_key": design_key,
+        "primary_color": saved_template.get("primary_color"),
+        "language": saved_template.get("language", "en"),
+        "customization_data": settings,
+        "logo_url": logo_url,
+        "usd_qr_url": usd_qr_url,
+        "khr_qr_url": khr_qr_url,
+        "show_usd_qr": settings.get("show_usd_qr", True),
+        "show_khr_qr": settings.get("show_khr_qr", True),
+    }
+
+    # Original invoice details from the issued snapshot
+    tenant = data.get("tenant", {}) or {}
+    room = data.get("room", {}) or {}
+    charges = data.get("charges", {}) or {}
+
+    items = []
+
+    def add_item(description, amount, quantity=1, rate=None):
+        amount = float(amount or 0)
+
+        if amount == 0:
+            return
+
+        if rate is None:
+            rate = amount / quantity if quantity else amount
+
+        items.append({
+            "description": description,
+            "quantity": quantity,
+            "rate": rate,
+            "amount": amount,
+            "currency": "USD",
+        })
+
+    add_item(
+        "Monthly Room Rent",
+        charges.get("room_rent", 0)
+    )
+
+    water_usage = float(charges.get("water_usage", 0) or 0)
+    water_rate = float(charges.get("water_rate", 0) or 0)
+
+    add_item(
+        "Water Utility",
+        charges.get("water_charge", 0),
+        water_usage or 1,
+        water_rate
+    )
+
+    electricity_usage = float(
+        charges.get("electricity_usage", 0) or 0
+    )
+
+    electricity_rate = float(
+        charges.get("electricity_rate", 0) or 0
+    )
+
+    add_item(
+        "Electricity Utility",
+        charges.get("electricity_charge", 0),
+        electricity_usage or 1,
+        electricity_rate
+    )
+
+    add_item(
+        "Garbage Charge",
+        charges.get("garbage_charge", 0)
+    )
+
+    # New snapshots include this field.
+    # Older snapshots default to zero.
+    add_item(
+        "Room Transfer Adjustment",
+        charges.get("room_transfer_adjustment", 0)
+    )
+
+    total = float(charges.get("total_amount", 0) or 0)
+
+    paid = float(payment.amount_paid or 0)
+    balance = float(payment.remaining_balance or 0)
+
+    invoice = {
+        "invoice_number": data.get("invoice_number"),
+        "invoice_date": data.get("invoice_date"),
+        "due_date": data.get("due_date"),
+
+        # Tenant information is nested in the snapshot
+        "tenant_name": tenant.get("full_name", ""),
+        "tenant_phone": tenant.get("phone", ""),
+        "tenant_address": tenant.get("address", ""),
+
+        # Room information is nested in the snapshot
+        "room_number": room.get("room_number", ""),
+
+        "booking_code": data.get("booking_code"),
+        "period_start": data.get("period_start"),
+        "period_end": data.get("period_end"),
+
+        "subtotal": total,
+        "previous_balance": 0,
+        "paid_amount": paid,
+        "balance": balance,
+        "status": payment.display_payment_status,
+        "currency": "USD",
+    }
+
+    return render_template(
+        f"invoices/designs/{design_key}.html",
+        business=business,
+        invoice=invoice,
+        items=items,
+        template=template,
+        design_key=design_key,
+        logo_url=logo_url,
+        usd_qr_url=usd_qr_url,
+        khr_qr_url=khr_qr_url,
     )
 
 

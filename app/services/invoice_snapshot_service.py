@@ -178,6 +178,9 @@ def build_invoice_snapshot_data(payment):
             "total_amount": _decimal_value(
                 payment.total_amount
             ),
+            "room_transfer_adjustment": _decimal_value(
+                payment.room_transfer_adjustment
+            ),
         },
     }
 

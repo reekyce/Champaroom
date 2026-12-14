@@ -251,6 +251,7 @@ def create_app():
     from app.routes.my_profile_routes import my_profile_bp
     from app.routes.utility_report_routes import utility_report_bp
     from app.routes.search_routes import search_bp
+    from app.routes.telegram_routes import telegram_bp
 
     # ==========================================
     # REGISTER BLUEPRINTS
@@ -273,7 +274,8 @@ def create_app():
     app.register_blueprint(my_profile_bp)
     app.register_blueprint(utility_report_bp)
     app.register_blueprint(search_bp)
-    
+    app.register_blueprint(telegram_bp)
+        
     
     # ==========================================
     # PAYMENT REMINDER CLI COMMAND
@@ -292,6 +294,66 @@ def create_app():
             f"Payment reminders completed. "
             f"{created_count} notification(s) created."
         )
+
+
+    # ==========================================
+    # TELEGRAM BOT
+    # ==========================================
+    
+    @app.cli.command("set-telegram-webhook")
+    def set_telegram_webhook():
+        """Register the Chomparoom Telegram webhook."""
+
+        import json
+        from urllib.request import Request, urlopen
+        from urllib.error import HTTPError, URLError
+        from flask import current_app
+
+        bot_token = current_app.config.get("TELEGRAM_BOT_TOKEN")
+        secret = current_app.config.get("TELEGRAM_WEBHOOK_SECRET")
+        base_url = current_app.config.get("APP_BASE_URL", "").rstrip("/")
+
+        if not bot_token or not secret or not base_url:
+            print("Missing Telegram configuration.")
+            return
+
+        webhook_url = f"{base_url}/telegram/webhook"
+
+        payload = {
+            "url": webhook_url,
+            "secret_token": secret,
+            "allowed_updates": ["message"],
+            "drop_pending_updates": True
+        }
+
+        api_url = f"https://api.telegram.org/bot{bot_token}/setWebhook"
+
+        try:
+            data = json.dumps(payload).encode("utf-8")
+
+            req = Request(
+                api_url,
+                data=data,
+                headers={"Content-Type": "application/json"},
+                method="POST"
+            )
+
+            with urlopen(req, timeout=20) as response:
+                result = json.loads(response.read().decode("utf-8"))
+
+            if result.get("ok"):
+                print("Telegram webhook registered successfully.")
+                print(f"Webhook URL: {webhook_url}")
+            else:
+                print("Telegram rejected the webhook registration.")
+                print(result.get("description", "Unknown error."))
+
+        except (HTTPError, URLError, TimeoutError, ValueError):
+            current_app.logger.exception(
+                "Telegram webhook registration failed."
+            )
+            print("Webhook registration failed. Check the application logs.")
+
 
     # ==========================================
     # HOMEPAGE

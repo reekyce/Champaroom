@@ -1,0 +1,176 @@
+
+import hashlib
+import secrets
+
+from datetime import datetime, timedelta, timezone
+
+from flask import current_app
+
+from app.extensions import db
+from app.models.telegram_connection import TelegramConnection
+
+
+VERIFICATION_EXPIRY_MINUTES = 10
+
+
+def _hash_verification_code(code):
+    """Return the SHA-256 hash of a verification code."""
+    return hashlib.sha256(code.encode("utf-8")).hexdigest()
+
+
+def generate_telegram_verification(user_id):
+    """
+    Generate a one-time Telegram verification code.
+
+    The raw code is returned to the user.
+    Only its SHA-256 hash is stored in the database.
+    """
+
+    code = secrets.token_urlsafe(24)
+
+    now = datetime.now(timezone.utc)
+    expires_at = now + timedelta(
+        minutes=VERIFICATION_EXPIRY_MINUTES
+    )
+
+    connection = TelegramConnection.query.filter_by(
+        user_id=user_id
+    ).first()
+
+    if connection is None:
+        connection = TelegramConnection(
+            user_id=user_id,
+            is_active=False
+        )
+        db.session.add(connection)
+
+    connection.verification_token_hash = (
+        _hash_verification_code(code)
+    )
+    connection.verification_expires_at = expires_at
+
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception(
+            "Failed to generate Telegram verification code."
+        )
+        raise
+
+    return {
+        "code": code,
+        "expires_at": expires_at,
+        "expires_in_minutes": VERIFICATION_EXPIRY_MINUTES
+    }
+
+
+def connect_telegram_chat(code, chat_id, telegram_username=None):
+    """
+    Verify a one-time code and connect a Telegram private chat.
+
+    Each application user can connect one Telegram chat.
+    Each Telegram chat can belong to only one application user.
+    """
+
+    if not code or not chat_id:
+        raise ValueError("Verification code and chat ID are required.")
+
+    code_hash = _hash_verification_code(code)
+
+    connection = TelegramConnection.query.filter_by(
+        verification_token_hash=code_hash
+    ).first()
+
+    if connection is None:
+        raise ValueError("Invalid or already used verification code.")
+
+    now = datetime.now(timezone.utc)
+    expires_at = connection.verification_expires_at
+
+    if expires_at is None or expires_at <= now:
+        connection.verification_token_hash = None
+        connection.verification_expires_at = None
+        db.session.commit()
+
+        raise ValueError("Verification code has expired.")
+
+    existing_chat = TelegramConnection.query.filter(
+        TelegramConnection.chat_id == int(chat_id),
+        TelegramConnection.telegram_connection_id
+        != connection.telegram_connection_id
+    ).first()
+
+    if existing_chat:
+        raise ValueError(
+            "This Telegram account is already connected to another user."
+        )
+
+    connection.chat_id = int(chat_id)
+    connection.telegram_username = telegram_username
+    connection.is_active = True
+    connection.connected_at = now
+
+    # Make the verification code unusable.
+    connection.verification_token_hash = None
+    connection.verification_expires_at = None
+
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception(
+            "Failed to connect Telegram account."
+        )
+        raise
+
+    return connection
+
+
+def disconnect_telegram_chat(user_id):
+    """Disconnect the Telegram account belonging to a user."""
+
+    connection = TelegramConnection.query.filter_by(
+        user_id=user_id
+    ).first()
+
+    if connection is None:
+        return False
+
+    connection.chat_id = None
+    connection.telegram_username = None
+    connection.is_active = False
+    connection.connected_at = None
+    connection.verification_token_hash = None
+    connection.verification_expires_at = None
+
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception(
+            "Failed to disconnect Telegram account."
+        )
+        raise
+
+    return True
+
+
+def get_telegram_connection(user_id):
+    """Get an active Telegram connection for a user."""
+
+    return TelegramConnection.query.filter_by(
+        user_id=user_id,
+        is_active=True
+    ).first()
+
+
+def get_telegram_start_link(code):
+    """Build the Telegram bot deep link."""
+
+    bot_username = current_app.config.get(
+        "TELEGRAM_BOT_USERNAME",
+        "ChamparoomBot"
+    )
+
+    return f"https://t.me/{bot_username}?start={code}"

@@ -2,6 +2,7 @@
 # Python
 __pycache__/
 *.py[cod]
+.create_admin.py
 
 # Virtual environment
 venv/

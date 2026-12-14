@@ -19,36 +19,71 @@
         </a>
     </div>
 
-    <!-- Statistics -->
-    <div class="row g-3 mb-4">
+    <!-- User Management Statistics -->
+    <div class="row g-3 mb-4 user-management-stats">
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small" data-i18n="users.total_operators">Total Operators</div>
-                    <h3 class="fw-bold mb-0">{{ users|length }}</h3>
+        <!-- Total Operators -->
+        <div class="col-6 col-xl-4">
+            <div class="card dashboard-stat shadow-sm p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted stat-label mb-1"
+                        data-i18n="users.total_operators">
+                            Total Operators
+                        </p>
+
+                        <h3 class="stat-value mb-0">
+                            {{ users|length }}
+                        </h3>
+                    </div>
+
+                    <div class="stat-icon bg-primary-subtle text-primary">
+                        <i class="bi bi-people"></i>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small" data-i18n="users.active_operators">Active Operators</div>
-                    <h3 class="fw-bold text-success mb-0">
-                        {{ users|selectattr('is_active', 'equalto', true)|list|length }}
-                    </h3>
+        <!-- Active Operators -->
+        <div class="col-6 col-xl-4">
+            <div class="card dashboard-stat shadow-sm p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted stat-label mb-1"
+                        data-i18n="users.active_operators">
+                            Active Operators
+                        </p>
+
+                        <h3 class="stat-value text-success mb-0">
+                            {{ users|selectattr('is_active', 'equalto', true)|list|length }}
+                        </h3>
+                    </div>
+
+                    <div class="stat-icon bg-success-subtle text-success">
+                        <i class="bi bi-person-check"></i>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small" data-i18n="users.inactive_operators">Inactive Operators</div>
-                    <h3 class="fw-bold text-danger mb-0">
-                        {{ users|selectattr('is_active', 'equalto', false)|list|length }}
-                    </h3>
+        <!-- Inactive Operators -->
+        <div class="col-6 col-xl-4">
+            <div class="card dashboard-stat shadow-sm p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted stat-label mb-1"
+                        data-i18n="users.inactive_operators">
+                            Inactive Operators
+                        </p>
+
+                        <h3 class="stat-value text-danger mb-0">
+                            {{ users|selectattr('is_active', 'equalto', false)|list|length }}
+                        </h3>
+                    </div>
+
+                    <div class="stat-icon bg-danger-subtle text-danger">
+                        <i class="bi bi-person-x"></i>
+                    </div>
                 </div>
             </div>
         </div>

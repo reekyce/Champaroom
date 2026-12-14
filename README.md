@@ -1,6 +1,6 @@
 Chomparoom – Room Rental Management System
 
-A web-based Room Rental Management System developed using Python Flask and MySQL. Chomparoom helps room rental businesses manage rooms, tenants, bookings, payments, invoices, utilities, expenses, and financial records through a centralized management platform.
+A web-based Room Rental Management System developed using Python Flask and Supabase PostgreSQL. Chomparoom helps room rental businesses manage rooms, tenants, bookings, payments, invoices, utilities, expenses, and financial records through a centralized management platform.
 
 The system supports multiple operators, role-based access control, English and Khmer languages, light and dark themes, and responsive layouts for desktop, tablet, and mobile devices.
 
@@ -191,20 +191,20 @@ Technologies Used
 Category	Technology
 Programming Language	Python
 Backend Framework	Flask
-Database	MySQL
+Database	Supabase PostgreSQL
 ORM	Flask-SQLAlchemy
 Database Migration	Flask-Migrate
 Authentication	Flask-Login
 Form Handling	Flask-WTF
 Form Validation	WTForms
-Database Driver	PyMySQL
+Database Driver	psycopg2-binary
 Frontend	HTML5
 Styling	CSS3
 JavaScript	JavaScript
 UI Framework	Bootstrap 5.3
 Icons	Bootstrap Icons
 PDF Generation	WeasyPrint
-Database Management	MySQL Workbench
+Database Management	Supabase Dashboard
 Version Control	Git and GitHub
 
 System Architecture
@@ -223,13 +223,13 @@ Service Layer
 Models / ORM
        |
        v
-MySQL Database
+Supabase PostgreSQL
 
 * Presentation Layer: HTML, CSS, JavaScript, and Bootstrap.
 * Routes / Controllers: Handle HTTP requests, authentication, and application navigation.
 * Service Layer: Contains business logic and application operations.
 * Models / ORM: Manage database entities and relationships using Flask-SQLAlchemy.
-* Database: MySQL stores application information.
+* Database: Supabase PostgreSQL stores application information.
 
 Project Structure
 
@@ -289,28 +289,36 @@ venv\Scripts\Activate
 
 pip install -r requirements.txt
 
-6. Create the MySQL Database
+6. Create and Configure the Supabase Database
 
-Open MySQL Workbench and execute:
+Chomparoom uses Supabase PostgreSQL as its cloud database.
 
-CREATE DATABASE room_rental
-CHARACTER SET utf8mb4
-COLLATE utf8mb4_unicode_ci;
+1. Visit Supabase.
+2. Create an account or sign in.
+3. Create a new project.
+4. Enter your project name and database password.
+5. Select a region close to your application users.
+6. Wait for the database to finish provisioning.
+7. Open Project Settings → Database.
+8. Find your PostgreSQL connection information.
+
+Supabase automatically creates a PostgreSQL database when you create a project. No manual database creation is required.
 
 7. Configure Environment Variables
 
 Create a .env file in the project root directory.
 
 SECRET_KEY=your_secret_key
-DB_USER=root
-DB_PASSWORD=your_mysql_password
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_NAME=room_rental
+DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@YOUR_HOST:5432/postgres
 
-Replace the example values with your own MySQL configuration.
+Replace the example values with your actual Supabase PostgreSQL connection details.
 
-Important: Never upload your .env file or database credentials to GitHub.
+Important:
+
+* Keep your database password private.
+* Never upload your .env file to GitHub.
+* Add .env to your .gitignore file.
+* Use the appropriate Supabase connection method for your deployment environment.
 
 8. Initialize the Database
 
@@ -318,7 +326,7 @@ Run the database migrations:
 
 flask db upgrade
 
-This applies the existing database migration scripts.
+This applies the existing database migration scripts to your Supabase PostgreSQL database.
 
 9. Run the Application
 

@@ -20,6 +20,8 @@ from flask import (
 from flask_login import login_required, current_user
 
 from app.extensions import csrf
+from app.models.room import Room
+from app.models.telegram_connection import TelegramConnection
 
 from app.services.telegram_service import (
     connect_telegram_chat,
@@ -75,6 +77,89 @@ def send_telegram_message(chat_id, message):
 
 
 # ==========================================
+# BUILD /ROOMS MESSAGE
+# ==========================================
+
+def build_rooms_message(user):
+
+    query = Room.query
+
+    # Admin can see all rooms.
+    # Operator can only see their own rooms.
+    if user.role != "Admin":
+        query = query.filter_by(
+            created_by=user.user_id
+        )
+
+    rooms = query.order_by(
+        Room.floor.asc(),
+        Room.room_number.asc()
+    ).all()
+
+    if not rooms:
+        return (
+            "🏠 CHOMPAROOM\n"
+            "━━━━━━━━━━━━━━━━━━\n"
+            "📋 ALL ROOMS\n\n"
+            "No rooms found."
+        )
+
+    available = 0
+    occupied = 0
+    maintenance = 0
+
+    lines = [
+        "🏠 CHOMPAROOM",
+        "━━━━━━━━━━━━━━━━━━",
+        "📋 ALL ROOMS",
+        ""
+    ]
+
+    for index, room in enumerate(rooms, start=1):
+
+        status = (room.status or "").strip().lower()
+
+        if status == "available":
+            available += 1
+            status_icon = "🟢"
+
+        elif status == "occupied":
+            occupied += 1
+            status_icon = "🔴"
+
+        elif status == "maintenance":
+            maintenance += 1
+            status_icon = "🟡"
+
+        else:
+            status_icon = "⚪"
+
+        rent = f"${room.monthly_rent:,.2f}"
+
+        lines.extend([
+            f"🏠 Room {room.room_number}",
+            f"   📝 Name: {room.room_name}",
+            f"   🏢 Floor: {room.floor}",
+            f"   💰 Monthly Rent: {rent}",
+            f"   📌 Status: {status_icon} {room.status}",
+            ""
+        ])
+
+    lines.extend([
+        "━━━━━━━━━━━━━━━━━━",
+        "📊 ROOM SUMMARY",
+        "",
+        f"🟢 Available: {available}",
+        f"🔴 Occupied: {occupied}",
+        f"🟡 Maintenance: {maintenance}",
+        "",
+        f"Total Rooms: {len(rooms)}"
+    ])
+
+    return "\n".join(lines)
+
+
+# ==========================================
 # TELEGRAM WEBHOOK
 # ==========================================
 
@@ -82,7 +167,6 @@ def send_telegram_message(chat_id, message):
 @csrf.exempt
 def telegram_webhook():
 
-    # Verify Telegram webhook secret.
     expected_secret = current_app.config.get(
         "TELEGRAM_WEBHOOK_SECRET"
     )
@@ -105,7 +189,6 @@ def telegram_webhook():
             "error": "Unauthorized"
         }), 403
 
-    # Read Telegram update.
     update = request.get_json(silent=True) or {}
 
     message = update.get("message", {})
@@ -114,25 +197,76 @@ def telegram_webhook():
     chat_id = chat.get("id")
     chat_type = chat.get("type")
 
-    # Only accept private conversations.
     if not chat_id or chat_type != "private":
         return jsonify({"ok": True})
 
     text = (message.get("text") or "").strip()
 
-    # Match /start or /start@BotUsername with a verification code.
+    # ======================================
+    # /ROOMS COMMAND
+    # ======================================
+
+    if re.fullmatch(r"/rooms(?:@\w+)?", text, re.IGNORECASE):
+
+        connection = TelegramConnection.query.filter_by(
+            chat_id=chat_id,
+            is_active=True
+        ).first()
+
+        if not connection or not connection.user:
+            send_telegram_message(
+                chat_id,
+                "⚠️ Your Telegram account is not connected to Chomparoom.\n\n"
+                "Please connect your account through:\n"
+                "Chomparoom → Settings → Telegram Integration."
+            )
+
+            return jsonify({"ok": True})
+
+        user = connection.user
+
+        if not user.is_active:
+            send_telegram_message(
+                chat_id,
+                "Your Chomparoom account is inactive. Please contact your administrator."
+            )
+
+            return jsonify({"ok": True})
+
+        try:
+            rooms_message = build_rooms_message(user)
+
+            send_telegram_message(
+                chat_id,
+                rooms_message
+            )
+
+        except Exception:
+            current_app.logger.exception(
+                "Failed to retrieve rooms through Telegram."
+            )
+
+            send_telegram_message(
+                chat_id,
+                "Unable to retrieve room information. Please try again."
+            )
+
+        return jsonify({"ok": True})
+
+    # ======================================
+    # /START COMMAND
+    # ======================================
+
     match = re.fullmatch(
         r"/start(?:@\w+)?(?:\s+([A-Za-z0-9_-]+))?",
         text
     )
 
-    # Ignore unsupported messages.
     if not match:
         return jsonify({"ok": True})
 
     verification_code = match.group(1)
 
-    # Normal /start without a verification code.
     if not verification_code:
         send_telegram_message(
             chat_id,
@@ -146,7 +280,6 @@ def telegram_webhook():
 
         return jsonify({"ok": True})
 
-    # Connect Telegram account using verification code.
     try:
 
         connection = connect_telegram_chat(
@@ -158,7 +291,7 @@ def telegram_webhook():
         send_telegram_message(
             chat_id,
             "Your Telegram account has been connected successfully!\n\n"
-            "You will now receive Chomparoom notifications here."
+            "You can now use /rooms to view your room information."
         )
 
         current_app.logger.info(

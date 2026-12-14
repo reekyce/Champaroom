@@ -500,7 +500,7 @@
         "activate": "Activate",
         "confirm_status_change": "Are you sure you want to change this account status?",
         "create_operator_subtitle": "Create a new Operator account.",
-        "back_to_users": "Back to Users",
+        "back_to_users": "Back",
         "new_accounts_operator": "New accounts created here are Operators.",
         "password_information": "Password Information",
         "password": "Password",

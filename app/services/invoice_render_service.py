@@ -1,5 +1,5 @@
 
-import fitz
+import pymupdf
 
 from flask import current_app
 from weasyprint import HTML
@@ -60,7 +60,7 @@ def render_invoice_png(pdf_bytes, page_number=0, zoom=2):
         raise ValueError("Zoom must be greater than zero.")
 
     try:
-        with fitz.open(
+        with pymupdf.open(
             stream=pdf_bytes,
             filetype="pdf"
         ) as document:

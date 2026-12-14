@@ -713,17 +713,10 @@ body.dark .my-profile-page .profile-picture-preview {
     }
 }
 
-/* BACK BUTTON - MOBILE */
-@media (max-width: 459px) {
-    .my-profile-page .page-header .btn i {
-        display: none;
-    }
-
+@media (max-width: 438px) {
     .my-profile-page .page-header .btn {
-        padding: 6px 10px;
-        min-height: 34px;
-        font-size: 13px;
         white-space: nowrap;
+        flex-shrink: 0;
     }
 }
 

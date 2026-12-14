@@ -1,0 +1,112 @@
+/* =========================================
+   OPERATOR LIST HEADER
+========================================= */
+
+.operator-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 20px;
+}
+
+.operator-header-row h5 {
+    margin: 0;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Search and Filter */
+.operator-filter-form {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-left: auto;
+    flex-wrap: nowrap;
+}
+
+/* Search Input */
+.operator-filter-form input {
+    width: 220px;
+    min-width: 0;
+    flex: 0 1 220px;
+}
+
+/* Status Dropdown */
+.operator-filter-form select {
+    width: 150px;
+    min-width: 130px;
+    flex: 0 0 150px;
+}
+
+/* Buttons */
+.operator-filter-form button,
+.operator-filter-form a {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Consistent Height */
+.operator-filter-form input,
+.operator-filter-form select,
+.operator-filter-form button,
+.operator-filter-form a {
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 991px) {
+    .operator-header-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+    }
+
+    .operator-filter-form {
+        width: 100%;
+        margin-left: 0;
+        justify-content: flex-start;
+    }
+
+    .operator-filter-form input {
+        flex: 1 1 auto;
+        width: auto;
+    }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 576px) {
+    .operator-filter-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 8px;
+    }
+
+    .operator-filter-form input {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .operator-filter-form select {
+        width: 100%;
+        min-width: 0;
+        grid-column: 1;
+    }
+
+    .operator-filter-form button,
+    .operator-filter-form a {
+        width: auto;
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}

@@ -1015,7 +1015,7 @@
    SMALL MOBILE SCREENS
 ========================================= */
 
-@media (max-width: 420px) {
+@media (max-width: 421px) {
 
     .topbar-search {
         min-width: 90px;
@@ -1283,7 +1283,7 @@
 }
 
 /* Keep the expanded search inside narrow mobile screens. */
-@media (max-width: 420px) {
+@media (max-width: 421px) {
     .topbar-search {
         left: 8px;
         right: 8px;
@@ -1551,7 +1551,7 @@
 
 @media (max-width: 400px) {
     .top-navbar {
-        gap: 4px;
+        gap: 10px;
     }
 
     .topbar-left {
@@ -1790,5 +1790,59 @@
 
     .profile-chevron {
         display: inline-block;
+    }
+}
+
+/* ==========================================
+   NOTIFICATION DROPDOWN - MOBILE
+========================================== */
+
+@media (max-width: 767.98px) {
+
+    .notification-dropdown .notification-menu {
+        position: fixed !important;
+
+        top: 70px !important;
+        left: 50% !important;
+        right: auto !important;
+
+        transform: translateX(-50%) !important;
+
+        width: calc(100vw - 27px) !important;
+        max-width: 713px;
+        max-height: min(612px, calc(100dvh - 85px));
+
+        margin: 0 !important;
+        overflow: hidden;
+        box-sizing: border-box;
+    }
+
+    .notification-dropdown .notification-menu-list {
+        max-height: calc(min(612px, 100dvh - 85px) - 120px);
+        overflow-y: auto;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 864px) {
+
+    .topbar {
+        flex-wrap: nowrap !important;
+        gap: 8px;
+    }
+
+    .topbar-search {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .topbar-search input {
+        width: 100%;
+        min-width: 0;
+    }
+
+}/* HIDE GLOBAL SEARCH: 769px–814px */
+@media (min-width: 769px) and (max-width: 814px) {
+    .topbar-search {
+        display: none !important;
     }
 }

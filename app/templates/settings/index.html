@@ -53,6 +53,35 @@
         </div>
 
 
+        <!-- TELEGRAM -->
+        <div class="col-12 col-md-6">
+            <a href="{{ url_for('telegram.telegram_settings') }}"
+               class="settings-card-link">
+
+                <div class="settings-card">
+                    <div class="settings-icon">
+                        <i class="bi bi-telegram"></i>
+                    </div>
+
+                    <div>
+                        <h5 class="fw-bold mb-2"
+                            data-i18n="system_settings.telegram_title">
+                            Telegram
+                        </h5>
+                        <p class="text-muted mb-0"
+                           data-i18n="system_settings.telegram_description">
+                            Configure the system telegram bot,
+                            with your account.
+                        </p>
+                    </div>
+
+                    <i class="bi bi-arrow-up-right settings-arrow"></i>
+                </div>
+
+            </a>
+        </div>
+
+
         <!-- DATE & TIME SETTINGS: ADMIN ONLY -->
          {% if current_user.is_admin() %}
             <div class="col-12 col-md-6">

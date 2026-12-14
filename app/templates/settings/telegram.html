@@ -1,0 +1,250 @@
+
+{% extends "base.html" %}
+
+{% block title %}Telegram Integration{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">
+                <i class="bi bi-telegram me-2"></i>
+                Telegram Integration
+            </h4>
+            <p class="text-muted mb-0">
+                Connect your Telegram account to receive Chomparoom notifications.
+            </p>
+        </div>
+
+        <a href="{{ url_for('settings.index') }}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back
+        </a>
+    </div>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show"
+                 role="alert">
+                {{ message }}
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="row g-4">
+
+        <!-- CONNECTION STATUS -->
+        <div class="col-12 col-lg-7">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="rounded-3 p-3 me-3"
+                             style="background: rgba(0,136,204,.1);">
+                            <i class="bi bi-telegram fs-2 text-primary"></i>
+                        </div>
+
+                        <div>
+                            <h5 class="fw-bold mb-1">
+                                Telegram Account
+                            </h5>
+                            <small class="text-muted">
+                                Personal notification connection
+                            </small>
+                        </div>
+                    </div>
+
+                    {% if connection and connection.is_active %}
+
+                        <div class="alert alert-success d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            Your Telegram account is connected.
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="text-muted small">Telegram Username</label>
+                            <div class="fw-semibold">
+                                {% if connection.telegram_username %}
+                                    @{{ connection.telegram_username }}
+                                {% else %}
+                                    Not available
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="text-muted small">Connected Date</label>
+                            <div class="fw-semibold">
+                                {% if connection.connected_at %}
+                                    {{ connection.connected_at.strftime('%d %B %Y, %I:%M %p') }}
+                                {% else %}
+                                    Not available
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <form method="POST"
+                              action="{{ url_for('telegram.telegram_disconnect') }}"
+                              onsubmit="return confirm('Are you sure you want to disconnect Telegram?');">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button type="submit"
+                                    class="btn btn-outline-danger">
+                                <i class="bi bi-unlink me-1"></i>
+                                Disconnect Telegram
+                            </button>
+                        </form>
+
+                    {% else %}
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-circle me-2"></i>
+                            Your Telegram account is not connected.
+                        </div>
+
+                        <p class="text-muted">
+                            Connect your Telegram account to receive
+                            room rental reminders and important system notifications.
+                        </p>
+
+                        <form method="POST"
+                              action="{{ url_for('telegram.telegram_generate_code') }}">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                <i class="bi bi-link-45deg me-1"></i>
+                                Generate Connection Link
+                            </button>
+                        </form>
+
+                        {% if verification and telegram_link %}
+
+                            <hr class="my-4">
+
+                            <h6 class="fw-bold mb-3">
+                                Complete Telegram Connection
+                            </h6>
+
+                            <div class="alert alert-info">
+                                <i class="bi bi-clock me-2"></i>
+                                This connection link expires in
+                                {{ verification.expires_in_minutes }} minutes.
+                            </div>
+
+                            <a href="{{ telegram_link }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="btn btn-success mb-3">
+                                <i class="bi bi-telegram me-1"></i>
+                                Open Telegram
+                            </a>
+
+                            <div class="small text-muted">
+                                1. Click Open Telegram.
+
+                                <br>
+
+                                2. Press Start in the bot.
+
+                                <br>
+
+                                3. Wait for the connection confirmation.
+                            </div>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+
+        <!-- INSTRUCTIONS -->
+        <div class="col-12 col-lg-5">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        How to Connect
+                    </h5>
+
+                    <div class="d-flex mb-4">
+                        <div class="me-3">
+                            <i class="bi bi-1-circle-fill fs-4 text-primary"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold">Generate a link</div>
+                            <small class="text-muted">
+                                Click the Generate Connection Link button.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex mb-4">
+                        <div class="me-3">
+                            <i class="bi bi-2-circle-fill fs-4 text-primary"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold">Open Telegram</div>
+                            <small class="text-muted">
+                                Open the Chomparoom Telegram bot.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex mb-4">
+                        <div class="me-3">
+                            <i class="bi bi-3-circle-fill fs-4 text-primary"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold">Press Start</div>
+                            <small class="text-muted">
+                                Telegram will automatically send your verification code.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex">
+                        <div class="me-3">
+                            <i class="bi bi-4-circle-fill fs-4 text-primary"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold">Connection complete</div>
+                            <small class="text-muted">
+                                You will receive Chomparoom notifications in Telegram.
+                            </small>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <a href="https://t.me/ChamparoomBot"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="text-decoration-none">
+                        <i class="bi bi-telegram me-1"></i>
+                        @ChamparoomBot
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

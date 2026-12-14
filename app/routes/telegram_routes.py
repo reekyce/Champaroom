@@ -5,16 +5,24 @@ import re
 from urllib.request import Request, urlopen
 from urllib.error import URLError, HTTPError
 
-from flask import Blueprint, current_app, request, jsonify
+from flask import (
+    Blueprint, current_app, request, jsonify, render_template, redirect, url_for, flash
+    )
 from flask_wtf.csrf import CSRFProtect
-
-from app.services.telegram_service import connect_telegram_chat
+from flask_login import login_required, current_user
+from app.extensions import csrf
+from app.services.telegram_service import (
+    connect_telegram_chat,
+    generate_telegram_verification,
+    disconnect_telegram_chat,
+    get_telegram_connection,
+    get_telegram_start_link
+)
 
 
 telegram_bp = Blueprint(
     "telegram",
-    __name__,
-    url_prefix="/telegram"
+    __name__
 )
 
 
@@ -139,3 +147,64 @@ def telegram_webhook():
         )
 
     return jsonify({"ok": True})
+
+
+
+@telegram_bp.route("/settings/telegram", methods=["GET"])
+@login_required
+def telegram_settings():
+    connection = get_telegram_connection(current_user.user_id)
+
+    return render_template(
+        "settings/telegram.html",
+        connection=connection,
+        verification=None,
+        telegram_link=None
+    )
+
+
+@telegram_bp.route("/settings/telegram/generate-code", methods=["POST"])
+@login_required
+def telegram_generate_code():
+    try:
+        verification = generate_telegram_verification(
+            current_user.user_id
+        )
+
+        telegram_link = get_telegram_start_link(
+            verification["code"]
+        )
+
+        connection = get_telegram_connection(
+            current_user.user_id
+        )
+
+        return render_template(
+            "settings/telegram.html",
+            connection=connection,
+            verification=verification,
+            telegram_link=telegram_link
+        )
+
+    except Exception:
+        current_app.logger.exception(
+            "Unable to generate Telegram verification."
+        )
+        flash("Unable to generate a Telegram connection code.", "danger")
+        return redirect(url_for("telegram.telegram_settings"))
+
+
+@telegram_bp.route("/settings/telegram/disconnect", methods=["POST"])
+@login_required
+def telegram_disconnect():
+    try:
+        disconnect_telegram_chat(current_user.user_id)
+        flash("Telegram account disconnected successfully.", "success")
+
+    except Exception:
+        current_app.logger.exception(
+            "Unable to disconnect Telegram."
+        )
+        flash("Unable to disconnect Telegram.", "danger")
+
+    return redirect(url_for("telegram.telegram_settings"))

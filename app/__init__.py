@@ -275,11 +275,7 @@ def create_app():
     app.register_blueprint(utility_report_bp)
     app.register_blueprint(search_bp)
     app.register_blueprint(telegram_bp)
-    
-    
-    # Exempt Telegram webhook from CSRF protection
-    csrf.exempt(telegram_bp)
-    
+        
     
     # ==========================================
     # PAYMENT REMINDER CLI COMMAND

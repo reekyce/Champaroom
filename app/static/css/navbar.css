@@ -1822,3 +1822,27 @@
         overflow-y: auto;
     }
 }
+
+@media (min-width: 769px) and (max-width: 864px) {
+
+    .topbar {
+        flex-wrap: nowrap !important;
+        gap: 8px;
+    }
+
+    .topbar-search {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .topbar-search input {
+        width: 100%;
+        min-width: 0;
+    }
+
+}/* HIDE GLOBAL SEARCH: 769px–814px */
+@media (min-width: 769px) and (max-width: 814px) {
+    .topbar-search {
+        display: none !important;
+    }
+}

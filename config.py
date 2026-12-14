@@ -31,3 +31,14 @@ class Config:
     )
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    
+    
+    TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
+    TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET")
+
+    TELEGRAM_BOT_USERNAME = "ChamparoomBot"
+
+    APP_BASE_URL = os.getenv(
+        "APP_BASE_URL",
+        "https://champaroom.onrender.com"
+    )

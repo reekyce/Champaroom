@@ -20,6 +20,7 @@ from app.models.meter_reading import MeterReading
 from app.models.deposit_transaction import DepositTransaction
 from app.models.user_preference import UserPreference
 from app.models.trusted_device import TrustedDevice
+from app.models.telegram_connection import TelegramConnection
 
 
 __all__ = [
@@ -45,4 +46,5 @@ __all__ = [
     "DepositTransaction",
     "UserPreference",
     "TrustedDevice",
+    "TelegramConnection",
 ]

@@ -1,6 +1,9 @@
+
 # Python
 __pycache__/
 *.py[cod]
+
+# Admin Creation Script
 .create_admin.py
 create_admin.py
 

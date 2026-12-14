@@ -712,3 +712,24 @@ body.dark .my-profile-page .profile-picture-preview {
         min-width: 90px;
     }
 }
+
+/* BACK BUTTON - MOBILE */
+@media (max-width: 459px) {
+    .my-profile-page .page-header .btn i {
+        display: none;
+    }
+
+    .my-profile-page .page-header .btn {
+        padding: 6px 10px;
+        min-height: 34px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+}
+
+/* BACK BUTTON - DESKTOP */
+.my-profile-page .page-header .btn {
+    padding: 6px 12px;
+    min-height: 34px;
+    font-size: 13px;
+}

@@ -3,6 +3,7 @@ import hmac
 import json
 import re
 
+from sqlalchemy import func
 from urllib.request import Request, urlopen
 from urllib.error import URLError, HTTPError
 
@@ -159,6 +160,85 @@ def build_rooms_message(user):
     return "\n".join(lines)
 
 
+
+# ==========================================
+# BUILD ROOM STATUS MESSAGE
+# ==========================================
+
+def build_room_status_message(user, room_status):
+
+    query = Room.query.filter(
+        func.lower(Room.status) == room_status.lower()
+    )
+
+    # Admin sees all rooms.
+    # Operator sees only their own rooms.
+    if user.role != "Admin":
+        query = query.filter_by(
+            created_by=user.user_id
+        )
+
+    rooms = query.order_by(
+        Room.floor.asc(),
+        Room.room_number.asc()
+    ).all()
+
+    status_config = {
+        "available": {
+            "title": "AVAILABLE ROOMS",
+            "icon": "🟢",
+            "label": "Available"
+        },
+        "occupied": {
+            "title": "OCCUPIED ROOMS",
+            "icon": "🔴",
+            "label": "Occupied"
+        },
+        "maintenance": {
+            "title": "MAINTENANCE ROOMS",
+            "icon": "🟡",
+            "label": "Maintenance"
+        }
+    }
+
+    config = status_config[room_status.lower()]
+
+    lines = [
+        "🏠 CHOMPAROOM",
+        "━━━━━━━━━━━━━━━━━━",
+        f"{config['icon']} {config['title']}",
+        ""
+    ]
+
+    if not rooms:
+        lines.extend([
+            "No rooms found.",
+            "",
+            f"Total {config['label']}: 0"
+        ])
+
+        return "\n".join(lines)
+
+    for room in rooms:
+
+        lines.extend([
+            f"🏠 Room {room.room_number}",
+            f"   📝 Name: {room.room_name}",
+            f"   🏢 Floor: {room.floor}",
+            f"   💰 Monthly Rent: ${room.monthly_rent:,.2f}",
+            f"   📌 Status: {config['icon']} {config['label']}",
+            ""
+        ])
+
+    lines.extend([
+        "━━━━━━━━━━━━━━━━━━",
+        f"{config['icon']} Total {config['label']} Rooms: {len(rooms)}"
+    ])
+
+    return "\n".join(lines)
+
+
+
 # ==========================================
 # TELEGRAM WEBHOOK
 # ==========================================
@@ -203,8 +283,66 @@ def telegram_webhook():
     text = (message.get("text") or "").strip()
 
     # ======================================
-    # /ROOMS COMMAND
+    # ROOM STATUS COMMANDS
     # ======================================
+    
+    room_commands = {
+        "/available": "Available",
+        "/occupied": "Occupied",
+        "/maintenance": "Maintenance"
+    }
+
+    command_match = re.fullmatch(
+        r"(/available|/occupied|/maintenance)(?:@\w+)?",
+        text,
+        re.IGNORECASE
+    )
+
+    if command_match:
+
+        command = command_match.group(1).lower()
+        room_status = room_commands[command]
+
+        connection = TelegramConnection.query.filter_by(
+            chat_id=chat_id,
+            is_active=True
+        ).first()
+
+        if not connection or not connection.user:
+            send_telegram_message(
+                chat_id,
+                "⚠️ Your Telegram account is not connected to Chomparoom."
+            )
+            return jsonify({"ok": True})
+
+        user = connection.user
+
+        if not user.is_active:
+            send_telegram_message(
+                chat_id,
+                "Your Chomparoom account is inactive. Please contact your administrator."
+            )
+            return jsonify({"ok": True})
+
+        try:
+            result = build_room_status_message(
+                user,
+                room_status
+            )
+
+            send_telegram_message(chat_id, result)
+
+        except Exception:
+            current_app.logger.exception(
+                "Failed to retrieve room status through Telegram."
+            )
+
+            send_telegram_message(
+                chat_id,
+                "Unable to retrieve room information. Please try again."
+            )
+
+        return jsonify({"ok": True})
 
     if re.fullmatch(r"/rooms(?:@\w+)?", text, re.IGNORECASE):
 
@@ -291,7 +429,11 @@ def telegram_webhook():
         send_telegram_message(
             chat_id,
             "Your Telegram account has been connected successfully!\n\n"
-            "You can now use /rooms to view your room information."
+            "You can now use these commands:\n\n"
+            "/rooms - All rooms\n"
+            "/available - Available rooms\n"
+            "/occupied - Occupied rooms\n"
+            "/maintenance - Maintenance rooms"
         )
 
         current_app.logger.info(

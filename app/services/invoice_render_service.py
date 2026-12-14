@@ -78,7 +78,7 @@ def render_invoice_png(pdf_bytes, page_number=0, zoom=2):
             page = document.load_page(page_number)
 
             pixmap = page.get_pixmap(
-                matrix=fitz.Matrix(zoom, zoom),
+                matrix=pymupdf.Matrix(zoom, zoom),
                 alpha=False
             )
 
@@ -108,3 +108,4 @@ def render_invoice_outputs(html_content):
         "pdf": pdf_bytes,
         "png": png_bytes
     }
+

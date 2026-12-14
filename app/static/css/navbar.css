@@ -1792,3 +1792,33 @@
         display: inline-block;
     }
 }
+
+/* ==========================================
+   NOTIFICATION DROPDOWN - MOBILE
+========================================== */
+
+@media (max-width: 767.98px) {
+
+    .notification-dropdown .notification-menu {
+        position: fixed !important;
+
+        top: 70px !important;
+        left: 50% !important;
+        right: auto !important;
+
+        transform: translateX(-50%) !important;
+
+        width: calc(100vw - 27px) !important;
+        max-width: 713px;
+        max-height: min(612px, calc(100dvh - 85px));
+
+        margin: 0 !important;
+        overflow: hidden;
+        box-sizing: border-box;
+    }
+
+    .notification-dropdown .notification-menu-list {
+        max-height: calc(min(612px, 100dvh - 85px) - 120px);
+        overflow-y: auto;
+    }
+}

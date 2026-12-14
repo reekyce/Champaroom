@@ -382,43 +382,58 @@
 ========================================= */
 
 .profile-dropdown {
+    display: flex;
+    align-items: center;
     flex: 0 0 auto;
 }
 
+
 .profile-trigger {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 10px;
-
     padding: 3px 0 3px 8px;
-
     border: 0;
     background: transparent;
-
-    text-align: left;
     color: var(--navbar-text);
-
-    flex: 0 0 auto;
     white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .profile-avatar {
     width: 38px;
-    min-width: 38px;
     height: 38px;
+    min-width: 38px;
+    max-width: 38px;
     flex: 0 0 38px;
 
-    border-radius: 50%;
-
-    display: flex;
+  
+    display: inline-flex;
     align-items: center;
     justify-content: center;
+
+    overflow: hidden;
+    border-radius: 50% !important;
+    aspect-ratio: 1 / 1;
+
+    background: var(--navbar-avatar-bg);
+    color: var(--navbar-avatar-text);
 
     background: var(--navbar-avatar-bg);
     color: var(--navbar-avatar-text);
 
     font-size: 15px;
     font-weight: 700;
+}
+
+/* Uploaded profile image */
+.navbar-profile-image {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 100%;
+    object-fit: cover;
+    border-radius: 50% !important;
 }
 
 .profile-text {
@@ -1657,10 +1672,123 @@
     border-radius: 50%;
 }
 
+/* =========================================
+   TABLET: 768px - 991px
+========================================= */
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+
+    .profile-avatar {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        max-width: 36px;
+        flex-basis: 36px;
+        border-radius: 50% !important;
+    }
+
+    .profile-text {
+        display: flex !important;
+        flex-direction: column;
+    }
+
+    .profile-chevron {
+        display: inline-block;
+    }
+}
+
+/* =========================================
+   MOBILE: Below 768px
+   Keep avatar round and visible
+========================================= */
+
+@media (max-width: 767.98px) {
+
+    .profile-dropdown {
+        display: flex !important;
+        flex-shrink: 0;
+    }
+
+    .profile-trigger {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        padding: 0 0 0 2px;
+    }
+
+    .profile-avatar {
+        display: inline-flex !important;
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        max-width: 32px;
+        flex: 0 0 32px;
+        border-radius: 50% !important;
+    }
+
+    .navbar-profile-image {
+        width: 100% !important;
+        height: 100% !important;
+        border-radius: 50% !important;
+        object-fit: cover;
+    }
+
+    .profile-text,
+    .profile-chevron {
+        display: none !important;
+    }
+}
+
 .navbar-profile-image {
     width: 100%;
     height: 100%;
     object-fit: cover;
     border-radius: 50%;
     display: block;
+}
+
+/* =================================
+   NAVBAR PROFILE - TABLET
+================================= */
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+
+    .top-navbar {
+        flex-wrap: nowrap;
+    }
+
+    .top-navbar-actions {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        gap: 8px;
+    }
+
+    .profile-dropdown {
+        display: flex !important;
+        flex-shrink: 0;
+    }
+
+    .profile-trigger {
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .profile-avatar {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        flex-shrink: 0;
+    }
+
+    .profile-text {
+        display: flex !important;
+        flex-direction: column;
+    }
+
+    .profile-chevron {
+        display: inline-block;
+    }
 }

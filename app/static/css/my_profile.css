@@ -54,23 +54,29 @@
     border-radius: 14px;
 }
 
-/* Left profile information */
-
 .my-profile-page .profile-picture-card .row {
     width: 100%;
 }
 
-.my-profile-page .profile-picture-content {
+/* LEFT PROFILE CONTENT */
+
+.my-profile-page .profile-picture-card .col-md-6:first-child > .d-flex {
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 18px;
     flex-wrap: wrap;
 }
 
+/* ==========================================
+   CLICKABLE PROFILE PICTURE
+========================================== */
+
 .my-profile-page .profile-picture-preview {
-    width: 110px;
-    height: 110px;
-    min-width: 110px;
+    position: relative;
+
+    width: 115px;
+    height: 115px;
+    min-width: 115px;
     flex-shrink: 0;
 
     display: flex;
@@ -81,7 +87,21 @@
     border-radius: 50%;
     border: 3px solid var(--profile-border);
     background: var(--profile-soft);
+
+    cursor: pointer;
+    transition: border-color 0.2s ease;
 }
+
+.my-profile-page .profile-picture-preview:hover {
+    border-color: var(--profile-primary);
+}
+
+.my-profile-page .profile-picture-preview:focus-visible {
+    outline: 3px solid rgba(128, 0, 32, 0.25);
+    outline-offset: 4px;
+}
+
+/* PROFILE IMAGE */
 
 .my-profile-page .profile-picture-preview img {
     width: 100%;
@@ -91,12 +111,14 @@
     border-radius: 50%;
 }
 
-/* Ensure hidden image stays hidden */
+/* HIDDEN IMAGE */
 
 .my-profile-page .profile-picture-preview img[hidden],
 .my-profile-page .profile-picture-initial[hidden] {
     display: none !important;
 }
+
+/* INITIAL LETTER */
 
 .my-profile-page .profile-picture-initial {
     width: 100%;
@@ -112,17 +134,57 @@
     font-size: 42px;
     font-weight: 700;
     text-transform: uppercase;
+
     border-radius: 50%;
     user-select: none;
 }
 
-/* Name and upload controls */
+/* ==========================================
+   PROFILE PICTURE HOVER OVERLAY
+========================================== */
+
+.my-profile-page .profile-picture-overlay {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    background: rgba(0, 0, 0, 0.58);
+    color: #ffffff;
+
+    opacity: 0;
+    border-radius: 50%;
+
+    transition: opacity 0.2s ease;
+}
+
+.my-profile-page .profile-picture-preview:hover .profile-picture-overlay,
+.my-profile-page .profile-picture-preview:focus-visible .profile-picture-overlay {
+    opacity: 1;
+}
+
+.my-profile-page .profile-picture-overlay i {
+    font-size: 24px;
+}
+
+.my-profile-page .profile-picture-overlay span {
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* ==========================================
+   PROFILE NAME AND ROLE
+========================================== */
 
 .my-profile-page .profile-picture-actions {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
+    gap: 6px;
     min-width: 0;
 }
 
@@ -136,6 +198,7 @@
 .my-profile-page .profile-picture-actions .profile-role {
     display: inline-flex;
     align-items: center;
+
     padding: 5px 13px;
     margin: 0;
 
@@ -147,29 +210,9 @@
     font-weight: 600;
 }
 
-/* Choose picture button */
-
-.my-profile-page #chooseProfileImage {
-    min-height: 39px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-
-    padding: 8px 17px;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 600;
-
-    transition: all 0.2s ease;
-}
-
-.my-profile-page #chooseProfileImage:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-}
-
-/* Upload message */
+/* ==========================================
+   IMAGE UPLOAD MESSAGE
+========================================== */
 
 .my-profile-page .profile-image-message {
     min-height: 18px;
@@ -185,7 +228,9 @@
     color: #dc3545 !important;
 }
 
-/* Right account details */
+/* ==========================================
+   RIGHT ACCOUNT DETAILS
+========================================== */
 
 .my-profile-page .profile-picture-card .col-md-6:last-child {
     border-left: 1px solid var(--profile-border);
@@ -560,7 +605,7 @@ body.dark .my-profile-page .profile-picture-preview {
         padding: 20px 16px;
     }
 
-    .my-profile-page .profile-picture-content {
+    .my-profile-page .profile-picture-card .col-md-6:first-child > .d-flex {
         flex-direction: column;
         align-items: center;
         text-align: center;

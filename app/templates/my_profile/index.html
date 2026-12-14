@@ -46,65 +46,76 @@
 
             <div class="row align-items-center g-4">
 
-                <!-- LEFT: PROFILE PICTURE AND IDENTITY -->
-                <div class="col-md-6">
 
-                    <div class="d-flex align-items-center gap-3">
+            <!-- LEFT: PROFILE PICTURE AND IDENTITY -->
+            <div class="col-md-6">
 
-                        <div class="profile-picture-preview"
-                            id="profilePicturePreview">
+                <div class="d-flex align-items-center gap-3">
 
-                            {% if profile_image_url %}
-                                <img id="profileImagePreview"
-                                    src="{{ profile_image_url }}"
-                                    alt="{{ display_name }}">
-                            {% else %}
-                                <div class="profile-picture-initial"
-                                    id="profileImageInitial">
-                                    {{ avatar_initial }}
-                                </div>
+                    <!-- CLICKABLE PROFILE PICTURE -->
+                    <div class="profile-picture-preview"
+                        id="profilePicturePreview"
+                        onclick="document.getElementById('profileImageInput').click()"
+                        onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault();document.getElementById('profileImageInput').click();}"
+                        role="button"
+                        tabindex="0"
+                        title="Click to change profile picture"
+                        aria-label="Change profile picture">
 
-                                <img id="profileImagePreview"
-                                    src=""
-                                    alt="{{ display_name }}"
-                                    hidden>
-                            {% endif %}
-
-                        </div>
-
-                        <div class="profile-picture-actions">
-
-                            <div class="profile-picture-title">
-                                <h5>{{ display_name }}</h5>
-
-                                <span class="profile-role">
-                                    {{ user.role|capitalize }}
-                                </span>
+                        {% if profile_image_url %}
+                            <img id="profileImagePreview"
+                                src="{{ profile_image_url }}"
+                                alt="{{ display_name }}">
+                        {% else %}
+                            <div class="profile-picture-initial"
+                                id="profileImageInitial">
+                                {{ avatar_initial }}
                             </div>
 
-                            <input type="file"
-                                id="profileImageInput"
-                                name="profile_picture"
-                                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                            <img id="profileImagePreview"
+                                src=""
+                                alt="{{ display_name }}"
                                 hidden>
+                        {% endif %}
 
-                            <button type="button"
-                                    class="btn btn-profile-save"
-                                    id="chooseProfileImage">
-                                <i class="bi bi-camera me-1"></i>
-                                Choose Picture
-                            </button>
-
-                            <small id="profileImageMessage"
-                                class="profile-image-message"
-                                aria-live="polite">
-                            </small>
-
+                        <!-- HOVER OVERLAY -->
+                        <div class="profile-picture-overlay">
+                            <i class="bi bi-camera-fill"></i>
+                            <span>Change Photo</span>
                         </div>
 
                     </div>
 
+                    <!-- PROFILE IDENTITY -->
+                    <div class="profile-picture-actions">
+
+                        <div class="profile-picture-title">
+                            <h5>{{ display_name }}</h5>
+
+
+                            <span class="profile-role">
+                                {{ user.role|capitalize }}
+                            </span>
+                        </div>
+
+                        <!-- IMAGE INPUT -->
+                        <input type="file"
+                            id="profileImageInput"
+                            name="profile_picture"
+                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                            hidden>
+
+                        <small id="profileImageMessage"
+                            class="profile-image-message"
+                            aria-live="polite">
+                        </small>
+
+                    </div>
+
                 </div>
+
+            </div>
+
 
                 <!-- RIGHT: ACCOUNT DETAILS -->
                 <div class="col-md-6">

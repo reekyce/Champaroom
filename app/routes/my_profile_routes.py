@@ -40,11 +40,23 @@ def index():
 
     profile_image_url = None
 
+    current_app.logger.info(
+        "PROFILE DEBUG | User ID: %s | Image Key: %s",
+        current_user.user_id,
+        current_user.profile_image_key
+    )
+
     if current_user.profile_image_key:
         try:
             profile_image_url = get_r2_image_url(
                 current_user.profile_image_key
             )
+
+            current_app.logger.info(
+                "PROFILE DEBUG | Image URL generated: %s",
+                bool(profile_image_url)
+            )
+
         except Exception:
             current_app.logger.exception(
                 "Unable to generate profile image URL."
@@ -55,7 +67,7 @@ def index():
         user=current_user,
         profile_image_url=profile_image_url
     )
-
+    
 # ==========================================
 # UPLOAD PROFILE PICTURE
 # ==========================================

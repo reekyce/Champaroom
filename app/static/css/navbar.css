@@ -1015,7 +1015,7 @@
    SMALL MOBILE SCREENS
 ========================================= */
 
-@media (max-width: 420px) {
+@media (max-width: 421px) {
 
     .topbar-search {
         min-width: 90px;
@@ -1283,7 +1283,7 @@
 }
 
 /* Keep the expanded search inside narrow mobile screens. */
-@media (max-width: 420px) {
+@media (max-width: 421px) {
     .topbar-search {
         left: 8px;
         right: 8px;
@@ -1551,7 +1551,7 @@
 
 @media (max-width: 400px) {
     .top-navbar {
-        gap: 4px;
+        gap: 10px;
     }
 
     .topbar-left {

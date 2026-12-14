@@ -14,8 +14,8 @@
             </p>
         </div>
 
-        <a href="{{ url_for('users.add_user') }}" class="btn btn-primary">
-            <i class="bi bi-person-plus me-2"></i><span data-i18n="users.add_new_user">Add New User</span>
+        <a href="{{ url_for('users.add_user') }}" class="btn btn-primary btn-sm add-user-btn">
+            <i class="bi bi-person-plus me-1"></i><span data-i18n="users.add_new_user">Add New User</span>
         </a>
     </div>
 
@@ -59,39 +59,34 @@
     <div class="card border-0 shadow-sm">
 
         <div class="card-header bg-white border-0 py-3">
+            <div class="operator-header-row">
 
-            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
+                <!-- Left: Title -->
+                <h5 class="mb-0 flex-shrink-0"
+                    data-i18n="users.operator_list">
+                    Operator List
+                </h5>
 
-                <h5 class="mb-0" data-i18n="users.operator_list">Operator List</h5>
-
-                <!-- Search and Filter -->
+                <!-- Right: Search and Filter -->
                 <form method="GET"
-                      action="{{ url_for('users.list_users') }}"
-                      class="d-flex flex-wrap gap-2">
+                    action="{{ url_for('users.list_users') }}"
+                    class="operator-filter-form">
 
                     <input type="text"
-                           name="search"
-                           class="form-control"
-                           placeholder="Search users..."
-                           data-i18n-placeholder="users.search_placeholder"
-                           value="{{ search }}">
+                        name="search"
+                        class="form-control"
+                        placeholder="Search users..."
+                        data-i18n-placeholder="users.search_placeholder"
+                        value="{{ search }}">
 
                     <select name="status" class="form-select">
-
-                        <option value="" data-i18n="users.all_status">All Status</option>
-
-                        <option value="active"
-                            {% if status == 'active' %}selected{% endif %}
-                            data-i18n="users.active">
+                        <option value="">All Status</option>
+                        <option value="active" {% if status == 'active' %}selected{% endif %}>
                             Active
                         </option>
-
-                        <option value="inactive"
-                            {% if status == 'inactive' %}selected{% endif %}
-                            data-i18n="users.inactive">
+                        <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>
                             Inactive
                         </option>
-
                     </select>
 
                     <button type="submit" class="btn btn-outline-primary">
@@ -99,15 +94,12 @@
                     </button>
 
                     <a href="{{ url_for('users.list_users') }}"
-                       class="btn btn-outline-secondary"
-                       data-i18n="users.reset">
+                    class="btn btn-outline-secondary">
                         Reset
                     </a>
 
                 </form>
-
             </div>
-
         </div>
 
         <div class="card-body p-0">

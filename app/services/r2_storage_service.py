@@ -16,9 +16,15 @@ def get_r2_client():
         "R2_BUCKET_NAME",
     ]
 
-    settings = {key: os.getenv(key) for key in required_settings}
+    settings = {
+        key: os.getenv(key)
+        for key in required_settings
+    }
 
-    missing = [key for key, value in settings.items() if not value]
+    missing = [
+        key for key, value in settings.items()
+        if not value
+    ]
 
     if missing:
         raise RuntimeError(
@@ -90,3 +96,27 @@ def create_invoice_image_key(owner_id, image_type, extension):
         f"invoice_templates/operator_{owner_id}/"
         f"{image_type}_{uuid.uuid4().hex}.{extension}"
     )
+
+
+def get_r2_object_bytes(object_key):
+    """
+    Read an image directly from private Cloudflare R2.
+
+    Returns:
+        Image file as bytes.
+    """
+
+    if not object_key:
+        return None
+
+    client, bucket_name = get_r2_client()
+
+    response = client.get_object(
+        Bucket=bucket_name,
+        Key=object_key,
+    )
+
+    try:
+        return response["Body"].read()
+    finally:
+        response["Body"].close()

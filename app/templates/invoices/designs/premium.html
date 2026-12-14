@@ -218,73 +218,65 @@
     /* QR PAYMENT SECTION */
 
     .premium .qr-payment-section {
-        width: 100%;
-        margin: 30px auto;
-        padding: 0;
-        border: none;
-        background: transparent;
-        text-align: center;
+        width: 100% !important;
+        margin: 30px auto !important;
+        padding: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        text-align: center !important;
     }
 
     .premium .qr-payment-heading {
         color: #80632f;
-        font-size: 15px;
+        font-size: 9px !important;
         font-weight: bold;
         letter-spacing: 1px;
         text-align: center;
-        margin: 0 0 12px;
+        margin: 0 0 3px !important;
     }
 
     .premium .qr-payment-divider {
         width: 100%;
-        margin: 0 auto 18px;
+        margin: 0 auto 4px !important;
         border: 0;
         border-top: 1px solid #d8c69e;
     }
 
     .premium .qr-payment-list {
-        display: flex;
-        justify-content: center;
-        align-items: flex-start;
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 20px;
-        width: 100%;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: flex-start !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        gap: 12px !important;
+        width: 100% !important;
     }
 
     .premium .qr-payment-card {
-        display: block;
-        flex: 0 1 150px;
-        width: 150px;
-        max-width: 50%;
-        min-width: 120px;
-        padding: 0;
-        margin: 0;
-        border: none;
-        border-radius: 0;
-        background: transparent;
-        box-shadow: none;
-        text-align: center;
-        box-sizing: border-box;
+        display: block !important;
+        flex: 0 0 750px !important;
+        width: 75px !important;
+        max-width: 75px !important;
+        min-width: 75px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        break-inside: auto !important;
+        page-break-inside: avoid !important;
     }
 
     .premium .qr-payment-card img {
-        display: block;
-        width: 110px;
-        height: 110px;
-        max-width: 110px;
-        object-fit: contain;
+        display: block !important;
+        width: 55px !important;
+        height: 55px !important;
+        max-width: 55px !important;
+        object-fit: contain !important;
         margin: 0 auto 8px;
-        padding: 0;
-        border: none;
-        border-radius: 0;
-        box-shadow: none;
     }
 
     .premium .qr-currency {
         color: #80632f;
         font-family: Georgia, serif;
-        font-size: 12px;
+        font-size: 8px !important;
         font-weight: bold;
         letter-spacing: 1px;
         text-align: center;
@@ -304,15 +296,17 @@
     }
 
     .premium .footer {
-        margin-top: 45px;
-        padding: 22px 10px;
+        margin-top: 5px !important;
+        padding: 6px 5px !important;
         border-top: 1px solid #b99a5d;
         color: #9b793e;
         font-family: Georgia, serif;
-        font-size: 13px;
+        font-size: 9px !important;
         font-style: italic;
-        letter-spacing: 1px;
+        letter-spacing: 0.3px !important;
         text-align: center;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
     }
 
     /* RESPONSIVE */
@@ -364,12 +358,265 @@
         }
     }
 
-    /* PRINT */
+    /* ==========================================
+       PDF / PRINT OPTIMIZATION
+       A4 SINGLE-PAGE LAYOUT
+    ========================================== */
+
+    @page {
+        size: A4 portrait;
+        margin: 8mm;
+    }
 
     @media print {
-        .premium .qr-payment-section {
+
+        html,
+        body {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .premium {
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            font-size: 10px !important;
+        }
+
+        /* HEADER */
+
+        .premium .premium-header {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            gap: 15px !important;
+            padding: 14px 18px !important;
+            border-bottom-width: 3px !important;
             break-inside: avoid;
             page-break-inside: avoid;
+        }
+
+        .premium .brand-area {
+            width: 58% !important;
+            max-width: 58% !important;
+        }
+
+        .premium .logo {
+            max-width: 90px !important;
+            max-height: 48px !important;
+            margin-bottom: 6px !important;
+        }
+
+        .premium .business-name {
+            font-size: 19px !important;
+            margin-bottom: 5px !important;
+            letter-spacing: 0.5px !important;
+        }
+
+        .premium .business-info {
+            font-size: 9px !important;
+            line-height: 1.4 !important;
+        }
+
+        .premium .invoice-heading {
+            width: 42% !important;
+            text-align: right !important;
+        }
+
+        .premium .invoice-title {
+            font-size: 31px !important;
+            letter-spacing: 3px !important;
+            margin: 0 0 6px !important;
+        }
+
+        .premium .invoice-number {
+            font-size: 10px !important;
+        }
+
+        .premium .invoice-meta {
+            font-size: 9px !important;
+            line-height: 1.5 !important;
+            margin-top: 5px !important;
+        }
+
+        .premium .status {
+            padding: 4px 8px !important;
+            margin-top: 5px !important;
+            font-size: 8px !important;
+        }
+
+        /* DETAILS */
+
+        .premium .details {
+            display: flex !important;
+            gap: 20px !important;
+            margin: 15px 0 !important;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .premium .details > div {
+            width: 50% !important;
+            min-width: 0 !important;
+        }
+
+        .premium .section-title {
+            font-size: 9px !important;
+            letter-spacing: 1px !important;
+            padding-bottom: 5px !important;
+            margin-bottom: 7px !important;
+        }
+
+        .premium .tenant-name {
+            font-size: 14px !important;
+            margin-bottom: 5px !important;
+        }
+
+        .premium .details p {
+            font-size: 9px !important;
+            line-height: 1.4 !important;
+            margin: 3px 0 !important;
+            overflow-wrap: anywhere;
+        }
+
+        /* INVOICE TABLE */
+
+        .premium .items-heading {
+            font-size: 13px !important;
+            margin-bottom: 7px !important;
+        }
+
+        .premium table {
+            width: 100% !important;
+            break-inside: auto;
+            page-break-inside: auto;
+        }
+
+        .premium thead {
+            display: table-header-group;
+        }
+
+        .premium tr {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .premium th {
+            padding: 8px 7px !important;
+            font-size: 9px !important;
+            letter-spacing: 0.5px !important;
+        }
+
+        .premium td {
+            padding: 8px 7px !important;
+            font-size: 9px !important;
+            line-height: 1.3 !important;
+        }
+
+        /* PAYMENT SUMMARY */
+
+        .premium .summary-area {
+            display: flex !important;
+            justify-content: flex-end !important;
+            margin-top: 12px !important;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .premium .totals {
+            width: 275px !important;
+            padding: 7px 12px !important;
+            box-sizing: border-box !important;
+        }
+
+        .premium .total-row {
+            padding: 5px 0 !important;
+            font-size: 9px !important;
+            gap: 8px !important;
+        }
+
+        .premium .grand-total {
+            font-size: 13px !important;
+            padding: 8px 0 !important;
+            margin-top: 4px !important;
+        }
+
+        /* QR PAYMENT */
+
+        .premium .qr-payment-section {
+            width: 100% !important;
+            margin: 12px auto !important;
+            padding: 0 !important;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .premium .qr-payment-heading {
+            font-size: 11px !important;
+            margin-bottom: 5px !important;
+        }
+
+        .premium .qr-payment-divider {
+            margin-bottom: 8px !important;
+        }
+
+        .premium .qr-payment-list {
+            display: flex !important;
+            justify-content: center !important;
+            align-items: flex-start !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            gap: 20px !important;
+        }
+
+        .premium .qr-payment-card {
+            flex: 0 1 105px !important;
+            width: 105px !important;
+            min-width: 0 !important;
+            max-width: 105px !important;
+        }
+
+        .premium .qr-payment-card img {
+            width: 75px !important;
+            height: 75px !important;
+            max-width: 75px !important;
+            margin: 0 auto 4px !important;
+        }
+
+        .premium .qr-currency {
+            font-size: 9px !important;
+        }
+
+        /* FOOTER */
+
+        .premium .footer {
+            margin-top: 12px !important;
+            padding: 10px 5px !important;
+            font-size: 10px !important;
+            letter-spacing: 0.5px !important;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .premium .notes {
+            margin-top: 10px !important;
+            padding: 8px 10px !important;
+            font-size: 9px !important;
+            line-height: 1.4 !important;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        /* KEEP COLORS IN PDF */
+
+        .premium .premium-header,
+        .premium .premium-header *,
+        .premium th,
+        .premium .status,
+        .premium .totals {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
         }
     }
 </style>

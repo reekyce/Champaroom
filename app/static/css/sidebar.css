@@ -487,3 +487,21 @@ body {
         transition: none !important;
     }
 }
+
+/* LOGO */
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sidebar-brand-logo {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.sidebar-brand h4 {
+    margin: 0;
+}

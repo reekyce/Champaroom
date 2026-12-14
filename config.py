@@ -11,17 +11,17 @@ load_dotenv(BASE_DIR / ".env", override=False)
 
 
 class Config:
+    # Application security
     SECRET_KEY = os.getenv("SECRET_KEY")
-    
-    SESSION_COOKIE_SECURE = True
+
+    # Session cookie settings
+    SESSION_COOKIE_SECURE = (
+        os.getenv("COOKIE_SECURE", "true").lower() == "true"
+    )
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
 
-    # Set COOKIE_SECURE=true on Render.
-    SESSION_COOKIE_SECURE = (
-        os.getenv("COOKIE_SECURE", "false").lower() == "true"
-    )
-
+    # Database: Supabase PostgreSQL
     SQLALCHEMY_DATABASE_URI = URL.create(
         drivername="postgresql+psycopg",
         username=os.getenv("DB_USER"),
@@ -32,13 +32,13 @@ class Config:
     )
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    
-    
+
+    # Telegram Integration
     TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
     TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET")
-
     TELEGRAM_BOT_USERNAME = "ChamparoomBot"
 
+    # Application URL
     APP_BASE_URL = os.getenv(
         "APP_BASE_URL",
         "https://champaroom.onrender.com"

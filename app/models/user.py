@@ -47,6 +47,11 @@ class User(UserMixin, db.Model):
         nullable=True
     )
     
+    profile_image_key = db.Column(
+        db.String(500),
+        nullable=True
+    )
+    
     gender = db.Column(
         db.String(20),
         nullable=True

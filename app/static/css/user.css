@@ -1,0 +1,25 @@
+
+/* =====================================
+   PASSWORD SHOW / HIDE BUTTON
+===================================== */
+
+.password-toggle {
+    min-width: 45px;
+    background: #fff;
+    border-color: #dee2e6;
+    color: #64748b;
+}
+
+.password-toggle:hover {
+    background: #f8f9fa;
+    color: #800020;
+    border-color: #800020;
+}
+
+.password-toggle:focus {
+    box-shadow: none;
+}
+
+.password-toggle i {
+    font-size: 17px;
+}

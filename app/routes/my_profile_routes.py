@@ -1,3 +1,4 @@
+import uuid
 
 from flask import (
     Blueprint,
@@ -7,6 +8,14 @@ from flask import (
     url_for,
     flash
 )
+
+from app.services.r2_storage_service import (
+    upload_r2_image,
+    delete_r2_image,
+    get_r2_image_url,
+)
+
+from flask import current_app
 from flask_login import login_required, current_user
 from sqlalchemy import func
 
@@ -29,10 +38,140 @@ my_profile_bp = Blueprint(
 @login_required
 def index():
 
+    profile_image_url = None
+
+    if current_user.profile_image_key:
+        try:
+            profile_image_url = get_r2_image_url(
+                current_user.profile_image_key
+            )
+        except Exception:
+            current_app.logger.exception(
+                "Unable to generate profile image URL."
+            )
+
     return render_template(
         "my_profile/index.html",
-        user=current_user
+        user=current_user,
+        profile_image_url=profile_image_url
     )
+
+# ==========================================
+# UPLOAD PROFILE PICTURE
+# ==========================================
+
+@my_profile_bp.route(
+    "/upload-picture",
+    methods=["POST"]
+)
+@login_required
+def upload_profile_picture():
+
+    image = request.files.get("profile_picture")
+
+    if not image or not image.filename:
+        flash("Please select a profile picture.", "danger")
+        return redirect(url_for("my_profile.index"))
+
+    allowed_extensions = {
+        "jpg": "image/jpeg",
+        "jpeg": "image/jpeg",
+        "png": "image/png",
+        "webp": "image/webp"
+    }
+
+    extension = image.filename.rsplit(".", 1)[-1].lower()
+
+    if extension not in allowed_extensions:
+        flash(
+            "Only JPG, JPEG, PNG, and WEBP images are allowed.",
+            "danger"
+        )
+        return redirect(url_for("my_profile.index"))
+
+    image_data = image.read(5 * 1024 * 1024 + 1)
+
+    if not image_data:
+        flash("The selected image is empty.", "danger")
+        return redirect(url_for("my_profile.index"))
+
+    if len(image_data) > 5 * 1024 * 1024:
+        flash("Image size must not exceed 5 MB.", "danger")
+        return redirect(url_for("my_profile.index"))
+
+    # Verify actual image file signature.
+    valid_signatures = {
+        "jpg": image_data.startswith(b"\xff\xd8\xff"),
+        "jpeg": image_data.startswith(b"\xff\xd8\xff"),
+        "png": image_data.startswith(b"\x89PNG\r\n\x1a\n"),
+        "webp": (
+            len(image_data) >= 12
+            and image_data.startswith(b"RIFF")
+            and image_data[8:12] == b"WEBP"
+        )
+    }
+
+    if not valid_signatures[extension]:
+        flash("The selected file is not a valid image.", "danger")
+        return redirect(url_for("my_profile.index"))
+
+    content_type = allowed_extensions[extension]
+
+    old_image_key = current_user.profile_image_key
+
+    new_image_key = (
+        f"profile_images/user_{current_user.user_id}/"
+        f"{uuid.uuid4().hex}.{extension}"
+    )
+
+    try:
+        # Upload new image to Cloudflare R2.
+        upload_r2_image(
+            image_data=image_data,
+            object_key=new_image_key,
+            content_type=content_type
+        )
+
+        # Update database.
+        current_user.profile_image_key = new_image_key
+
+        db.session.commit()
+
+        # Delete previous image after successful database update.
+        if old_image_key and old_image_key != new_image_key:
+            try:
+                delete_r2_image(old_image_key)
+            except Exception:
+                current_app.logger.exception(
+                    "Unable to delete previous profile picture."
+                )
+
+        flash(
+            "Profile picture updated successfully.",
+            "success"
+        )
+
+    except Exception:
+        db.session.rollback()
+
+        # Clean up newly uploaded image if database update fails.
+        try:
+            delete_r2_image(new_image_key)
+        except Exception:
+            current_app.logger.exception(
+                "Unable to clean up failed profile image upload."
+            )
+
+        current_app.logger.exception(
+            "Profile picture upload failed."
+        )
+
+        flash(
+            "Unable to upload your profile picture. Please try again.",
+            "danger"
+        )
+
+    return redirect(url_for("my_profile.index"))
 
 
 # ==========================================

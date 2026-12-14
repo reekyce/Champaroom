@@ -19,7 +19,9 @@
     --profile-soft: #f8f8fa;
 }
 
-/* PAGE HEADER */
+/* ==========================================
+   PAGE HEADER
+========================================== */
 
 .my-profile-page .page-header {
     display: flex;
@@ -40,25 +42,87 @@
     margin: 0;
 }
 
-/* PROFILE HEADER CARD */
+/* ==========================================
+   PROFILE SUMMARY CARD
+========================================== */
 
-.my-profile-page .profile-header-card {
-    display: flex;
-    align-items: center;
-    gap: 25px;
+.my-profile-page .profile-picture-card {
+    width: 100%;
     padding: 28px;
-    margin-bottom: 24px;
-
     background: var(--profile-card);
     border: 1px solid var(--profile-border);
     border-radius: 14px;
 }
 
-/* IMPORTANT: Separate avatar from navbar avatar */
-.my-profile-page .my-profile-avatar {
-    width: 100px;
-    height: 100px;
-    min-width: 100px;
+.my-profile-page .profile-picture-card .row {
+    width: 100%;
+}
+
+/* LEFT PROFILE CONTENT */
+
+.my-profile-page .profile-picture-card .col-md-6:first-child > .d-flex {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+/* ==========================================
+   CLICKABLE PROFILE PICTURE
+========================================== */
+
+.my-profile-page .profile-picture-preview {
+    position: relative;
+
+    width: 115px;
+    height: 115px;
+    min-width: 115px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+    border-radius: 50%;
+    border: 3px solid var(--profile-border);
+    background: var(--profile-soft);
+
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+.my-profile-page .profile-picture-preview:hover {
+    border-color: var(--profile-primary);
+}
+
+.my-profile-page .profile-picture-preview:focus-visible {
+    outline: 3px solid rgba(128, 0, 32, 0.25);
+    outline-offset: 4px;
+}
+
+/* PROFILE IMAGE */
+
+.my-profile-page .profile-picture-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 50%;
+}
+
+/* HIDDEN IMAGE */
+
+.my-profile-page .profile-picture-preview img[hidden],
+.my-profile-page .profile-picture-initial[hidden] {
+    display: none !important;
+}
+
+/* INITIAL LETTER */
+
+.my-profile-page .profile-picture-initial {
+    width: 100%;
+    height: 100%;
 
     display: flex;
     align-items: center;
@@ -67,29 +131,76 @@
     background: var(--profile-primary);
     color: #ffffff;
 
-    border-radius: 50%;
-    font-size: 38px;
+    font-size: 42px;
     font-weight: 700;
     text-transform: uppercase;
+
+    border-radius: 50%;
+    user-select: none;
 }
 
-.my-profile-page .profile-header-info {
-    min-width: 0;
-    flex: 1;
+/* ==========================================
+   PROFILE PICTURE HOVER OVERLAY
+========================================== */
+
+.my-profile-page .profile-picture-overlay {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    background: rgba(0, 0, 0, 0.58);
+    color: #ffffff;
+
+    opacity: 0;
+    border-radius: 50%;
+
+    transition: opacity 0.2s ease;
 }
 
-.my-profile-page .profile-display-name {
-    color: var(--profile-text);
+.my-profile-page .profile-picture-preview:hover .profile-picture-overlay,
+.my-profile-page .profile-picture-preview:focus-visible .profile-picture-overlay {
+    opacity: 1;
+}
+
+.my-profile-page .profile-picture-overlay i {
     font-size: 24px;
-    font-weight: 700;
-    margin: 0 0 9px;
 }
 
-.my-profile-page .profile-role {
+.my-profile-page .profile-picture-overlay span {
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* ==========================================
+   PROFILE NAME AND ROLE
+========================================== */
+
+.my-profile-page .profile-picture-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+}
+
+.my-profile-page .profile-picture-title h5 {
+    color: var(--profile-text);
+    margin: 0 0 5px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.my-profile-page .profile-picture-actions .profile-role {
     display: inline-flex;
     align-items: center;
+
     padding: 5px 13px;
-    margin-bottom: 16px;
+    margin: 0;
 
     background: rgba(128, 0, 32, 0.09);
     color: var(--profile-primary);
@@ -99,30 +210,58 @@
     font-weight: 600;
 }
 
-.my-profile-page .profile-summary {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 24px;
+/* ==========================================
+   IMAGE UPLOAD MESSAGE
+========================================== */
+
+.my-profile-page .profile-image-message {
+    min-height: 18px;
+    font-size: 12px;
+    color: var(--profile-muted);
 }
 
-.my-profile-page .profile-summary-item {
-    display: flex;
-    align-items: center;
-    gap: 9px;
+.my-profile-page .profile-image-message.text-success {
+    color: #198754 !important;
+}
 
-    color: var(--profile-muted);
+.my-profile-page .profile-image-message.text-danger {
+    color: #dc3545 !important;
+}
+
+/* ==========================================
+   RIGHT ACCOUNT DETAILS
+========================================== */
+
+.my-profile-page .profile-picture-card .col-md-6:last-child {
+    border-left: 1px solid var(--profile-border);
+    padding-left: 35px;
+}
+
+.my-profile-page .profile-picture-card .col-md-6:last-child > div {
+    width: 100%;
+}
+
+.my-profile-page .profile-picture-card .col-md-6:last-child .fw-semibold {
+    color: var(--profile-text);
+    font-size: 14px;
+    font-weight: 700 !important;
+}
+
+.my-profile-page .profile-picture-card .col-md-6:last-child .text-secondary {
+    color: var(--profile-muted) !important;
     font-size: 14px;
     overflow-wrap: anywhere;
 }
 
-.my-profile-page .profile-summary-item i {
+.my-profile-page .profile-picture-card .col-md-6:last-child i {
     color: var(--profile-primary);
-    font-size: 16px;
 }
 
-/* SECTION CARDS */
+/* ==========================================
+   SECTION CARDS
+========================================== */
 
-.my-profile-page .profile-section-card {
+.my-profile-page .profile-section-card:not(.profile-picture-card) {
     background: var(--profile-card);
     border: 1px solid var(--profile-border);
     border-radius: 14px;
@@ -170,7 +309,9 @@
     margin: 0;
 }
 
-/* FORM LABELS */
+/* ==========================================
+   FORM LABELS
+========================================== */
 
 .my-profile-page .form-label {
     display: block;
@@ -184,7 +325,9 @@
     color: #dc3545;
 }
 
-/* INPUTS */
+/* ==========================================
+   INPUTS
+========================================== */
 
 .my-profile-page .form-control,
 .my-profile-page .form-select {
@@ -224,7 +367,9 @@
     font-size: 12px;
 }
 
-/* PASSWORD INPUT */
+/* ==========================================
+   PASSWORD INPUT
+========================================== */
 
 .my-profile-page .password-input-group {
     position: relative;
@@ -264,7 +409,9 @@
     outline-offset: -3px;
 }
 
-/* PASSWORD MATCH */
+/* ==========================================
+   PASSWORD MATCH
+========================================== */
 
 .my-profile-page .password-match-message {
     min-height: 20px;
@@ -281,7 +428,9 @@
     color: #dc3545;
 }
 
-/* BUTTONS */
+/* ==========================================
+   BUTTONS
+========================================== */
 
 .my-profile-page .profile-form-actions {
     display: flex;
@@ -338,7 +487,39 @@
     transform: scale(0.98);
 }
 
-/* DARK MODE */
+.my-profile-page .btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* ==========================================
+   TWO COLUMN FORM LAYOUT
+========================================== */
+
+.my-profile-page .row.align-items-stretch > div {
+    display: flex;
+    min-width: 0;
+}
+
+.my-profile-page .row.align-items-stretch .profile-section-card {
+    width: 100%;
+    height: 100%;
+}
+
+.my-profile-page .password-section form {
+    display: flex;
+    flex-direction: column;
+    height: calc(100% - 75px);
+}
+
+.my-profile-page .password-section .profile-form-actions {
+    margin-top: auto;
+    padding-top: 25px;
+}
+
+/* ==========================================
+   DARK MODE
+========================================== */
 
 [data-theme="dark"] .my-profile-page,
 .dark-mode .my-profile-page,
@@ -365,41 +546,52 @@ body.dark .my-profile-page .profile-section-icon {
     background: rgba(196, 75, 107, 0.15);
 }
 
-/* TABLET */
+[data-theme="dark"] .my-profile-page .profile-picture-preview,
+.dark-mode .my-profile-page .profile-picture-preview,
+body.dark .my-profile-page .profile-picture-preview {
+    background: var(--profile-soft);
+}
 
-@media (max-width: 768px) {
+/* ==========================================
+   TABLET
+========================================== */
+
+@media (max-width: 991.98px) {
+
+    .my-profile-page .row.align-items-stretch > div {
+        display: block;
+    }
+
+    .my-profile-page .password-section form {
+        height: auto;
+    }
+
+    .my-profile-page .password-section .profile-form-actions {
+        margin-top: 0;
+    }
+
+    .my-profile-page .profile-picture-card .col-md-6:last-child {
+        border-left: none;
+        border-top: 1px solid var(--profile-border);
+        padding-left: 12px;
+        padding-top: 22px;
+    }
+}
+
+/* ==========================================
+   MOBILE
+========================================== */
+
+@media (max-width: 576px) {
+
     .my-profile-page {
         padding-bottom: 25px;
     }
 
-    .my-profile-page .profile-header-card {
-        gap: 18px;
-        padding: 22px;
+    .my-profile-page .page-header {
+        gap: 12px;
     }
 
-    .my-profile-page .my-profile-avatar {
-        width: 82px;
-        height: 82px;
-        min-width: 82px;
-        font-size: 32px;
-    }
-
-    .my-profile-page .profile-display-name {
-        font-size: 21px;
-    }
-
-    .my-profile-page .profile-summary {
-        gap: 11px 17px;
-    }
-
-    .my-profile-page .profile-section-card {
-        padding: 22px;
-    }
-}
-
-/* MOBILE */
-
-@media (max-width: 576px) {
     .my-profile-page .page-title {
         font-size: 22px;
     }
@@ -409,39 +601,45 @@ body.dark .my-profile-page .profile-section-icon {
         line-height: 1.6;
     }
 
-    .my-profile-page .profile-header-card {
+    .my-profile-page .profile-picture-card {
+        padding: 20px 16px;
+    }
+
+    .my-profile-page .profile-picture-card .col-md-6:first-child > .d-flex {
         flex-direction: column;
         align-items: center;
-        padding: 23px 17px;
         text-align: center;
     }
 
-    .my-profile-page .my-profile-avatar {
-        width: 82px;
-        height: 82px;
-        min-width: 82px;
+    .my-profile-page .profile-picture-preview {
+        width: 100px;
+        height: 100px;
+        min-width: 100px;
     }
 
-    .my-profile-page .profile-header-info {
+    .my-profile-page .profile-picture-initial {
+        font-size: 38px;
+    }
+
+    .my-profile-page .profile-picture-actions {
         width: 100%;
-    }
-
-    .my-profile-page .profile-display-name {
-        font-size: 21px;
-    }
-
-    .my-profile-page .profile-summary {
-        flex-direction: column;
         align-items: center;
-        gap: 11px;
     }
 
-    .my-profile-page .profile-summary-item {
-        justify-content: center;
-        font-size: 13px;
+    .my-profile-page .profile-picture-title h5 {
+        font-size: 18px;
     }
 
-    .my-profile-page .profile-section-card {
+    .my-profile-page .profile-picture-actions .profile-picture-title {
+        text-align: center;
+    }
+
+    .my-profile-page .profile-picture-card .col-md-6:last-child {
+        padding-left: 12px;
+        padding-top: 20px;
+    }
+
+    .my-profile-page .profile-section-card:not(.profile-picture-card) {
         padding: 19px 15px;
         border-radius: 11px;
     }
@@ -490,10 +688,13 @@ body.dark .my-profile-page .profile-section-icon {
     }
 }
 
-/* SMALL MOBILE */
+/* ==========================================
+   SMALL MOBILE
+========================================== */
 
 @media (max-width: 360px) {
-    .my-profile-page .profile-section-card {
+
+    .my-profile-page .profile-section-card:not(.profile-picture-card) {
         padding: 16px 12px;
     }
 
@@ -503,5 +704,11 @@ body.dark .my-profile-page .profile-section-icon {
 
     .my-profile-page .profile-form-actions .btn {
         width: 100%;
+    }
+
+    .my-profile-page .profile-picture-preview {
+        width: 90px;
+        height: 90px;
+        min-width: 90px;
     }
 }

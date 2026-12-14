@@ -8,15 +8,11 @@
       href="{{ url_for('static', filename='css/my_profile.css') }}">
 {% endblock %}
 
-
 {% block content %}
 
 <div class="my-profile-page">
 
-    <!-- ===================================== -->
     <!-- PAGE HEADER -->
-    <!-- ===================================== -->
-
     <div class="page-header mb-4">
         <div>
             <h2 class="page-title">My Profile</h2>
@@ -24,285 +20,147 @@
                 Manage your personal information and account security.
             </p>
         </div>
-        
-                <a href="{{ url_for('dashboard.index') }}"
+
+        <a href="{{ url_for('dashboard.index') }}"
            class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left me-1"></i>
             Back
         </a>
-
     </div>
-    
 
 
-    <!-- ===================================== -->
-    <!-- PROFILE INFORMATION -->
-    <!-- ===================================== -->
+    <!-- PROFILE SUMMARY -->
+    <div class="profile-section-card profile-picture-card mb-4">
 
-    <div class="profile-header-card">
+        {% set display_name = (user.full_name or user.username or 'User').strip() %}
+        {% set avatar_initial = display_name[0]|upper if display_name else 'U' %}
 
-        <div class="my-profile-avatar">
-            {{ (user.full_name or user.username or 'U')[:1]|upper }}
-        </div>
+        <form id="profilePictureForm"
+            method="POST"
+            action="{{ url_for('my_profile.upload_profile_picture') }}"
+            enctype="multipart/form-data">
 
-        <div class="profile-header-info">
+            <input type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}">
 
-            <h3 class="profile-display-name">
-                {{ user.full_name or user.username }}
-            </h3>
+            <div class="row align-items-center g-4">
 
-            <span class="profile-role">
-                {{ user.role }}
-            </span>
 
-            <div class="profile-summary">
+            <!-- LEFT: PROFILE PICTURE AND IDENTITY -->
+            <div class="col-md-6">
 
-                <div class="profile-summary-item">
-                    <i class="bi bi-person"></i>
-                    <span>{{ user.username }}</span>
-                </div>
+                <div class="d-flex align-items-center gap-3">
 
-                <div class="profile-summary-item">
-                    <i class="bi bi-envelope"></i>
-                    <span>{{ user.email }}</span>
-                </div>
+                    <!-- CLICKABLE PROFILE PICTURE -->
+                    <div class="profile-picture-preview"
+                        id="profilePicturePreview"
+                        onclick="document.getElementById('profileImageInput').click()"
+                        onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault();document.getElementById('profileImageInput').click();}"
+                        role="button"
+                        tabindex="0"
+                        title="Click to change profile picture"
+                        aria-label="Change profile picture">
 
-                <div class="profile-summary-item">
-                    <i class="bi bi-telephone"></i>
-                    <span>{{ user.phone_number or 'Not provided' }}</span>
-                </div>
-
-                <div class="profile-summary-item">
-                    <i class="bi bi-calendar-check"></i>
-                    <span>
-                        Joined:
-                        {% if user.created_at %}
-                            {{ user.created_at.strftime('%d %B %Y') }}
+                        {% if profile_image_url %}
+                            <img id="profileImagePreview"
+                                src="{{ profile_image_url }}"
+                                alt="{{ display_name }}">
                         {% else %}
-                            Not available
+                            <div class="profile-picture-initial"
+                                id="profileImageInitial">
+                                {{ avatar_initial }}
+                            </div>
+
+                            <img id="profileImagePreview"
+                                src=""
+                                alt="{{ display_name }}"
+                                hidden>
                         {% endif %}
-                    </span>
-                </div>
 
-            </div>
+                        <!-- HOVER OVERLAY -->
+                        <div class="profile-picture-overlay">
+                            <i class="bi bi-camera-fill"></i>
+                            <span>Change Photo</span>
+                        </div>
 
-        </div>
+                    </div>
 
-    </div>
+                    <!-- PROFILE IDENTITY -->
+                    <div class="profile-picture-actions">
 
-
-    <!-- ===================================== -->
-    <!-- PERSONAL INFORMATION -->
-    <!-- ===================================== -->
-
-    <div class="profile-section-card">
-
-        <div class="profile-section-header">
-            <div class="profile-section-icon">
-                <i class="bi bi-person-lines-fill"></i>
-            </div>
-
-            <div>
-                <h4>Personal Information</h4>
-                <p>Update your personal account information.</p>
-            </div>
-        </div>
+                        <div class="profile-picture-title">
+                            <h5>{{ display_name }}</h5>
 
 
-        <form id="profileForm"
-              method="POST"
-              action="{{ url_for('my_profile.update_profile') }}">
+                            <span class="profile-role">
+                                {{ user.role|capitalize }}
+                            </span>
+                        </div>
 
-            <input type="hidden"
-                   name="csrf_token"
-                   value="{{ csrf_token() }}">
+                        <!-- IMAGE INPUT -->
+                        <input type="file"
+                            id="profileImageInput"
+                            name="profile_picture"
+                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                            hidden>
 
-            <div class="row g-3">
+                        <small id="profileImageMessage"
+                            class="profile-image-message"
+                            aria-live="polite">
+                        </small>
 
-                <!-- First Name -->
-                <div class="col-md-6">
-
-                    <label for="first_name" class="form-label">
-                        First Name <span class="required">*</span>
-                    </label>
-
-                    <input type="text"
-                           class="form-control"
-                           id="first_name"
-                           name="first_name"
-                           value="{{ user.first_name }}"
-                           maxlength="75"
-                           autocomplete="given-name"
-                           required>
-
-                </div>
-
-
-                <!-- Last Name -->
-                <div class="col-md-6">
-
-                    <label for="last_name" class="form-label">
-                        Last Name
-                    </label>
-
-                    <input type="text"
-                           class="form-control"
-                           id="last_name"
-                           name="last_name"
-                           value="{{ user.last_name }}"
-                           maxlength="75"
-                           autocomplete="family-name">
-
-                </div>
-
-
-                <!-- Username -->
-                <div class="col-md-6">
-
-                    <label for="username" class="form-label">
-                        Username <span class="required">*</span>
-                    </label>
-
-                    <input type="text"
-                           class="form-control"
-                           id="username"
-                           name="username"
-                           value="{{ user.username }}"
-                           maxlength="80"
-                           autocomplete="username"
-                           required>
-
-                </div>
-
-
-                <!-- Email -->
-                <div class="col-md-6">
-
-                    <label for="email" class="form-label">
-                        Email Address <span class="required">*</span>
-                    </label>
-
-                    <input type="email"
-                           class="form-control"
-                           id="email"
-                           name="email"
-                           value="{{ user.email }}"
-                           maxlength="120"
-                           autocomplete="email"
-                           required>
-
-                </div>
-
-
-                <!-- Phone Number -->
-                <div class="col-md-6">
-
-                    <label for="phone_number" class="form-label">
-                        Phone Number
-                    </label>
-
-                    <input type="tel"
-                           class="form-control"
-                           id="phone_number"
-                           name="phone_number"
-                           value="{{ user.phone_number or '' }}"
-                           maxlength="20"
-                           autocomplete="tel">
-
-                </div>
-
-
-                <!-- Gender -->
-                <div class="col-md-6">
-
-                    <label for="gender" class="form-label">
-                        Gender
-                    </label>
-
-                    <select class="form-select"
-                            id="gender"
-                            name="gender">
-
-                        <option value=""
-                            {% if not user.gender %}selected{% endif %}>
-                            Select Gender
-                        </option>
-
-                        <option value="male"
-                            {% if user.gender == 'male' %}selected{% endif %}>
-                            Male
-                        </option>
-
-                        <option value="female"
-                            {% if user.gender == 'female' %}selected{% endif %}>
-                            Female
-                        </option>
-
-                        <option value="other"
-                            {% if user.gender == 'other' %}selected{% endif %}>
-                            Other
-                        </option>
-
-                        <option value="prefer_not_to_say"
-                            {% if user.gender == 'prefer_not_to_say' %}selected{% endif %}>
-                            Prefer not to say
-                        </option>
-
-                    </select>
-
-                </div>
-
-
-                <!-- Account Role -->
-                <div class="col-md-6">
-
-                    <label class="form-label">
-                        Account Role
-                    </label>
-
-                    <input type="text"
-                           class="form-control"
-                           value="{{ user.role }}"
-                           readonly>
-
-                    <small class="form-text">
-                        Your account role cannot be changed here.
-                    </small>
-
-                </div>
-
-
-                <!-- Joined Date -->
-                <div class="col-md-6">
-
-                    <label class="form-label">
-                        Joined Date
-                    </label>
-
-                    <input type="text"
-                           class="form-control"
-                           value="{{ user.created_at.strftime('%d %B %Y') if user.created_at else 'Not available' }}"
-                           readonly>
+                    </div>
 
                 </div>
 
             </div>
 
 
-            <!-- FORM ACTIONS -->
-            <div class="profile-form-actions">
+                <!-- RIGHT: ACCOUNT DETAILS -->
+                <div class="col-md-6">
 
-                <button type="reset"
-                        class="btn btn-profile-reset">
-                    <i class="bi bi-arrow-counterclockwise"></i>
-                    Reset
-                </button>
+                    <div class="d-flex flex-column gap-3">
 
-                <button type="submit"
-                        class="btn btn-profile-save">
-                    <i class="bi bi-check-lg"></i>
-                    Save Changes
-                </button>
+                        <!-- EMAIL -->
+                        <div>
+                            <div class="fw-semibold mb-1">
+                                <i class="bi bi-envelope me-1"></i>
+                                Email
+                            </div>
+
+                            <div class="text-secondary">
+                                {{ user.email or 'Not provided' }}
+                            </div>
+                        </div>
+
+                        <!-- PHONE -->
+                        <div>
+                            <div class="fw-semibold mb-1">
+                                <i class="bi bi-telephone me-1"></i>
+                                Phone
+                            </div>
+
+                            <div class="text-secondary">
+                                {{ user.phone_number or 'Not provided' }}
+                            </div>
+                        </div>
+
+                        <!-- MEMBER SINCE -->
+                        <div>
+                            <div class="fw-semibold mb-1">
+                                <i class="bi bi-calendar3 me-1"></i>
+                                Member since
+                            </div>
+
+                            <div class="text-secondary">
+                                {{ user.created_at.strftime('%d-%b-%Y') if user.created_at else 'Not available' }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
 
             </div>
 
@@ -311,155 +169,320 @@
     </div>
 
 
-    <!-- ===================================== -->
-    <!-- CHANGE PASSWORD -->
-    <!-- ===================================== -->
+    <!-- TWO COLUMN LAYOUT -->
+    <div class="row g-4 align-items-stretch">
 
-    <div class="profile-section-card password-section">
+        <!-- PERSONAL INFORMATION -->
+        <div class="col-lg-7">
 
-        <div class="profile-section-header">
+            <div class="profile-section-card h-100">
 
-            <div class="profile-section-icon">
-                <i class="bi bi-shield-lock"></i>
+                <div class="profile-section-header">
+                    <div class="profile-section-icon">
+                        <i class="bi bi-person-lines-fill"></i>
+                    </div>
+
+                    <div>
+                        <h4>Personal Information</h4>
+                        <p>Update your name and contact details.</p>
+                    </div>
+                </div>
+
+                <form id="profileForm"
+                      method="POST"
+                      action="{{ url_for('my_profile.update_profile') }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    {% set name_parts = (user.full_name or '').split(' ', 1) %}
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label for="first_name" class="form-label">
+                                First Name <span class="required">*</span>
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   id="first_name"
+                                   name="first_name"
+                                   value="{{ name_parts[0] if name_parts else '' }}"
+                                   maxlength="75"
+                                   autocomplete="given-name"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="last_name" class="form-label">
+                                Last Name <span class="required">*</span>
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   id="last_name"
+                                   name="last_name"
+                                   value="{{ name_parts[1] if name_parts|length > 1 else '' }}"
+                                   maxlength="75"
+                                   autocomplete="family-name"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="username" class="form-label">
+                                Username <span class="required">*</span>
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   id="username"
+                                   name="username"
+                                   value="{{ user.username }}"
+                                   maxlength="80"
+                                   autocomplete="username"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">
+                                Email Address <span class="required">*</span>
+                            </label>
+
+                            <input type="email"
+                                   class="form-control"
+                                   id="email"
+                                   name="email"
+                                   value="{{ user.email }}"
+                                   maxlength="120"
+                                   autocomplete="email"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="phone_number" class="form-label">
+                                Phone Number
+                            </label>
+
+                            <input type="tel"
+                                   class="form-control"
+                                   id="phone_number"
+                                   name="phone_number"
+                                   value="{{ user.phone_number or '' }}"
+                                   maxlength="20"
+                                   autocomplete="tel">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="gender" class="form-label">
+                                Gender
+                            </label>
+
+                            <select class="form-select"
+                                    id="gender"
+                                    name="gender">
+
+                                <option value=""
+                                    {% if not user.gender %}selected{% endif %}>
+                                    Select Gender
+                                </option>
+
+                                <option value="male"
+                                    {% if user.gender == 'male' %}selected{% endif %}>
+                                    Male
+                                </option>
+
+                                <option value="female"
+                                    {% if user.gender == 'female' %}selected{% endif %}>
+                                    Female
+                                </option>
+
+                                <option value="other"
+                                    {% if user.gender == 'other' %}selected{% endif %}>
+                                    Other
+                                </option>
+
+                                <option value="prefer_not_to_say"
+                                    {% if user.gender == 'prefer_not_to_say' %}selected{% endif %}>
+                                    Prefer not to say
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="account_role" class="form-label">
+                                Account Role
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   id="account_role"
+                                   value="{{ user.role }}"
+                                   readonly>
+
+                            <small class="form-text">
+                                Your account role cannot be changed here.
+                            </small>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="joined_date" class="form-label">
+                                Joined Date
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   id="joined_date"
+                                   value="{{ user.created_at.strftime('%d %B %Y') if user.created_at else 'Not available' }}"
+                                   readonly>
+                        </div>
+
+                    </div>
+
+                    <div class="profile-form-actions">
+
+                        <button type="reset"
+                                class="btn btn-profile-reset">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            Reset
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-profile-save">
+                            <i class="bi bi-check-lg"></i>
+                            Save Changes
+                        </button>
+
+                    </div>
+                </form>
             </div>
-
-            <div>
-                <h4>Change Password</h4>
-                <p>Update your password to keep your account secure.</p>
-            </div>
-
         </div>
 
+        <!-- CHANGE PASSWORD -->
+        <div class="col-lg-5">
 
-        <form id="passwordForm"
-              method="POST"
-              action="{{ url_for('my_profile.change_password') }}">
+            <div class="profile-section-card password-section h-100">
 
-            <input type="hidden"
-                   name="csrf_token"
-                   value="{{ csrf_token() }}">
+                <div class="profile-section-header">
+                    <div class="profile-section-icon">
+                        <i class="bi bi-shield-lock"></i>
+                    </div>
 
-            <div class="row g-3">
+                    <div>
+                        <h4>Change Password</h4>
+                        <p>
+                            Update your password to keep your account secure.
+                        </p>
+                    </div>
+                </div>
 
-                <!-- Current Password -->
-                <div class="col-md-12">
+                <form id="passwordForm"
+                      method="POST"
+                      action="{{ url_for('my_profile.change_password') }}">
 
-                    <label for="current_password" class="form-label">
-                        Current Password <span class="required">*</span>
-                    </label>
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
 
-                    <div class="password-input-group">
+                    <div class="row g-3">
 
-                        <input type="password"
-                               class="form-control"
-                               id="current_password"
-                               name="current_password"
-                               autocomplete="current-password"
-                               required>
+                        <div class="col-12">
+                            <label for="current_password" class="form-label">
+                                Current Password <span class="required">*</span>
+                            </label>
 
-                        <button type="button"
-                                class="password-toggle"
-                                data-target="current_password"
-                                aria-label="Show password">
-                            <i class="bi bi-eye"></i>
-                        </button>
+                            <div class="password-input-group">
+                                <input type="password"
+                                       class="form-control"
+                                       id="current_password"
+                                       name="current_password"
+                                       autocomplete="current-password"
+                                       required>
+
+                                <button type="button"
+                                        class="password-toggle"
+                                        data-target="current_password"
+                                        aria-label="Show password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="new_password" class="form-label">
+                                New Password <span class="required">*</span>
+                            </label>
+
+                            <div class="password-input-group">
+                                <input type="password"
+                                       class="form-control"
+                                       id="new_password"
+                                       name="new_password"
+                                       minlength="8"
+                                       autocomplete="new-password"
+                                       required>
+
+                                <button type="button"
+                                        class="password-toggle"
+                                        data-target="new_password"
+                                        aria-label="Show password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+
+                            <small class="form-text">
+                                Use at least 8 characters.
+                            </small>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="confirm_password" class="form-label">
+                                Confirm New Password <span class="required">*</span>
+                            </label>
+
+                            <div class="password-input-group">
+                                <input type="password"
+                                       class="form-control"
+                                       id="confirm_password"
+                                       name="confirm_password"
+                                       minlength="8"
+                                       autocomplete="new-password"
+                                       required>
+
+                                <button type="button"
+                                        class="password-toggle"
+                                        data-target="confirm_password"
+                                        aria-label="Show password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </div>
 
                     </div>
 
-                </div>
-
-
-                <!-- New Password -->
-                <div class="col-md-6">
-
-                    <label for="new_password" class="form-label">
-                        New Password <span class="required">*</span>
-                    </label>
-
-                    <div class="password-input-group">
-
-                        <input type="password"
-                               class="form-control"
-                               id="new_password"
-                               name="new_password"
-                               minlength="8"
-                               autocomplete="new-password"
-                               required>
-
-                        <button type="button"
-                                class="password-toggle"
-                                data-target="new_password"
-                                aria-label="Show password">
-                            <i class="bi bi-eye"></i>
-                        </button>
-
+                    <div id="passwordMatchMessage"
+                         class="password-match-message"
+                         aria-live="polite">
                     </div>
 
-                    <small class="form-text">
-                        Use at least 8 characters.
-                    </small>
-
-                </div>
-
-
-                <!-- Confirm Password -->
-                <div class="col-md-6">
-
-                    <label for="confirm_password" class="form-label">
-                        Confirm New Password
-                        <span class="required">*</span>
-                    </label>
-
-                    <div class="password-input-group">
-
-                        <input type="password"
-                               class="form-control"
-                               id="confirm_password"
-                               name="confirm_password"
-                               minlength="8"
-                               autocomplete="new-password"
-                               required>
-
-                        <button type="button"
-                                class="password-toggle"
-                                data-target="confirm_password"
-                                aria-label="Show password">
-                            <i class="bi bi-eye"></i>
+                    <div class="profile-form-actions">
+                        <button type="submit"
+                                class="btn btn-profile-save">
+                            <i class="bi bi-shield-check"></i>
+                            Update Password
                         </button>
-
                     </div>
 
-                </div>
-
+                </form>
             </div>
-
-
-            <!-- PASSWORD MATCH MESSAGE -->
-            <div id="passwordMatchMessage"
-                 class="password-match-message"
-                 aria-live="polite">
-            </div>
-
-
-            <!-- PASSWORD ACTION -->
-            <div class="profile-form-actions">
-
-                <button type="submit"
-                        class="btn btn-profile-save">
-                    <i class="bi bi-shield-check"></i>
-                    Update Password
-                </button>
-
-            </div>
-
-        </form>
+        </div>
 
     </div>
-
 </div>
 
 {% endblock %}
-
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/my_profile.js') }}"

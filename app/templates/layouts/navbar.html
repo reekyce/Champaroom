@@ -189,6 +189,7 @@
             </ul>
         </div>
 
+
         <!-- PROFILE DROPDOWN -->
         <div class="dropdown profile-dropdown">
 
@@ -197,73 +198,72 @@
                     data-bs-toggle="dropdown"
                     aria-expanded="false">
 
+                <!-- PROFILE AVATAR -->
                 <span class="profile-avatar">
-                    {{ (current_user.full_name or current_user.username or 'U')[:1]|upper }}
+                    {% if profile_image_url %}
+                        <img src="{{ profile_image_url }}"
+                            alt="Profile"
+                            class="navbar-profile-image">
+                    {% else %}
+                        {{ (current_user.full_name or current_user.username or 'U')[:1]|upper }}
+                    {% endif %}
                 </span>
 
+                <!-- PROFILE TEXT -->
                 <span class="profile-text">
                     <strong>{{ current_user.full_name or current_user.username }}</strong>
-                    <small>{{ current_user.role }}</small>
+                    <small>{{ current_user.role|capitalize }}</small>
                 </span>
 
                 <i class="bi bi-chevron-down profile-chevron"></i>
+
             </button>
 
             <ul class="dropdown-menu dropdown-menu-end profile-menu">
-
-                <!-- USER INFORMATION -->
-                <li class="profile-menu-heading">
-                    <strong>{{ current_user.full_name or current_user.username }}</strong>
-                    <small>{{ current_user.username }}</small>
-                </li>
 
                 <li><hr class="dropdown-divider"></li>
 
                 <!-- MY PROFILE -->
                 <li>
                     <a class="dropdown-item"
-                       href="{{ url_for('my_profile.index') }}">
+                    href="{{ url_for('my_profile.index') }}">
                         <i class="bi bi-person-circle me-2"></i>
                         <span data-i18n="navbar.my_profile">My Profile</span>
                     </a>
                 </li>
-                
-                <li><hr class="dropdown-divider"></li>
-                
-                <!-- TELEGRAM -->
 
+                <li><hr class="dropdown-divider"></li>
+
+                <!-- TELEGRAM -->
                 <li>
                     <a class="dropdown-item"
                     href="{{ url_for('telegram.telegram_settings') }}">
-                    <i class="bi bi-telegram me-2"></i>
-                    <span data-i18n="navbar.my_profile">Telegram</span>
-                </a>
+                        <i class="bi bi-telegram me-2"></i>
+                        <span data-i18n="navbar.telegram">Telegram</span>
+                    </a>
+                </li>
 
                 <li><hr class="dropdown-divider"></li>
 
-                
                 <!-- APPEARANCE -->
-
                 <li>
                     <a class="dropdown-item"
                     href="{{ url_for('settings.appearance') }}">
-                    <i class="bi bi-palette me-2"></i>
-                    <span data-i18n="navbar.my_profile">Appearance</span>
-                </a>
+                        <i class="bi bi-palette me-2"></i>
+                        <span data-i18n="navbar.appearance">Appearance</span>
+                    </a>
+                </li>
 
                 <li><hr class="dropdown-divider"></li>
 
-            </li>
-
                 <!-- SIGN OUT -->
-                 
                 <li>
                     <form method="POST"
-                          action="{{ url_for('auth.logout') }}">
+                        action="{{ url_for('auth.logout') }}">
 
                         <input type="hidden"
-                               name="csrf_token"
-                               value="{{ csrf_token() }}">
+                            name="csrf_token"
+                            value="{{ csrf_token() }}">
 
                         <button type="submit"
                                 class="dropdown-item text-danger">
@@ -276,6 +276,7 @@
 
             </ul>
         </div>
+
 
     </div>
 

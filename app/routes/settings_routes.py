@@ -8,6 +8,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from app.models.user import User
 
 from flask import (
     Blueprint,
@@ -671,16 +672,25 @@ def backup():
 # --------------------------------------------------
 # ABOUT SYSTEM
 # --------------------------------------------------
+# --------------------------------------------------
 
-@settings_bp.route("/about")
+@settings_bp.route('/about')
 @login_required
 def about():
+    return render_template('settings/about.html')
+
+
+@settings_bp.route('/about/profile/<int:user_id>')
+@login_required
+def about_profile(user_id):
+    user = User.query.get_or_404(user_id)
 
     return render_template(
-        "settings/about.html"
+        'dara_profile.html',
+        user=user
     )
-
-
+    
+    
 # --------------------------------------------------
 # APPEARANCE SETTINGS
 # --------------------------------------------------

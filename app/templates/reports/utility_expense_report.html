@@ -3,6 +3,11 @@
 
 {% block title %}Utility Expense Report{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/utility_summary.css') }}">
+{% endblock %}
+
 {% block content %}
 
 <div class="container-fluid py-4">
@@ -102,11 +107,12 @@
     <!-- Summary Cards -->
     <div class="row g-3 mb-4">
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
+        <!-- Water Consumption -->
+        <div class="col-6">
+            <div class="card utility-summary-card water-card h-100">
                 <div class="card-body">
                     <div class="text-muted small mb-2"
-                         data-i18n="utility_report.water_consumption">
+                        data-i18n="utility_report.water_consumption">
                         Water Consumption
                     </div>
                     <h3 class="fw-bold mb-0">
@@ -116,11 +122,12 @@
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
+        <!-- Electricity Consumption -->
+        <div class="col-6">
+            <div class="card utility-summary-card electricity-card h-100">
                 <div class="card-body">
                     <div class="text-muted small mb-2"
-                         data-i18n="utility_report.electricity_consumption">
+                        data-i18n="utility_report.electricity_consumption">
                         Electricity Consumption
                     </div>
                     <h3 class="fw-bold mb-0">
@@ -130,11 +137,12 @@
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
+        <!-- Total Utility Charges -->
+        <div class="col-6">
+            <div class="card utility-summary-card total-charge-card h-100">
                 <div class="card-body">
                     <div class="text-muted small mb-2"
-                         data-i18n="utility_report.total_utility_charges">
+                        data-i18n="utility_report.total_utility_charges">
                         Total Utility Charges
                     </div>
                     <h3 class="fw-bold mb-0">
@@ -144,11 +152,12 @@
             </div>
         </div>
 
-        <div class="col-md-6">
-            <div class="card border-0 shadow-sm h-100">
+        <!-- Water Charges -->
+        <div class="col-6">
+            <div class="card utility-summary-card water-charge-card h-100">
                 <div class="card-body">
                     <div class="text-muted small mb-2"
-                         data-i18n="utility_report.water_charges">
+                        data-i18n="utility_report.water_charges">
                         Water Charges
                     </div>
                     <h4 class="fw-bold mb-0">
@@ -158,11 +167,12 @@
             </div>
         </div>
 
-        <div class="col-md-6">
-            <div class="card border-0 shadow-sm h-100">
+        <!-- Electricity Charges -->
+        <div class="col-6">
+            <div class="card utility-summary-card electricity-charge-card h-100">
                 <div class="card-body">
                     <div class="text-muted small mb-2"
-                         data-i18n="utility_report.electricity_charges">
+                        data-i18n="utility_report.electricity_charges">
                         Electricity Charges
                     </div>
                     <h4 class="fw-bold mb-0">

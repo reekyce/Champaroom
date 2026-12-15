@@ -70,3 +70,108 @@
         flex: 1 1 180px;
     }
 }
+
+/* =================================
+   BOOKING STATISTICS
+================================= */
+
+.booking-stat-card {
+    border-radius: 12px;
+    transition: all 0.25s ease;
+}
+
+/* BLUE - TOTAL */
+.total-booking-card {
+    background-color: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+}
+
+.total-booking-card:hover {
+    background-color: #dbeafe !important;
+    border-color: #3b82f6 !important;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.18) !important;
+    transform: translateY(-4px);
+}
+
+/* GREEN - PENDING */
+.pending-booking-card {
+    background-color: #f0fdf4 !important;
+    border: 1px solid #bbf7d0 !important;
+}
+
+.pending-booking-card:hover {
+    background-color: #dcfce7 !important;
+    border-color: #22c55e !important;
+    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.18) !important;
+    transform: translateY(-4px);
+}
+
+/* RED - CONFIRMED */
+.confirmed-booking-card {
+    background-color: #fef2f2 !important;
+    border: 1px solid #fecaca !important;
+}
+
+.confirmed-booking-card:hover {
+    background-color: #fee2e2 !important;
+    border-color: #ef4444 !important;
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.18) !important;
+    transform: translateY(-4px);
+}
+
+/* PURPLE - COMPLETED */
+.completed-booking-card {
+    background-color: #faf5ff !important;
+    border: 1px solid #e9d5ff !important;
+}
+
+.completed-booking-card:hover {
+    background-color: #f3e8ff !important;
+    border-color: #a855f7 !important;
+    box-shadow: 0 8px 20px rgba(147, 51, 234, 0.18) !important;
+    transform: translateY(-4px);
+}
+
+/* =================================
+   DARK THEME
+================================= */
+
+[data-theme="dark"] .total-booking-card {
+    background-color: #172554 !important;
+    border-color: #1e40af !important;
+}
+
+[data-theme="dark"] .total-booking-card:hover {
+    background-color: #19264a !important;
+    border-color: #60a5fa !important;
+}
+
+[data-theme="dark"] .pending-booking-card {
+    background-color: #052e16 !important;
+    border-color: #166534 !important;
+}
+
+[data-theme="dark"] .pending-booking-card:hover {
+    background-color: #14532d !important;
+    border-color: #4ade80 !important;
+}
+
+[data-theme="dark"] .confirmed-booking-card {
+    background-color: #450a0a !important;
+    border-color: #991b1b !important;
+}
+
+[data-theme="dark"] .confirmed-booking-card:hover {
+    background-color: #7f1d1d !important;
+    border-color: #f87171 !important;
+}
+
+[data-theme="dark"] .completed-booking-card {
+    background-color: #2e1065 !important;
+    border-color: #6b21a8 !important;
+}
+
+[data-theme="dark"] .completed-booking-card:hover {
+    background-color: #4c1d95 !important;
+    border-color: #c084fc !important;
+}

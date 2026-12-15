@@ -561,3 +561,105 @@ body {
 [data-theme="dark"] .action-btn:hover {
     color: #fff;
 }
+
+/* =========================================
+   INVOICE RECORDS - COMPACT TEXT
+========================================= */
+
+/* Card Header */
+.invoice-card-header h5 {
+    font-size: 16px;
+}
+
+.invoice-card-header p {
+    font-size: 11px !important;
+}
+
+/* Search */
+.invoice-search .form-control,
+.invoice-search .input-group-text,
+.invoice-search .btn {
+    font-size: 12px;
+}
+
+.invoice-search .form-control {
+    min-height: 34px;
+}
+
+/* Table */
+.invoice-table {
+    font-size: 12px;
+}
+
+.invoice-table th {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 11px 10px;
+    white-space: nowrap;
+}
+
+.invoice-table td {
+    font-size: 12px;
+    padding: 10px;
+}
+
+/* Invoice Number */
+.invoice-number {
+    font-size: 12px;
+}
+
+.invoice-table small {
+    font-size: 10px;
+}
+
+/* Room */
+.room-label {
+    font-size: 11px;
+}
+
+/* Amount */
+.amount-text {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Status */
+.status-label {
+    font-size: 10px;
+    padding: 4px 7px;
+}
+
+/* Action Icons */
+.action-btn {
+    width: 29px;
+    height: 29px;
+    font-size: 12px;
+}
+
+/* Action Spacing */
+.action-group {
+    gap: 5px;
+}
+
+/* Footer */
+.invoice-card-footer {
+    font-size: 11px;
+}
+
+.invoice-card-footer .btn {
+    font-size: 11px;
+    padding: 5px 9px;
+}
+
+/* Empty State */
+.empty-invoice {
+    font-size: 28px;
+}
+
+.invoice-card .empty-invoice + h6 {
+    font-size: 13px;
+}
+
+.invoice-card .empty-invoice + h6 + p {
+    font-size: 11px !important;
+}

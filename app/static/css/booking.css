@@ -175,3 +175,77 @@
     background-color: #4c1d95 !important;
     border-color: #c084fc !important;
 }
+
+/* =====================================
+   BOOKING FILTER - MOBILE ONE ROW
+===================================== */
+
+@media (max-width: 434px) {
+
+    .booking-filter-row {
+        display: flex;
+        flex-wrap: nowrap !important;
+        align-items: flex-end;
+        gap: 6px;
+        width: 100%;
+    }
+
+    /* Hide date filters */
+    .booking-date {
+        display: none !important;
+    }
+
+    /* Search input */
+    .booking-search {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    /* Status filter */
+    .booking-status {
+        flex: 0 1 105px;
+        min-width: 75px;
+    }
+
+    .booking-search .form-control,
+    .booking-status .form-select {
+        width: 100%;
+        height: 36px !important;
+        min-height: 36px;
+        font-size: 11px;
+        padding: 5px 7px;
+    }
+
+    /* Smaller labels */
+    .booking-filter-item .form-label {
+        font-size: 10px;
+        margin-bottom: 4px;
+    }
+
+    /* Action buttons */
+    .booking-filter-action {
+        flex: 0 0 36px;
+        min-width: 36px;
+    }
+
+    .booking-filter-action .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        min-width: 36px;
+        height: 36px;
+        padding: 0;
+        font-size: 0;
+        gap: 0;
+    }
+
+    .booking-filter-action .btn i {
+        font-size: 15px;
+        margin: 0;
+    }
+
+    .booking-filter-action .btn span {
+        display: none !important;
+    }
+}

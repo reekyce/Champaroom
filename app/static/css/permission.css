@@ -1,0 +1,250 @@
+
+/* =========================================
+   CHOMPAROOM - PERMISSION PAGE
+========================================= */
+
+/* Page Layout */
+.permission-page {
+    width: 100%;
+    padding: 24px 0 40px;
+    color: var(--app-text, #1e293b);
+}
+
+/* Page Header */
+.permission-page h3 {
+    margin-bottom: 6px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.permission-page .text-muted {
+    color: var(--app-muted, #64748b) !important;
+}
+
+/* Main Card */
+.permission-page .card {
+    background: var(--card-bg, #ffffff);
+    border: 1px solid var(--app-border, #e2e8f0) !important;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+}
+
+.permission-page .card-body {
+    padding: 28px;
+}
+
+/* Form Labels */
+.permission-page .form-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--app-text, #334155);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Required Field */
+.permission-page .form-label .text-danger {
+    margin-left: 2px;
+}
+
+/* Form Controls */
+.permission-page .form-control,
+.permission-page .form-select {
+    min-height: 43px;
+    padding: 10px 13px;
+    border: 1px solid var(--app-border, #cbd5e1);
+    border-radius: 9px;
+    background-color: var(--input-bg, #ffffff);
+    color: var(--app-text, #1e293b);
+    font-size: 14px;
+    box-shadow: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.permission-page textarea.form-control {
+    min-height: 125px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.permission-page .form-control::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+}
+
+/* Focus */
+.permission-page .form-control:focus,
+.permission-page .form-select:focus {
+    border-color: #800020;
+    box-shadow: 0 0 0 3px rgba(128, 0, 32, 0.10);
+}
+
+/* Help Text */
+.permission-page .form-text {
+    margin-top: 6px;
+    color: var(--app-muted, #64748b);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Character Counter */
+.permission-page #descriptionCounter {
+    color: var(--app-muted, #64748b);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Buttons */
+.permission-page .btn {
+    min-height: 39px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease,
+                color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.permission-page .btn-primary {
+    background-color: #800020;
+    border-color: #800020;
+    color: #ffffff;
+}
+
+.permission-page .btn-primary:hover {
+    background-color: #66001a;
+    border-color: #66001a;
+}
+
+.permission-page .btn-primary:focus-visible {
+    box-shadow: 0 0 0 3px rgba(128, 0, 32, 0.2);
+}
+
+.permission-page .btn-outline-secondary {
+    border-color: var(--app-border, #cbd5e1);
+    color: var(--app-text, #475569);
+    background: transparent;
+}
+
+.permission-page .btn-outline-secondary:hover {
+    background: var(--app-hover, #f1f5f9);
+    border-color: #94a3b8;
+}
+
+/* Validation */
+.permission-page .is-invalid {
+    border-color: #dc3545 !important;
+}
+
+.permission-page .invalid-feedback {
+    font-size: 12px;
+}
+
+/* Disabled Button */
+.permission-page .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+/* =========================================
+   DARK THEME
+========================================= */
+
+[data-theme="dark"] .permission-page {
+    color: var(--app-text, #f1f5f9);
+}
+
+[data-theme="dark"] .permission-page .card {
+    background: var(--card-bg, #1e293b);
+    border-color: var(--app-border, #334155) !important;
+    box-shadow: none;
+}
+
+[data-theme="dark"] .permission-page .form-label {
+    color: var(--app-text, #e2e8f0);
+}
+
+[data-theme="dark"] .permission-page .form-control,
+[data-theme="dark"] .permission-page .form-select {
+    background-color: var(--input-bg, #0f172a);
+    border-color: var(--app-border, #334155);
+    color: var(--app-text, #f1f5f9);
+}
+
+[data-theme="dark"] .permission-page .form-control::placeholder {
+    color: #64748b;
+}
+
+[data-theme="dark"] .permission-page .form-control:focus,
+[data-theme="dark"] .permission-page .form-select:focus {
+    border-color: #c04a68;
+    box-shadow: 0 0 0 3px rgba(192, 74, 104, 0.15);
+}
+
+[data-theme="dark"] .permission-page .btn-outline-secondary {
+    color: var(--app-text, #e2e8f0);
+    border-color: var(--app-border, #475569);
+}
+
+[data-theme="dark"] .permission-page .btn-outline-secondary:hover {
+    background: var(--app-hover, #334155);
+    border-color: #64748b;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+    .permission-page {
+        padding-top: 16px;
+    }
+
+    .permission-page .card-body {
+        padding: 20px;
+    }
+
+    .permission-page h3 {
+        font-size: 21px;
+    }
+}
+
+@media (max-width: 576px) {
+    .permission-page {
+        padding-bottom: 25px;
+    }
+
+    .permission-page .card-body {
+        padding: 16px;
+    }
+
+    .permission-page .btn {
+        min-height: 37px;
+        padding: 7px 12px;
+        font-size: 12px;
+    }
+}
+
+/* Small Back Button */
+/* Back Button */
+.permission-page .btn-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-width: max-content;
+    min-height: 32px;
+    padding: 5px 11px;
+    font-size: 12px;
+    border-radius: 7px;
+    font-weight: 500;
+}
+
+.permission-page .btn-back i {
+    flex-shrink: 0;
+}

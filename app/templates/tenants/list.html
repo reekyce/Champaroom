@@ -10,7 +10,7 @@
 
         <!-- Total Tenants -->
         <div class="col-6 col-lg-4 ">
-            <div class="card border-0 shadow-sm">
+            <div class="card border-0 shadow-sm tenant-stat-card total-card">
                 <div class="card-body">
                     <div class="text-muted small">Total Tenants</div>
                     <h3 class="fw-bold mb-0">{{ total_tenants }}</h3>
@@ -20,7 +20,7 @@
 
         <!-- Active Tenants -->
         <div class="col-6 col-lg-4">
-            <div class="card border-0 shadow-sm">
+            <div class="card border-0 shadow-sm tenant-stat-card active-card">
                 <div class="card-body">
                     <div class="text-muted small">Active Tenants</div>
                     <h3 class="fw-bold text-success mb-0">
@@ -32,7 +32,7 @@
 
         <!-- Inactive Tenants -->
         <div class="col-6 col-lg-4">
-            <div class="card border-0 shadow-sm">
+            <div class="card border-0 shadow-sm tenant-stat-card inactive-card">
                 <div class="card-body">
                     <div class="text-muted small">Inactive Tenants</div>
                     <h3 class="fw-bold text-secondary mb-0">
@@ -53,47 +53,74 @@
 
             <!-- Search and Filter -->
             <form method="GET"
-                  action="{{ url_for('tenants.list_tenants') }}"
-                  class="row g-2">
+                action="{{ url_for('tenants.list_tenants') }}"
+                class="row g-2 align-items-center flex-nowrap">
 
-                <div class="col-md-7">
+                <!-- Search -->
+                <div class="col">
                     <input type="text"
-                           name="search"
-                           class="form-control w-100"
-                           placeholder="Search tenant code, name, or phone..."
-                           value="{{ search }}">
+                        name="search"
+                        class="form-control"
+                        placeholder="Search tenant code, name, or phone..."
+                        value="{{ search }}">
                 </div>
 
-                <div class="col-md-3">
-                    <select name="status" class="form-select w-100">
+                <!-- Status Filter -->
+                <div class="col-auto">
 
-                        <option value="">All Status</option>
+                    <!-- Desktop: Normal dropdown -->
+                    <div class="d-none d-sm-block">
+                        <select name="status" class="form-select">
+                            <option value="">All Status</option>
+                            <option value="Active" {% if selected_status == 'Active' %}selected{% endif %}>Active</option>
+                            <option value="Inactive" {% if selected_status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                        </select>
+                    </div>
 
-                        <option value="Active"
-                            {% if selected_status == 'Active' %}selected{% endif %}>
-                            Active
-                        </option>
+                    <!-- Mobile: Icon dropdown -->
+                    <div class="dropdown d-block d-sm-none">
+                        <button class="btn btn-outline-secondary d-flex align-items-center justify-content-center"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                            <i class="bi bi-chevron-down"></i>
+                        </button>
 
-                        <option value="Inactive"
-                            {% if selected_status == 'Inactive' %}selected{% endif %}>
-                            Inactive
-                        </option>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <button class="dropdown-item" type="submit" name="status" value="">
+                                    All Status
+                                </button>
+                            </li>
+                            <li>
+                                <button class="dropdown-item" type="submit" name="status" value="Active">
+                                    Active
+                                </button>
+                            </li>
+                            <li>
+                                <button class="dropdown-item" type="submit" name="status" value="Inactive">
+                                    Inactive
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
 
-                    </select>
                 </div>
 
-                <div class="col-md-1">
+                <!-- Search Button -->
+                <div class="col-auto">
                     <button type="submit"
-                            class="btn btn-primary w-100"
+                            class="btn btn-primary"
                             title="Search">
                         <i class="bi bi-search"></i>
                     </button>
                 </div>
 
-                <div class="col-md-1">
+                <!-- Reset Button -->
+                <div class="col-auto">
                     <a href="{{ url_for('tenants.list_tenants') }}"
-                       class="btn btn-outline-secondary w-100"
-                       title="Reset">
+                    class="btn btn-outline-secondary"
+                    title="Reset">
                         <i class="bi bi-arrow-counterclockwise"></i>
                     </a>
                 </div>
@@ -253,6 +280,99 @@
         </div>
 
     </div>
+<style>
+@media (max-width: 420px) {
+    .status-filter-select {
+        width: 38px;
+        height: 38px;
+        padding: 0 8px;
+        font-size: 0;
+        background-position: center;
+    }
+}
+/* =================================
+   TENANT STATISTICS CARDS
+================================= */
+
+.tenant-stat-card {
+    border-radius: 12px;
+    transition: all 0.25s ease;
+}
+
+/* TOTAL - BLUE */
+.tenant-stat-card.total-card {
+    background-color: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+}
+
+.tenant-stat-card.total-card:hover {
+    background-color: #dbeafe !important;
+    border-color: #3b82f6 !important;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.18) !important;
+    transform: translateY(-4px);
+}
+
+/* ACTIVE - GREEN */
+.tenant-stat-card.active-card {
+    background-color: #f0fdf4 !important;
+    border: 1px solid #bbf7d0 !important;
+}
+
+.tenant-stat-card.active-card:hover {
+    background-color: #dcfce7 !important;
+    border-color: #22c55e !important;
+    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.18) !important;
+    transform: translateY(-4px);
+}
+
+/* INACTIVE - ORANGE */
+.tenant-stat-card.inactive-card {
+    background-color: #fff7ed !important;
+    border: 1px solid #fed7aa !important;
+}
+
+.tenant-stat-card.inactive-card:hover {
+    background-color: #ffedd5 !important;
+    border-color: #f97316 !important;
+    box-shadow: 0 8px 20px rgba(234, 88, 12, 0.18) !important;
+    transform: translateY(-4px);
+}
+
+/* DARK THEME */
+
+/* Total - Blue */
+[data-theme="dark"] .tenant-stat-card.total-card {
+    background-color: #172554 !important;
+    border-color: #1e40af !important;
+}
+
+[data-theme="dark"] .tenant-stat-card.total-card:hover {
+    background-color: #19264a !important;
+    border-color: #60a5fa !important;
+}
+
+/* Active - Green */
+[data-theme="dark"] .tenant-stat-card.active-card {
+    background-color: #052e16 !important;
+    border-color: #166534 !important;
+}
+
+[data-theme="dark"] .tenant-stat-card.active-card:hover {
+    background-color: #14532d !important;
+    border-color: #4ade80 !important;
+}
+
+/* Inactive - Orange */
+[data-theme="dark"] .tenant-stat-card.inactive-card {
+    background-color: #34140c !important;
+    border-color: #6d321f !important;
+}
+
+[data-theme="dark"] .tenant-stat-card.inactive-card:hover {
+    background-color: #763c29 !important;
+    border-color: #f2a769 !important;
+}
+</style>
 
 </div>
 

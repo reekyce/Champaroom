@@ -23,11 +23,11 @@
 <div class="container-fluid py-4">
 
     <!-- STATISTICS -->
-    <div class="row g-3 mb-4">
+    <div class="row g-2 mb-4">
 
         <div class="col-6 col-lg-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
+            <div class="card border-0 shadow-sm h-100 room-stat-card total-room-card">
+                <div class="card-body p-2">
                     <div class="text-muted small" data-i18n="rooms.total_rooms">
                         Total Rooms
                     </div>
@@ -37,8 +37,8 @@
         </div>
 
         <div class="col-6 col-lg-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
+            <div class="card border-0 shadow-sm h-100 room-stat-card available-room-card">
+                <div class="card-body p-2">
                     <div class="text-muted small" data-i18n="rooms.available_rooms">
                         Available Rooms
                     </div>
@@ -50,8 +50,8 @@
         </div>
 
         <div class="col-6 col-lg-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
+            <div class="card border-0 shadow-sm h-100 room-stat-card occupied-room-card">
+                <div class="card-body p-2">
                     <div class="text-muted small" data-i18n="rooms.occupied_rooms">
                         Occupied Rooms
                     </div>
@@ -63,8 +63,8 @@
         </div>
 
         <div class="col-6 col-lg-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
+            <div class="card border-0 shadow-sm h-100 room-stat-card maintenance-room-card">
+                <div class="card-body p-2">
                     <div class="text-muted small" data-i18n="rooms.maintenance_rooms">
                         Under Maintenance
                     </div>
@@ -76,8 +76,6 @@
         </div>
 
     </div>
-
-
 
     <!-- FILTERS -->
     <form method="GET" class="room-filter-row">

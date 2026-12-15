@@ -1,9 +1,16 @@
 
 {% extends "base.html" %}
 
+{% block title %}Utility Management{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/utility_management.css') }}">
+{% endblock %}
+
 {% block content %}
 
-<div class="container-fluid py-4">
+<div class="container-fluid py-4 utility-page">
 
     <!-- ADMIN OPERATOR SELECTION -->
     {% if current_user.is_admin() %}

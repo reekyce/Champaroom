@@ -1,0 +1,394 @@
+
+/* ==========================================
+   CHOMPAROOM - UTILITY MANAGEMENT
+========================================== */
+
+.utility-page {
+    --utility-primary: #800020;
+    --utility-primary-hover: #66001a;
+    --utility-text: #1e293b;
+    --utility-muted: #64748b;
+    --utility-border: #e2e8f0;
+    --utility-card: #ffffff;
+    --utility-bg: #f8fafc;
+
+    width: 100%;
+    padding-bottom: 35px;
+    color: var(--utility-text);
+}
+
+/* ==========================================
+   GENERAL CARDS
+========================================== */
+
+.utility-page .card {
+    background: var(--utility-card);
+    border: 1px solid var(--utility-border) !important;
+    border-radius: 14px;
+    transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.25s ease;
+}
+
+/* ==========================================
+   UTILITY PRICE CARDS
+========================================== */
+
+.utility-page .row.g-4.mb-4 > div > .card {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Water */
+.utility-page .row.g-4.mb-4 > div:nth-child(1) > .card {
+    border-left: 4px solid #0ea5e9 !important;
+}
+
+.utility-page .row.g-4.mb-4 > div:nth-child(1) > .card:hover {
+    background: #f0f9ff;
+    border-color: #38bdf8 !important;
+    box-shadow: 0 8px 22px rgba(14, 165, 233, 0.14) !important;
+    transform: translateY(-4px);
+}
+
+/* Electricity */
+.utility-page .row.g-4.mb-4 > div:nth-child(2) > .card {
+    border-left: 4px solid #f59e0b !important;
+}
+
+.utility-page .row.g-4.mb-4 > div:nth-child(2) > .card:hover {
+    background: #fffbeb;
+    border-color: #fbbf24 !important;
+    box-shadow: 0 8px 22px rgba(245, 158, 11, 0.14) !important;
+    transform: translateY(-4px);
+}
+
+/* Garbage */
+.utility-page .row.g-4.mb-4 > div:nth-child(3) > .card {
+    border-left: 4px solid #64748b !important;
+}
+
+.utility-page .row.g-4.mb-4 > div:nth-child(3) > .card:hover {
+    background: #f8fafc;
+    border-color: #94a3b8 !important;
+    box-shadow: 0 8px 22px rgba(100, 116, 139, 0.14) !important;
+    transform: translateY(-4px);
+}
+
+/* Utility card content */
+.utility-page .card-body {
+    padding: 24px;
+}
+
+.utility-page .card-body h2 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.utility-page .card-body p {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.utility-page .card-body hr {
+    border-color: var(--utility-border);
+    opacity: 1;
+}
+
+/* Utility icons */
+.utility-page .rounded-circle {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   SECTION HEADERS
+========================================== */
+
+.utility-page .card-header {
+    background: transparent;
+    border-bottom: 1px solid var(--utility-border);
+    padding: 17px 22px;
+}
+
+.utility-page .card-header h5 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--utility-text);
+}
+
+/* ==========================================
+   OPERATOR SELECT
+========================================== */
+
+.utility-page .form-label {
+    color: var(--utility-text);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.utility-page .form-select,
+.utility-page .form-control {
+    min-height: 42px;
+    border: 1px solid var(--utility-border);
+    border-radius: 8px;
+    background-color: var(--utility-card);
+    color: var(--utility-text);
+    font-size: 13px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.utility-page .form-select:focus,
+.utility-page .form-control:focus {
+    border-color: var(--utility-primary);
+    box-shadow: 0 0 0 3px rgba(128, 0, 32, 0.10);
+}
+
+/* Input groups */
+.utility-page .input-group-text {
+    min-width: 43px;
+    justify-content: center;
+    background: var(--utility-bg);
+    border-color: var(--utility-border);
+    border-radius: 8px 0 0 8px;
+}
+
+.utility-page .input-group .form-control {
+    border-radius: 0 8px 8px 0;
+}
+
+/* ==========================================
+   BUTTONS
+========================================== */
+
+.utility-page .btn-primary {
+    background: var(--utility-primary);
+    border-color: var(--utility-primary);
+    border-radius: 8px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.utility-page .btn-primary:hover {
+    background: var(--utility-primary-hover);
+    border-color: var(--utility-primary-hover);
+    box-shadow: 0 5px 14px rgba(128, 0, 32, 0.20);
+    transform: translateY(-2px);
+}
+
+/* ==========================================
+   PRICE HISTORY TABLE
+========================================== */
+
+.utility-page .table-responsive {
+    border-radius: 0 0 14px 14px;
+}
+
+.utility-page .table {
+    font-size: 13px;
+    color: var(--utility-text);
+    white-space: nowrap;
+}
+
+.utility-page .table thead th {
+    background: var(--utility-bg);
+    color: var(--utility-muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--utility-border);
+}
+
+.utility-page .table tbody td {
+    padding-top: 14px;
+    padding-bottom: 14px;
+    border-color: var(--utility-border);
+    vertical-align: middle;
+}
+
+.utility-page .table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.utility-page .table-hover tbody tr:hover > * {
+    background-color: #fff1f4;
+    color: var(--utility-text);
+}
+
+/* ==========================================
+   EMPTY STATE
+========================================== */
+
+.utility-page .text-center.py-5 {
+    padding-top: 42px !important;
+    padding-bottom: 42px !important;
+}
+
+.utility-page .text-center.py-5 .bi-inbox,
+.utility-page .text-center.py-5 .bi-person-circle {
+    opacity: 0.6;
+}
+
+/* ==========================================
+   DARK THEME
+========================================== */
+
+[data-theme="dark"] .utility-page {
+    --utility-text: #e2e8f0;
+    --utility-muted: #94a3b8;
+    --utility-border: #334155;
+    --utility-card: #1e293b;
+    --utility-bg: #0f172a;
+}
+
+[data-theme="dark"] .utility-page .card {
+    background: var(--utility-card);
+}
+
+[data-theme="dark"] .utility-page .row.g-4.mb-4 > div:nth-child(1) > .card:hover {
+    background: #082f49;
+    border-color: #0ea5e9 !important;
+}
+
+[data-theme="dark"] .utility-page .row.g-4.mb-4 > div:nth-child(2) > .card:hover {
+    background: #422006;
+    border-color: #f59e0b !important;
+}
+
+[data-theme="dark"] .utility-page .row.g-4.mb-4 > div:nth-child(3) > .card:hover {
+    background: #334155;
+    border-color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .utility-page .table thead th {
+    background: #0f172a;
+    color: #cbd5e1;
+}
+
+[data-theme="dark"] .utility-page .table-hover tbody tr:hover > * {
+    background-color: #3b1827;
+    color: #f8fafc;
+}
+
+[data-theme="dark"] .utility-page .form-select,
+[data-theme="dark"] .utility-page .form-control {
+    background-color: #0f172a;
+    color: #e2e8f0;
+}
+
+[data-theme="dark"] .utility-page .input-group-text {
+    background: #0f172a;
+    color: #cbd5e1;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 767px) {
+    .utility-page .card-body {
+        padding: 18px;
+    }
+
+    .utility-page .card-body h2 {
+        font-size: 24px;
+    }
+
+    .utility-page .card-header {
+        padding: 15px 18px;
+    }
+
+    .utility-page .btn-primary {
+        width: 100%;
+    }
+}
+
+@media (max-width: 391px) {
+    .utility-page .card-body {
+        padding: 15px;
+    }
+
+    .utility-page .card-body h2 {
+        font-size: 21px;
+    }
+
+    .utility-page .rounded-circle {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .utility-page .card,
+    .utility-page .btn-primary,
+    .utility-page .table tbody tr {
+        transition: none;
+    }
+}
+
+/* ==========================================
+   UTILITY ICON CIRCLES
+========================================== */
+
+.utility-page .rounded-circle {
+    width: 58px !important;
+    height: 58px !important;
+    min-width: 58px;
+    min-height: 58px;
+
+    padding: 0 !important;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50% !important;
+    flex-shrink: 0;
+}
+
+.utility-page .rounded-circle i {
+    font-size: 23px !important;
+    line-height: 1;
+}
+
+/* Water */
+.utility-page .bg-info.bg-opacity-10 {
+    background-color: #e0f2fe !important;
+}
+
+/* Electricity */
+.utility-page .bg-warning.bg-opacity-10 {
+    background-color: #fef3c7 !important;
+}
+
+/* Garbage */
+.utility-page .bg-secondary.bg-opacity-10 {
+    background-color: #f1f5f9 !important;
+}
+
+/* Dark theme */
+[data-theme="dark"] .utility-page .bg-info.bg-opacity-10 {
+    background-color: #0c4a6e !important;
+}
+
+[data-theme="dark"] .utility-page .bg-warning.bg-opacity-10 {
+    background-color: #78350f !important;
+}
+
+[data-theme="dark"] .utility-page .bg-secondary.bg-opacity-10 {
+    background-color: #334155 !important;
+}

@@ -1,0 +1,203 @@
+
+/* =========================================
+   CHOMPAROOM - NOTIFICATION PAGE
+========================================= */
+
+.notification-page {
+    width: 100%;
+    padding-bottom: 35px;
+}
+
+/* Notification Summary Cards */
+.notification-page .notification-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+}
+
+.notification-page .notification-summary .card {
+    min-width: 0;
+    height: 100%;
+    border: 1px solid var(--app-border, #e2e8f0);
+    border-radius: 12px;
+    background: var(--card-bg, #ffffff);
+}
+
+.notification-page .notification-summary .card-body {
+    padding: 16px;
+    min-width: 0;
+}
+
+.notification-page .notification-summary h6 {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: break-word;
+}
+
+.notification-page .notification-summary h3 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 0;
+}
+
+/* Dark Theme */
+[data-theme="dark"] .notification-page .notification-summary .card {
+    background: var(--card-bg, #1e293b);
+    border-color: var(--app-border, #334155);
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    .notification-page .notification-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .notification-page .notification-summary .card-body {
+        padding: 12px;
+    }
+
+    .notification-page .notification-summary h6 {
+        font-size: 11px;
+    }
+
+    .notification-page .notification-summary h3 {
+        font-size: 21px;
+    }
+}
+
+@media (max-width: 392px) {
+    .notification-page .notification-summary {
+        gap: 6px;
+    }
+
+    .notification-page .notification-summary .card-body {
+        padding: 10px;
+    }
+
+    .notification-page .notification-summary h6 {
+        font-size: 10px;
+    }
+
+    .notification-page .notification-summary h3 {
+        font-size: 19px;
+    }
+}
+
+
+/* =========================================
+   NOTIFICATION SUMMARY HOVER EFFECT
+========================================= */
+
+/* Common Hover */
+.notification-summary .card {
+    cursor: pointer;
+    transition: transform 0.25s ease,
+                box-shadow 0.25s ease,
+                border-color 0.25s ease,
+                background 0.25s ease;
+}
+
+/* Total Notifications - Blue Hover */
+.notification-summary .total-card:hover {
+    background: #dbeafe;
+    border-color: #60a5fa;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.15);
+    transform: translateY(-3px);
+}
+
+/* Unread Notifications - Orange Hover */
+.notification-summary .unread-card:hover {
+    background: #ffedd5;
+    border-color: #fb923c;
+    box-shadow: 0 6px 18px rgba(234, 88, 12, 0.15);
+    transform: translateY(-3px);
+}
+
+/* Dark Theme */
+[data-theme="dark"] .notification-summary .total-card:hover {
+    background: #1e3a8a;
+    border-color: #3b82f6;
+    box-shadow: 0 6px 18px rgba(59, 130, 246, 0.2);
+}
+
+[data-theme="dark"] .notification-summary .unread-card:hover {
+    background: #7c2d12;
+    border-color: #f97316;
+    box-shadow: 0 6px 18px rgba(249, 115, 22, 0.2);
+}
+
+/* Mobile: no hover movement on touch devices */
+@media (hover: none) {
+    .notification-summary .card:hover {
+        transform: none;
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .notification-summary .card {
+        transition: none;
+    }
+}
+
+
+/* =========================================
+   NOTIFICATION CARD COLORS & HOVER
+========================================= */
+
+.notification-summary .total-card {
+    background-color: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    transition: all 0.25s ease;
+}
+
+.notification-summary .total-card:hover {
+    background-color: #dbeafe !important;
+    border-color: #3b82f6 !important;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.18) !important;
+    transform: translateY(-4px);
+}
+
+.notification-summary .unread-card {
+    background-color: #fff7ed !important;
+    border: 1px solid #fed7aa !important;
+    transition: all 0.25s ease;
+}
+
+.notification-summary .unread-card:hover {
+    background-color: #ffedd5 !important;
+    border-color: #f97316 !important;
+    box-shadow: 0 8px 20px rgba(234, 88, 12, 0.18) !important;
+    transform: translateY(-4px);
+}
+
+/* Dark Theme */
+[data-theme="dark"] .notification-summary .total-card {
+    background-color: #172554 !important;
+    border-color: #1e40af !important;
+}
+
+[data-theme="dark"] .notification-summary .total-card:hover {
+    background-color: #19264a !important;
+    border-color: #60a5fa !important;
+}
+
+[data-theme="dark"] .notification-summary .unread-card {
+    background-color: #34140c !important;
+    border-color: #6d321f !important;
+}
+
+[data-theme="dark"] .notification-summary .unread-card:hover {
+    background-color: #763c29 !important;
+    border-color: #f2a769 !important;
+}
+
+/* Touch Devices */
+@media (hover: none) {
+    .notification-summary .card:hover {
+        transform: none;
+    }
+}

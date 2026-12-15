@@ -459,14 +459,6 @@
 
 </div>
 
-{% endblock %}
-
-
-{% block scripts %}
-
-
-{% block scripts %}
-
 <!-- Pass Flask data to JavaScript separately -->
 <script type="application/json" id="bookingBillingData">
 {{ booking_billing_data | tojson }}
@@ -847,8 +839,5 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 </script>
-
-{% endblock %}
-
 
 {% endblock %}

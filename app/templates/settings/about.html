@@ -293,7 +293,7 @@
         <div class="about-team-grid">
 
             <!-- MEMBER 1 -->
-            <a href="{{ url_for('profile.view_profile', member_id=1) }}"
+            <a href="{{ url_for('settings.about_profile', user_id=current_user.user_id) }}"
                class="about-member-card text-decoration-none">
 
                 <div class="about-member-avatar">

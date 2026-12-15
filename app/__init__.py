@@ -194,32 +194,24 @@ def create_app():
 
         if not current_user.is_authenticated:
             return {
-                "navbar_notifications": [],
-                "navbar_unread_count": 0
+                "profile_image_url": None
             }
-
-        from app.models.notification import Notification
-
-        unread_count = Notification.query.filter_by(
-            user_id=current_user.user_id,
-            is_read=False
-        ).count()
-
-        latest_notifications = (
-            Notification.query
-            .filter_by(user_id=current_user.user_id)
-            .order_by(Notification.created_at.desc())
-            .limit(5)
-            .all()
-        )
-
+        profile_image_url : None
+        
+        if current_user.profile_image_key:
+            try:
+                from app.services.r2_storage_service import get_r2_image_url
+                
+                profile_image_url = get_r2_image_url(
+                    current_user.profile_image_key
+                )
+            except Exception:
+                app.logger.exception(
+                    "Unable to generate navbar profile image url."
+                )
         return {
-            "navbar_notifications": latest_notifications,
-            "navbar_unread_count": unread_count,
+            "profile_image_url": profile_image_url
         }
-
-    login_manager.login_view = "auth.login"
-
     # ==========================================
     # IMPORT MODELS
     # ==========================================

@@ -45,3 +45,6 @@ Thumbs.db
 # Temporary Files
 *.tmp
 *.bak
+
+# Project Structure
+project_structure.txt

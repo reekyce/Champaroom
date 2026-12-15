@@ -113,4 +113,31 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
+        // =====================================
+    // REVERSE TRANSACTION CONFIRMATION
+    // =====================================
+
+    document.querySelectorAll(".reverse-transaction-form").forEach(form => {
+
+        form.addEventListener("submit", function (event) {
+
+            const reason = prompt(
+                "Please enter the reason for reversing this payment:"
+            );
+
+            if (!reason || !reason.trim()) {
+                event.preventDefault();
+                return;
+            }
+
+            form.querySelector('input[name="reason"]').value = reason.trim();
+
+            if (!confirm("Are you sure you want to reverse this transaction?")) {
+                event.preventDefault();
+            }
+
+        });
+
+    });
+
 });

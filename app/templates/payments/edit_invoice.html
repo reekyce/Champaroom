@@ -1,0 +1,375 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Invoice{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="mb-1">Edit Invoice</h4>
+            <p class="text-muted small mb-0">
+                {{ payment.invoice_number }}
+            </p>
+        </div>
+
+        <a href="{{ url_for('payments.invoice_detail',
+                            payment_id=payment.payment_id) }}"
+           class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back
+        </a>
+    </div>
+
+    <!-- YOUR EXISTING EDIT INVOICE FORM -->
+    <!-- Keep your current invoice editing fields and form here. -->
+
+
+    <!-- PAYMENT TRANSACTION HISTORY -->
+    <div class="transaction-section mt-4">
+
+        <div class="transaction-header">
+            <div>
+                <h5 class="transaction-title">
+                    <i class="bi bi-clock-history me-2"></i>
+                    Payment Transaction History
+                </h5>
+                <p class="transaction-subtitle">
+                    History of payments received for this invoice.
+                </p>
+            </div>
+
+            {% if payment.remaining_balance > 0 %}
+            <a href="{{ url_for('payments.record_payment',
+                                payment_id=payment.payment_id) }}"
+               class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-lg me-1"></i>
+                Record Payment
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="table-responsive transaction-table-wrapper">
+
+            <table class="table align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Payment Code</th>
+                        <th>Date</th>
+                        <th>Method</th>
+                        <th>Amount</th>
+                        <th>USD Value</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for transaction in payment.transactions
+                        |sort(attribute='created_at', reverse=true) %}
+
+                    <tr>
+                        <td>
+                            <span class="transaction-code">
+                                {{ transaction.payment_code }}
+                            </span>
+                        </td>
+
+                        <td class="text-nowrap">
+                            {% set transaction_date =
+                                transaction.received_at or transaction.created_at %}
+
+                            {{ transaction_date.strftime('%d/%m/%Y %H:%M')
+                               if transaction_date else '-' }}
+                        </td>
+
+                        <td>
+                            {{ transaction.payment_method
+                               |replace('_', ' ')|title }}
+                        </td>
+
+                        <td class="text-nowrap">
+                            {{ "%.2f"|format(transaction.amount or 0) }}
+                            {{ transaction.currency or 'USD' }}
+                        </td>
+
+                        <td class="text-nowrap">
+                            ${{ "%.2f"|format(transaction.amount_usd or 0) }}
+                        </td>
+
+                        <td>
+                            {% if transaction.status == 'Confirmed' %}
+                                <span class="transaction-status confirmed">
+                                    CONFIRMED
+                                </span>
+                            {% elif transaction.status == 'Pending' %}
+                                <span class="transaction-status pending">
+                                    PENDING
+                                </span>
+                            {% elif transaction.status == 'Reversed' %}
+                                <span class="transaction-status reversed">
+                                    REVERSED
+                                </span>
+                            {% else %}
+                                <span class="transaction-status">
+                                    {{ transaction.status|upper }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-center">
+
+                            {% if transaction.status == 'Pending' %}
+
+                            <form method="POST"
+                                  action="{{ url_for(
+                                      'payments.confirm_transaction',
+                                      transaction_id=transaction.transaction_id
+                                  ) }}"
+                                  class="d-inline">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-success">
+                                    Confirm
+                                </button>
+                            </form>
+
+                            {% elif transaction.status == 'Confirmed' %}
+
+                            <form method="POST"
+                                  action="{{ url_for(
+                                      'payments.reverse_transaction',
+                                      transaction_id=transaction.transaction_id
+                                  ) }}"
+                                  class="d-inline"
+                                  onsubmit="return askReverseReason(this)">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <input type="hidden"
+                                       name="reason"
+                                       class="reverse-reason">
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger">
+                                    Reverse
+                                </button>
+                            </form>
+
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7"
+                            class="text-center py-4 text-muted">
+                            <i class="bi bi-receipt fs-4 d-block mb-2"></i>
+                            No payment transactions found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+        {% if payment.remaining_balance <= 0 %}
+        <div class="payment-completed-message mt-3">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>This invoice has been fully paid.</span>
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<style>
+
+/* TRANSACTION SECTION */
+
+.transaction-section {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 9px;
+    padding: 16px;
+}
+
+.transaction-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.transaction-title {
+    font-size: 15px;
+    font-weight: 650;
+    margin: 0 0 4px;
+}
+
+.transaction-subtitle {
+    font-size: 11px;
+    color: var(--bs-secondary-color);
+    margin: 0;
+}
+
+.transaction-header .btn {
+    font-size: 10px;
+    padding: 5px 9px;
+}
+
+/* TABLE */
+
+.transaction-table-wrapper {
+    border: 1px solid var(--bs-border-color);
+    border-radius: 7px;
+}
+
+.transaction-table-wrapper table {
+    font-size: 11px;
+    min-width: 850px;
+}
+
+.transaction-table-wrapper thead th {
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-secondary-color);
+    font-size: 10px;
+    font-weight: 650;
+    white-space: nowrap;
+    padding: 11px 12px;
+}
+
+.transaction-table-wrapper tbody td {
+    padding: 11px 12px;
+    border-color: var(--bs-border-color);
+}
+
+.transaction-code {
+    color: #800020;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+/* STATUS */
+
+.transaction-status {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 4px 7px;
+    border-radius: 4px;
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-secondary-color);
+}
+
+.transaction-status.confirmed {
+    background: #d1fae5;
+    color: #047857;
+}
+
+.transaction-status.pending {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.transaction-status.reversed {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+/* ACTION BUTTONS */
+
+.transaction-table-wrapper .btn {
+    font-size: 10px;
+    padding: 4px 9px;
+    border-radius: 5px;
+}
+
+/* COMPLETED MESSAGE */
+
+.payment-completed-message {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 13px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 6px;
+    color: #047857;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.payment-completed-message i {
+    font-size: 16px;
+}
+
+/* MOBILE */
+
+@media (max-width: 576px) {
+
+    .transaction-section {
+        padding: 11px;
+    }
+
+    .transaction-header {
+        align-items: flex-start;
+    }
+
+    .transaction-title {
+        font-size: 13px;
+    }
+
+    .transaction-subtitle {
+        font-size: 10px;
+    }
+
+    .transaction-header .btn {
+        white-space: nowrap;
+    }
+
+}
+
+</style>
+
+<script>
+function askReverseReason(form) {
+
+    const reason = prompt(
+        "Please enter the reason for reversing this transaction:"
+    );
+
+    if (!reason || !reason.trim()) {
+        return false;
+    }
+
+    form.querySelector(".reverse-reason").value = reason.trim();
+
+    return confirm(
+        "Are you sure you want to reverse this transaction?"
+    );
+}
+</script>
+
+{% endblock %}

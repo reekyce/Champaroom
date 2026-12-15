@@ -29,7 +29,13 @@ from app.extensions import db
 from app.models.payment import Payment
 from app.models.booking import Booking
 from app.models.invoice_template import InvoiceTemplate
-from app.services.invoice_snapshot_service import issue_invoice
+
+from app.services.invoice_snapshot_service import (
+    issue_invoice,
+    build_invoice_snapshot_data,
+    build_template_snapshot,
+)
+
 from app.services.invoice_render_service import render_invoice_pdf
 from app.services.r2_storage_service import (
     get_r2_image_url,
@@ -685,22 +691,50 @@ def download_invoice_pdf(payment_id):
 # PDF TO INVOICE DOWNLOAD
 # ==========================================
 
-
-def build_issued_invoice_html(payment):
+def build_payment_invoice_html(payment):
     """
-    Build invoice HTML using the original issued snapshot.
+    Render an invoice using the correct template.
+
+    Draft:
+        Uses current invoice data and the booking owner's active template.
+
+    Issued:
+        Uses the saved invoice and template snapshots.
+
     Payment progress remains live.
     """
 
-    snapshot = payment.invoice_snapshot
+    
+    if payment.invoice_status == "Issued" and payment.invoice_snapshot:
 
-    if not snapshot:
-        raise ValueError(
-            "The original invoice snapshot was not found."
+        # Use original saved invoice and design.
+        snapshot = payment.invoice_snapshot
+
+        data = snapshot.invoice_data or {}
+        saved_template = snapshot.template_data or {}
+
+    else:
+
+        # Draft invoices and older issued invoices
+        # without snapshots use current invoice information.
+        data = build_invoice_snapshot_data(payment)
+
+        invoice_template = get_payment_template(payment)
+
+        saved_template = build_template_snapshot(
+            invoice_template
         )
 
-    data = snapshot.invoice_data or {}
-    saved_template = snapshot.template_data or {}
+
+        # Build temporary data without issuing or saving a snapshot.
+        data = build_invoice_snapshot_data(payment)
+
+        # Always use the booking owner's template.
+        invoice_template = get_payment_template(payment)
+
+        saved_template = build_template_snapshot(
+            invoice_template
+        )
 
     settings = saved_template.get(
         "customization_data", {}
@@ -720,7 +754,7 @@ def build_issued_invoice_html(payment):
         "footer": settings.get("footer_text", "Thank you."),
     }
 
-    # Original logo and QR images embedded for PDF rendering
+    # Embed images so they work in both browser preview and PDF.
     logo_url = get_template_image_data_uri(
         saved_template.get("logo_path")
     )
@@ -735,9 +769,14 @@ def build_issued_invoice_html(payment):
 
     business["logo_url"] = logo_url
 
+    primary_color = saved_template.get(
+        "primary_color",
+        DEFAULT_DESIGN_COLORS[design_key]
+    )
+
     template = {
         "design_key": design_key,
-        "primary_color": saved_template.get("primary_color"),
+        "primary_color": primary_color,
         "language": saved_template.get("language", "en"),
         "customization_data": settings,
         "logo_url": logo_url,
@@ -747,7 +786,7 @@ def build_issued_invoice_html(payment):
         "show_khr_qr": settings.get("show_khr_qr", True),
     }
 
-    # Original invoice details from the issued snapshot
+    # Invoice data
     tenant = data.get("tenant", {}) or {}
     room = data.get("room", {}) or {}
     charges = data.get("charges", {}) or {}
@@ -806,29 +845,31 @@ def build_issued_invoice_html(payment):
         charges.get("garbage_charge", 0)
     )
 
-    # New snapshots include this field.
-    # Older snapshots default to zero.
     add_item(
         "Room Transfer Adjustment",
         charges.get("room_transfer_adjustment", 0)
     )
 
-    total = float(charges.get("total_amount", 0) or 0)
+    total = float(
+        charges.get("total_amount", 0) or 0
+    )
 
+    # Use live payment progress.
     paid = float(payment.amount_paid or 0)
     balance = float(payment.remaining_balance or 0)
 
     invoice = {
-        "invoice_number": data.get("invoice_number"),
+        "invoice_number": data.get(
+            "invoice_number",
+            payment.invoice_number
+        ),
         "invoice_date": data.get("invoice_date"),
         "due_date": data.get("due_date"),
 
-        # Tenant information is nested in the snapshot
         "tenant_name": tenant.get("full_name", ""),
         "tenant_phone": tenant.get("phone", ""),
         "tenant_address": tenant.get("address", ""),
 
-        # Room information is nested in the snapshot
         "room_number": room.get("room_number", ""),
 
         "booking_code": data.get("booking_code"),
@@ -836,6 +877,7 @@ def build_issued_invoice_html(payment):
         "period_end": data.get("period_end"),
 
         "subtotal": total,
+        "total": total,
         "previous_balance": 0,
         "paid_amount": paid,
         "balance": balance,
@@ -855,6 +897,29 @@ def build_issued_invoice_html(payment):
         khr_qr_url=khr_qr_url,
     )
 
+
+# Backward compatibility with the existing PDF route.
+def build_issued_invoice_html(payment):
+    if payment.invoice_status != "Issued":
+        raise ValueError(
+            "Only issued invoices can be downloaded as PDF."
+        )
+
+    return build_payment_invoice_html(payment)
+
+# ==========================================
+# PAYMENT INVOICE DISPLAY
+# ==========================================
+
+@invoice_bp.route("/<int:payment_id>/display")
+@login_required
+def payment_invoice_display(payment_id):
+
+    payment = get_accessible_payment(payment_id)
+
+    html_content = build_payment_invoice_html(payment)
+
+    return html_content
 
 # ==========================================
 # INVOICE TEMPLATE MANAGEMENT
@@ -887,6 +952,46 @@ def invoice_templates():
     )
 
 
+# ==========================================
+# PAYMENT INVOICE DISPLAY
+# ==========================================
+
+@invoice_bp.route(
+    "/<int:payment_id>/edit_invoice",
+    methods=["GET", "POST"]
+)
+@login_required
+def edit_payment(payment_id):
+    payment = get_accessible_payment(payment_id)
+
+    if payment.invoice_status == "Issued":
+        flash("Issued invoices cannot be edited.", "warning")
+        return redirect(
+            url_for("payments.invoice_detail", payment_id=payment_id)
+        )
+
+    if request.method == "POST":
+        try:
+            due_date = get_optional_date("due_date")
+            payment.due_date = due_date
+            payment.notes = request.form.get("notes", "").strip()
+
+            db.session.commit()
+            flash("Invoice updated successfully.", "success")
+
+            return redirect(
+                url_for("payments.invoice_detail", payment_id=payment_id)
+            )
+
+        except Exception as e:
+            db.session.rollback()
+            flash(str(e), "danger")
+
+    return render_template(
+        "payments/edit_invoice.html",
+        payment=payment
+    )
+        
 # ==========================================
 # PREVIEW BUILT-IN TEMPLATE
 # ==========================================

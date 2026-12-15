@@ -1,0 +1,380 @@
+
+{% extends "base.html" %}
+
+{% block title %}Invoice Details{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid invoice-page py-3">
+
+    <!-- HEADER -->
+    <div class="invoice-header">
+        <div>
+            <h4>Invoice Details</h4>
+            <p>{{ payment.invoice_number }}</p>
+        </div>
+
+        <div class="invoice-header-actions">
+            <a href="{{ url_for('payments.list_payments') }}"
+               class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i>
+                <span class="desktop-label">Back</span>
+            </a>
+
+            <a href="/invoices/{{ payment.payment_id }}/pdf"
+               class="btn btn-primary btn-sm"
+               target="_blank">
+                <i class="bi bi-download me-1"></i>
+                Download PDF
+            </a>
+        </div>
+    </div>
+
+    <!-- INVOICE TOOLBAR -->
+    <div class="invoice-toolbar">
+
+        <div class="invoice-toolbar-label">
+            <i class="bi bi-file-earmark-pdf"></i>
+            <span>Invoice Preview</span>
+        </div>
+
+        <div class="invoice-view-controls">
+
+            <button type="button"
+                    class="invoice-view-btn active"
+                    id="fitInvoice">
+                <i class="bi bi-arrows-angle-contract"></i>
+                Fit to Screen
+            </button>
+
+            <button type="button"
+                    class="invoice-view-btn"
+                    id="actualInvoice">
+                <i class="bi bi-zoom-in"></i>
+                Actual Size
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- INVOICE PREVIEW -->
+    <div class="invoice-preview-wrapper" id="invoiceWrapper">
+
+        <div class="invoice-paper" id="invoicePaper">
+
+            <iframe
+                src="{{ url_for(
+                    'invoices.payment_invoice_display',
+                    payment_id=payment.payment_id
+                ) }}"
+                class="invoice-preview-frame"
+                id="invoiceFrame"
+                title="Invoice Preview">
+            </iframe>
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+
+/* =====================================
+   PAGE
+===================================== */
+
+.invoice-page {
+    max-width: 1500px;
+    margin: auto;
+}
+
+.invoice-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.invoice-header h4 {
+    font-size: 18px;
+    font-weight: 650;
+    margin: 0 0 4px;
+}
+
+.invoice-header p {
+    font-size: 11px;
+    color: var(--bs-secondary-color);
+    margin: 0;
+}
+
+.invoice-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.invoice-header-actions .btn {
+    font-size: 10px;
+    padding: 4px 9px;
+    border-radius: 5px;
+}
+
+/* =====================================
+   TOOLBAR
+===================================== */
+
+.invoice-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 9px 12px;
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 8px 8px 0 0;
+}
+
+.invoice-toolbar-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.invoice-toolbar-label i {
+    color: #800020;
+    font-size: 15px;
+}
+
+.invoice-view-controls {
+    display: flex;
+    gap: 5px;
+}
+
+.invoice-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 5px;
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.invoice-view-btn:hover,
+.invoice-view-btn.active {
+    background: #800020;
+    border-color: #800020;
+    color: #fff;
+}
+
+/* =====================================
+   PREVIEW AREA
+===================================== */
+
+.invoice-preview-wrapper {
+    width: 100%;
+    min-height: 500px;
+    padding: 20px 10px;
+    background: #eef0f3;
+    border: 1px solid var(--bs-border-color);
+    border-top: 0;
+    border-radius: 0 0 8px 8px;
+
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+
+    overflow: hidden;
+}
+
+@media (max-width: 576px) {
+    .invoice-preview-wrapper {
+        min-height: 300px;
+        height: calc(100vh - 210px);
+        padding: 10px 5px;
+        align-items: center;
+    }
+}
+
+/* =====================================
+   A4 PAPER
+===================================== */
+
+.invoice-paper {
+    width: 793.7px;
+    height: 1122.5px;
+    flex: 0 0 793.7px;
+    background: #fff;
+    overflow: hidden;
+    transform-origin: center center;
+    box-shadow: 0 3px 16px rgba(0,0,0,.12);
+}
+
+.invoice-preview-frame {
+    display: block;
+    width: 793.7px;
+    height: 1122.5px;
+    border: none;
+    background: #fff;
+}
+
+/* =====================================
+   ACTUAL SIZE MODE
+===================================== */
+
+.invoice-preview-wrapper.actual-size {
+    overflow: auto;
+    display: block;
+    text-align: center;
+}
+
+.invoice-preview-wrapper.actual-size .invoice-paper {
+    margin: 0 auto;
+    transform: none !important;
+}
+
+/* =====================================
+   MOBILE
+===================================== */
+
+@media (max-width: 576px) {
+
+    .invoice-page {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .invoice-header {
+        align-items: flex-start;
+        margin-bottom: 12px;
+    }
+
+    .invoice-header h4 {
+        font-size: 15px;
+    }
+
+    .invoice-header-actions {
+        gap: 4px;
+    }
+
+    .invoice-header-actions .btn {
+        font-size: 9px;
+        padding: 4px 7px;
+    }
+
+    .desktop-label {
+        display: none;
+    }
+
+    .invoice-toolbar {
+        padding: 8px;
+    }
+
+    .invoice-toolbar-label {
+        font-size: 11px;
+    }
+
+    .invoice-view-controls {
+        width: 100%;
+    }
+
+    .invoice-view-btn {
+        flex: 1;
+        font-size: 9px;
+        padding: 6px 4px;
+    }
+
+    .invoice-preview-wrapper {
+        height: calc(100vh - 210px);
+        min-height: 300px;
+        padding: 5px;
+    }
+
+}
+
+</style>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const wrapper = document.getElementById("invoiceWrapper");
+    const paper = document.getElementById("invoicePaper");
+
+    const fitButton = document.getElementById("fitInvoice");
+    const actualButton = document.getElementById("actualInvoice");
+
+    const A4_WIDTH = 793.7;
+    const A4_HEIGHT = 1122.5;
+
+    let viewMode = "fit";
+
+    function updateInvoiceView() {
+
+        wrapper.classList.remove("actual-size");
+
+        if (viewMode === "fit") {
+
+            const isMobile = window.innerWidth <= 576;
+
+            // Desktop: normal A4 size
+            // Mobile: scale to available width
+            const scale = isMobile
+                ? Math.min((wrapper.clientWidth - 10) / A4_WIDTH, 1)
+                : 1;
+
+            paper.style.transform = `scale(${scale})`;
+
+            // Center the invoice
+            paper.style.margin = "0";
+
+            fitButton.classList.add("active");
+            actualButton.classList.remove("active");
+
+        } else {
+
+            wrapper.classList.add("actual-size");
+
+            paper.style.transform = "none";
+            paper.style.margin = "0 auto";
+
+            fitButton.classList.remove("active");
+            actualButton.classList.add("active");
+        }
+    }
+
+    fitButton.addEventListener("click", function () {
+
+        viewMode = "fit";
+        updateInvoiceView();
+
+    });
+
+    actualButton.addEventListener("click", function () {
+
+        viewMode = "actual";
+        updateInvoiceView();
+
+    });
+
+    window.addEventListener("resize", updateInvoiceView);
+
+    updateInvoiceView();
+
+});
+
+</script>
+
+{% endblock %}

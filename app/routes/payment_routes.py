@@ -12,7 +12,8 @@ from flask import (
     url_for,
     flash,
     abort,
-    send_file
+    send_file,
+    current_app
 )
 
 from flask_login import login_required, current_user
@@ -28,6 +29,7 @@ from app.models.utility_rate import UtilityRate
 from app.models.user import User
 from app.models.tenant import Tenant
 from app.models.meter_reading import MeterReading
+from app.models.invoice_template import InvoiceTemplate
 
 from app.services.invoice_service import generate_invoice_number
 
@@ -1385,17 +1387,68 @@ def create_payment():
 # INVOICE DETAIL
 # ==================================================
 
-@payment_bp.route("/<int:payment_id>")
+@payment_bp.route("/<int:payment_id>/details")
 @login_required
 def invoice_detail(payment_id):
 
-    payment = get_accessible_payment(
-        payment_id
+    payment = get_accessible_payment(payment_id)
+
+    # Get the Operator who owns this booking.
+    operator_id = payment.booking.created_by
+
+    if not operator_id:
+        abort(404)
+
+    # Get the Operator's active invoice template.
+    invoice_template = (
+        InvoiceTemplate.query
+        .filter_by(
+            operator_id=operator_id,
+            is_default=True
+        )
+        .first()
     )
 
+    # Fallback: get the Operator's existing template.
+    if not invoice_template:
+        invoice_template = (
+            InvoiceTemplate.query
+            .filter_by(operator_id=operator_id)
+            .first()
+        )
+
+    # Determine which design to display.
+    allowed_designs = {
+        "modern",
+        "classic",
+        "minimal",
+        "premium"
+    }
+
+    selected_template = (
+        invoice_template.design_key
+        if invoice_template
+        else "modern"
+    )
+
+    if selected_template not in allowed_designs:
+        selected_template = "modern"
+
+    # Issued invoices must preserve their original design.
+    if payment.invoice_status == "Issued":
+        return render_template(
+            "payments/invoice_details.html",
+            payment=payment,
+            selected_template=selected_template,
+            invoice_template=invoice_template
+        )
+
+    # Draft invoices use the Operator's current design.
     return render_template(
-        "payments/detail.html",
-        payment=payment
+        "payments/invoice_details.html",
+        payment=payment,
+        selected_template=selected_template,
+        invoice_template=invoice_template
     )
 
 
@@ -1672,7 +1725,7 @@ def reverse_transaction(transaction_id):
 # ==================================================
 
 @payment_bp.route(
-    "/edit/<int:payment_id>",
+    "/<int:payment_id>/edit_invoice",
     methods=["GET", "POST"]
 )
 @login_required
@@ -1682,19 +1735,19 @@ def edit_payment(payment_id):
         payment_id
     )
 
-    if payment.invoice_status == "Issued":
+    # if payment.invoice_status == "Issued":
 
-        flash(
-            "Issued invoices cannot be edited.",
-            "warning"
-        )
+    #     flash(
+    #         "Issued invoices cannot be edited.",
+    #         "warning"
+    #     )
 
-        return redirect(
-            url_for(
-                "payments.invoice_detail",
-                payment_id=payment_id
-            )
-        )
+    #     return redirect(
+    #         url_for(
+    #             "payments.invoice_detail",
+    #             payment_id=payment_id
+    #         )
+    #     )
 
     if request.method == "POST":
 
@@ -1751,7 +1804,7 @@ def edit_payment(payment_id):
             )
 
     return render_template(
-        "payments/edit.html",
+        "payments/edit_invoice.html",
         payment=payment
     )
 

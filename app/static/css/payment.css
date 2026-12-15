@@ -441,3 +441,225 @@ body {
     background-color: #4c1d95 !important;
     border-color: #c084fc !important;
 }
+
+/* =========================================
+   INVOICE ACTION ICONS
+========================================= */
+
+.action-group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 7px;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+/* VIEW - BLUE */
+.action-view {
+    color: #2563eb;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+}
+
+.action-view:hover {
+    color: #fff;
+    background: #2563eb;
+    border-color: #2563eb;
+}
+
+/* EDIT - PURPLE */
+.action-edit {
+    color: #7c3aed;
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
+}
+
+.action-edit:hover {
+    color: #fff;
+    background: #7c3aed;
+    border-color: #7c3aed;
+}
+
+/* PRINT - TEAL */
+.action-print {
+    color: #0f766e;
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+}
+
+.action-print:hover {
+    color: #fff;
+    background: #0f766e;
+    border-color: #0f766e;
+}
+
+/* COMPLETE - GREEN */
+.action-complete {
+    color: #16a34a;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+}
+
+.action-complete:hover {
+    color: #fff;
+    background: #16a34a;
+    border-color: #16a34a;
+}
+
+/* COMPLETED - GREY */
+.action-completed {
+    color: #64748b;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    cursor: default;
+}
+
+/* DARK MODE */
+[data-theme="dark"] .action-view {
+    color: #93c5fd;
+    background: #172554;
+    border-color: #1e40af;
+}
+
+[data-theme="dark"] .action-edit {
+    color: #c4b5fd;
+    background: #2e1065;
+    border-color: #6d28d9;
+}
+
+[data-theme="dark"] .action-print {
+    color: #5eead4;
+    background: #042f2e;
+    border-color: #0f766e;
+}
+
+[data-theme="dark"] .action-complete {
+    color: #86efac;
+    background: #052e16;
+    border-color: #15803d;
+}
+
+[data-theme="dark"] .action-completed {
+    color: #cbd5e1;
+    background: #334155;
+    border-color: #475569;
+}
+
+[data-theme="dark"] .action-btn:hover {
+    color: #fff;
+}
+
+/* =========================================
+   INVOICE RECORDS - COMPACT TEXT
+========================================= */
+
+/* Card Header */
+.invoice-card-header h5 {
+    font-size: 16px;
+}
+
+.invoice-card-header p {
+    font-size: 11px !important;
+}
+
+/* Search */
+.invoice-search .form-control,
+.invoice-search .input-group-text,
+.invoice-search .btn {
+    font-size: 12px;
+}
+
+.invoice-search .form-control {
+    min-height: 34px;
+}
+
+/* Table */
+.invoice-table {
+    font-size: 12px;
+}
+
+.invoice-table th {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 11px 10px;
+    white-space: nowrap;
+}
+
+.invoice-table td {
+    font-size: 12px;
+    padding: 10px;
+}
+
+/* Invoice Number */
+.invoice-number {
+    font-size: 12px;
+}
+
+.invoice-table small {
+    font-size: 10px;
+}
+
+/* Room */
+.room-label {
+    font-size: 11px;
+}
+
+/* Amount */
+.amount-text {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Status */
+.status-label {
+    font-size: 10px;
+    padding: 4px 7px;
+}
+
+/* Action Icons */
+.action-btn {
+    width: 29px;
+    height: 29px;
+    font-size: 12px;
+}
+
+/* Action Spacing */
+.action-group {
+    gap: 5px;
+}
+
+/* Footer */
+.invoice-card-footer {
+    font-size: 11px;
+}
+
+.invoice-card-footer .btn {
+    font-size: 11px;
+    padding: 5px 9px;
+}
+
+/* Empty State */
+.empty-invoice {
+    font-size: 28px;
+}
+
+.invoice-card .empty-invoice + h6 {
+    font-size: 13px;
+}
+
+.invoice-card .empty-invoice + h6 + p {
+    font-size: 11px !important;
+}

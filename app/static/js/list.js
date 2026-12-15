@@ -2,6 +2,57 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     /* =====================================
+       ROOM FILTER
+    ===================================== */
+
+    const filterForm = document.getElementById("roomFilterForm");
+
+    if (filterForm) {
+
+        const floorInput = document.getElementById("floorFilterValue");
+        const statusInput = document.getElementById("statusFilterValue");
+
+        const desktopFloor = document.getElementById("desktopFloor");
+        const desktopStatus = document.getElementById("desktopStatus");
+
+        // Desktop floor filter
+        if (desktopFloor && floorInput) {
+            desktopFloor.addEventListener("change", function () {
+                floorInput.value = this.value;
+            });
+        }
+
+        // Desktop status filter
+        if (desktopStatus && statusInput) {
+            desktopStatus.addEventListener("change", function () {
+                statusInput.value = this.value;
+            });
+        }
+
+        // Mobile dropdown filters
+        filterForm.querySelectorAll("[data-filter]").forEach(function (button) {
+
+            button.addEventListener("click", function () {
+
+                const filter = this.dataset.filter;
+                const value = this.dataset.value;
+
+                if (filter === "floor" && floorInput) {
+                    floorInput.value = value;
+                }
+
+                if (filter === "status" && statusInput) {
+                    statusInput.value = value;
+                }
+
+                filterForm.requestSubmit();
+            });
+
+        });
+    }
+
+
+    /* =====================================
        MODAL ELEMENTS
     ===================================== */
 
@@ -16,6 +67,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const viewModal = bootstrap.Modal.getOrCreateInstance(viewModalElement);
     const editModal = bootstrap.Modal.getOrCreateInstance(editModalElement);
 
+
     /* =====================================
        FORM AND BUTTON ELEMENTS
     ===================================== */
@@ -24,11 +76,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const editRoomForm = document.getElementById("editRoomForm");
 
     const openEditButton = document.getElementById("openEditRoom");
-
-    // Correct button ID from rooms/list.html
     const bookingButton = document.getElementById("bookingAction");
 
     let selectedRoom = null;
+
 
     /* =====================================
        LANGUAGE
@@ -69,6 +120,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function t(key) {
         return translations[getLanguage()][key] || key;
     }
+
 
     /* =====================================
        HELPER FUNCTIONS
@@ -113,6 +165,7 @@ document.addEventListener("DOMContentLoaded", function () {
         return t(labels[status] || "available");
     }
 
+
     /* =====================================
        SWITCH MODAL
     ===================================== */
@@ -133,6 +186,7 @@ document.addEventListener("DOMContentLoaded", function () {
         currentModal.hide();
     }
 
+
     /* =====================================
        BOOKING BUTTON
     ===================================== */
@@ -147,7 +201,7 @@ document.addEventListener("DOMContentLoaded", function () {
         bookingButton.style.display = "none";
         bookingButton.removeAttribute("href");
 
-        if (room.status === "Available") {
+        if (room.status === "Available" && room.bookingCreateUrl) {
 
             bookingButton.href = room.bookingCreateUrl;
             bookingButton.className = "btn btn-primary";
@@ -178,6 +232,7 @@ document.addEventListener("DOMContentLoaded", function () {
             bookingButton.style.display = "inline-block";
         }
     }
+
 
     /* =====================================
        OPEN VIEW ROOM MODAL
@@ -246,6 +301,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
+
     /* =====================================
        OPEN EDIT ROOM MODAL
     ===================================== */
@@ -275,6 +331,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         });
     }
+
 
     /* =====================================
        LANGUAGE CHANGE

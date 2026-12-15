@@ -1,31 +1,40 @@
 
+/* =========================================
+   CHOMPAROOM - ROOM LIST
+========================================= */
 
-
+/* ROOM FLOOR */
 .room-floor-title {
     font-size: 1.05rem;
     font-weight: 700;
     margin-bottom: 15px;
 }
 
+.room-floor-section {
+    margin-bottom: 30px;
+}
+
+/* ROOM GRID */
 .room-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
     gap: 15px;
 }
 
+/* ROOM CARD */
 .room-card {
-    border: 2px solid transparent;
-    border-radius: 12px;
+    width: 100%;
+    min-height: 120px;
     padding: 18px 12px;
-    text-align: center;
-    cursor: pointer;
-    transition: all .2s ease;
-    min-height: 13px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    width: 100%;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
     font-family: inherit;
+    transition: all .2s ease;
 }
 
 .room-card:hover {
@@ -67,15 +76,13 @@
     margin-top: 5px;
 }
 
-.room-floor-section {
-    margin-bottom: 30px;
-}
-
+/* EMPTY STATE */
 .room-empty {
     padding: 45px 15px;
     text-align: center;
 }
 
+/* MODAL */
 .modal-section-title {
     font-weight: 700;
     font-size: .9rem;
@@ -94,7 +101,272 @@
     margin-bottom: 15px;
 }
 
+
+/* =========================================
+   ROOM FILTER - DESKTOP
+========================================= */
+
+.room-filter-row {
+    display: grid;
+    grid-template-columns:
+        minmax(150px, 1.5fr)
+        minmax(100px, 1fr)
+        minmax(110px, 1fr)
+        minmax(110px, 1fr)
+        minmax(120px, 1.2fr)
+        auto;
+    align-items: end;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 24px;
+}
+
+/* SEARCH AND RENT FIELDS */
+.room-filter-row .filter-search,
+.room-filter-row .filter-min-rent,
+.room-filter-row .filter-max-rent {
+    display: grid;
+    grid-template-rows: 22px 40px;
+    row-gap: 6px;
+    min-width: 0;
+}
+
+/* FLOOR AND STATUS DESKTOP FIELDS */
+.room-filter-row .desktop-filter-control {
+    display: grid;
+    grid-template-rows: 22px 40px;
+    row-gap: 6px;
+    width: 100%;
+    min-width: 0;
+}
+
+/* LABELS */
+.room-filter-row .form-label {
+    display: flex;
+    align-items: center;
+    height: 22px;
+    min-height: 22px;
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 22px;
+    white-space: nowrap;
+}
+
+/* INPUTS AND SELECTS */
+.room-filter-row .form-control,
+.room-filter-row .form-select {
+    display: block;
+    width: 100%;
+    height: 40px !important;
+    min-height: 40px !important;
+    margin: 0;
+    padding: 7px 10px;
+    box-sizing: border-box;
+    font-size: 13px;
+    line-height: 24px;
+    border-radius: 7px;
+}
+
+/* FILTER VISIBILITY */
+.room-filter-row .mobile-filter-control {
+    display: none;
+}
+
+/* ACTION BUTTONS */
+.room-filter-row .filter-actions {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    height: 68px;
+    white-space: nowrap;
+}
+
+.room-filter-row .filter-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 11px;
+    font-size: 13px;
+    border-radius: 7px;
+    white-space: nowrap;
+}
+
+/* HIDDEN FILTER VALUES */
+#floorFilterValue,
+#statusFilterValue {
+    display: none !important;
+}
+
+
+/* =========================================
+   TABLET - 769px TO 1100px
+========================================= */
+
+@media (min-width: 769px) and (max-width: 1100px) {
+
+    .room-filter-row {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .room-filter-row .filter-search {
+        grid-column: span 2;
+    }
+
+    .room-filter-row .filter-actions {
+        grid-column: 1 / -1;
+        height: auto;
+        justify-content: flex-end;
+    }
+}
+
+/* =========================================
+   MOBILE - UNDER 769px
+========================================= */
+
+@media (max-width: 768px) {
+
+    .room-filter-row {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: flex-end;
+        gap: 6px;
+        width: 100%;
+        margin-bottom: 18px;
+    }
+
+    /* Hide rent filters */
+    .room-filter-row .filter-min-rent,
+    .room-filter-row .filter-max-rent {
+        display: none !important;
+    }
+
+    /* Search field */
+    .room-filter-row .filter-search {
+        display: flex;
+        flex: 1 1 auto;
+        min-width: 0;
+        flex-direction: column;
+        justify-content: flex-end;
+    }
+
+    .room-filter-row .filter-search .desktop-filter-control {
+        display: grid;
+        grid-template-rows: 16px 36px;
+        row-gap: 4px;
+    }
+
+    .room-filter-row .filter-search .form-label {
+        height: 16px;
+        min-height: 16px;
+        margin: 0;
+        font-size: 10px;
+        line-height: 16px;
+    }
+
+    .room-filter-row .filter-search .form-control {
+        width: 100%;
+        height: 36px !important;
+        min-height: 36px !important;
+        padding: 5px 8px;
+        font-size: 11px;
+        box-sizing: border-box;
+    }
+
+    /* Hide desktop dropdowns */
+    .room-filter-row .filter-floor .desktop-filter-control,
+    .room-filter-row .filter-status .desktop-filter-control {
+        display: none !important;
+    }
+
+    /* Floor and Status */
+    .room-filter-row .filter-floor,
+    .room-filter-row .filter-status {
+        display: flex;
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .room-filter-row .mobile-filter-control {
+        display: block !important;
+        width: 36px;
+        height: 36px;
+    }
+
+    .filter-icon-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border-radius: 7px;
+    }
+
+    .filter-icon-btn i {
+        font-size: 15px;
+    }
+
+    /* Dropdown */
+    .room-filter-row .dropdown-menu {
+        min-width: 150px;
+        padding: 5px;
+        font-size: 13px;
+        z-index: 1055;
+    }
+
+    .room-filter-row .dropdown-item {
+        padding: 8px 10px;
+        border-radius: 5px;
+    }
+
+    /* Action buttons */
+    .room-filter-row .filter-actions {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        height: 36px;
+        gap: 4px;
+    }
+
+    .room-filter-row .filter-actions .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        min-width: 36px;
+        height: 36px;
+        min-height: 36px;
+        padding: 0;
+        font-size: 0;
+    }
+
+    .room-filter-row .filter-actions .btn span {
+        display: none !important;
+    }
+
+    .room-filter-row .filter-actions .btn i {
+        font-size: 15px;
+        margin: 0;
+    }
+}
+
+
+
+/* =========================================
+   SMALL MOBILE - UNDER 576px
+========================================= */
+
 @media (max-width: 576px) {
+
     .room-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
@@ -106,224 +378,103 @@
     }
 }
 
-
-
-/* =========================================
-   ROOM FILTER - RESPONSIVE LAYOUT
-========================================= */
-
-.room-filter-row {
-    display: grid;
-    grid-template-columns:
-        minmax(180px, 1.6fr)
-        minmax(130px, 1fr)
-        minmax(140px, 1fr)
-        minmax(150px, 1.2fr)
-        auto
-        auto;
-    align-items: end;
-    gap: 12px;
-    width: 100%;
-    margin-bottom: 24px;
+/* Floor and Status filter buttons */
+.room-filter-row .filter-icon-btn {
+    color: #800020;
+    background: #f8e9ed;
+    border: 1px solid #e8c5cf;
+    transition: all .2s ease;
 }
 
-.room-filter-row > div {
-    min-width: 0;
+.room-filter-row .filter-icon-btn:hover {
+    color: #ffffff;
+    background: #800020;
+    border-color: #800020;
 }
 
-/* Search, Floor, Rent, and Status */
-.room-filter-row .filter-search,
-.room-filter-row .filter-floor,
-.room-filter-row .filter-rent,
-.room-filter-row .filter-status {
-    min-width: 0;
+/* Reset button */
+.room-filter-row .filter-actions a.btn-outline-secondary {
+    color: #800020;
+    background: #f8e9ed;
+    border: 1px solid #e8c5cf;
+    transition: all .2s ease;
 }
 
-/* Labels */
-.room-filter-row .form-label {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 6px;
-    white-space: normal;
-    line-height: 1.4;
+.room-filter-row .filter-actions a.btn-outline-secondary:hover {
+    color: #ffffff;
+    background: #800020;
+    border-color: #800020;
 }
 
-/* Inputs and Selects */
-.room-filter-row .form-control,
-.room-filter-row .form-select {
-    display: block;
-    width: 100%;
-    min-width: 0;
-    height: 42px;
-    font-size: 13px;
-    border-radius: 7px;
+/* Dark theme */
+[data-theme="dark"] .room-filter-row .filter-icon-btn,
+[data-theme="dark"] .room-filter-row .filter-actions a.btn-outline-secondary {
+    color: #f0b6c6;
+    background: #3b1c29;
+    border-color: #704052;
 }
 
-/* Buttons */
-.room-filter-row .filter-button {
-    min-width: max-content;
+[data-theme="dark"] .room-filter-row .filter-icon-btn:hover,
+[data-theme="dark"] .room-filter-row .filter-actions a.btn-outline-secondary:hover {
+    color: #ffffff;
+    background: #a3264b;
+    border-color: #a3264b;
 }
 
-.room-filter-row .filter-button .btn {
-    min-height: 42px;
-    padding: 0 14px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    white-space: nowrap;
-    font-size: 13px;
-    border-radius: 7px;
+/* FLOOR - Blue */
+.room-filter-row .filter-floor .filter-icon-btn {
+    color: #2563eb;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
 }
 
-/* Medium screens */
-@media (max-width: 1200px) {
-    .room-filter-row {
-        grid-template-columns:
-            minmax(180px, 1.5fr)
-            minmax(130px, 1fr)
-            minmax(140px, 1fr);
-    }
+.room-filter-row .filter-floor .filter-icon-btn:hover {
+    color: #ffffff;
+    background: #2563eb;
+    border-color: #2563eb;
 }
 
-/* Tablets and smaller screens */
-@media (max-width: 768px) {
-    .room-filter-row {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-    }
-
-    .room-filter-row .filter-search {
-        grid-column: 1 / -1;
-    }
+/* STATUS - Purple */
+.room-filter-row .filter-status .filter-icon-btn {
+    color: #7c3aed;
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
 }
 
-/* Mobile */
-@media (max-width: 480px) {
-    .room-filter-row {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
-
-    .room-filter-row .filter-search {
-        grid-column: auto;
-    }
-
-    .room-filter-row .filter-button {
-        width: 100%;
-    }
-
-    .room-filter-row .filter-button .btn {
-        width: 100%;
-    }
+.room-filter-row .filter-status .filter-icon-btn:hover {
+    color: #ffffff;
+    background: #7c3aed;
+    border-color: #7c3aed;
 }
 
-/* =================================
-   ROOM STATISTICS CARDS
-================================= */
-
-.room-stat-card {
-    border-radius: 12px;
-    transition: all 0.25s ease;
+/* RESET - Orange */
+.room-filter-row .filter-actions a.btn-outline-secondary {
+    color: #ea580c;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
 }
 
-/* TOTAL - BLUE */
-.total-room-card {
-    background-color: #eff6ff !important;
-    border: 1px solid #bfdbfe !important;
+.room-filter-row .filter-actions a.btn-outline-secondary:hover {
+    color: #ffffff;
+    background: #ea580c;
+    border-color: #ea580c;
 }
 
-.total-room-card:hover {
-    background-color: #dbeafe !important;
-    border-color: #3b82f6 !important;
-    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.18) !important;
-    transform: translateY(-4px);
+/* DARK MODE */
+[data-theme="dark"] .room-filter-row .filter-floor .filter-icon-btn {
+    color: #93c5fd;
+    background: #172554;
+    border-color: #1e40af;
 }
 
-/* AVAILABLE - GREEN */
-.available-room-card {
-    background-color: #f0fdf4 !important;
-    border: 1px solid #bbf7d0 !important;
+[data-theme="dark"] .room-filter-row .filter-status .filter-icon-btn {
+    color: #c4b5fd;
+    background: #2e1065;
+    border-color: #6d28d9;
 }
 
-.available-room-card:hover {
-    background-color: #dcfce7 !important;
-    border-color: #22c55e !important;
-    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.18) !important;
-    transform: translateY(-4px);
-}
-
-/* OCCUPIED - RED */
-.occupied-room-card {
-    background-color: #fef2f2 !important;
-    border: 1px solid #fecaca !important;
-}
-
-.occupied-room-card:hover {
-    background-color: #fee2e2 !important;
-    border-color: #ef4444 !important;
-    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.18) !important;
-    transform: translateY(-4px);
-}
-
-/* MAINTENANCE - PURPLE */
-.maintenance-room-card {
-    background-color: #faf5ff !important;
-    border: 1px solid #e9d5ff !important;
-}
-
-.maintenance-room-card:hover {
-    background-color: #f3e8ff !important;
-    border-color: #a855f7 !important;
-    box-shadow: 0 8px 20px rgba(147, 51, 234, 0.18) !important;
-    transform: translateY(-4px);
-}
-
-/* =================================
-   DARK THEME
-================================= */
-
-/* Total - Blue */
-[data-theme="dark"] .total-room-card {
-    background-color: #172554 !important;
-    border-color: #1e40af !important;
-}
-
-[data-theme="dark"] .total-room-card:hover {
-    background-color: #19264a !important;
-    border-color: #60a5fa !important;
-}
-
-/* Available - Green */
-[data-theme="dark"] .available-room-card {
-    background-color: #052e16 !important;
-    border-color: #166534 !important;
-}
-
-[data-theme="dark"] .available-room-card:hover {
-    background-color: #14532d !important;
-    border-color: #4ade80 !important;
-}
-
-/* Occupied - Red */
-[data-theme="dark"] .occupied-room-card {
-    background-color: #450a0a !important;
-    border-color: #991b1b !important;
-}
-
-[data-theme="dark"] .occupied-room-card:hover {
-    background-color: #7f1d1d !important;
-    border-color: #f87171 !important;
-}
-
-/* Maintenance - Purple */
-[data-theme="dark"] .maintenance-room-card {
-    background-color: #2e1065 !important;
-    border-color: #6b21a8 !important;
-}
-
-[data-theme="dark"] .maintenance-room-card:hover {
-    background-color: #4c1d95 !important;
-    border-color: #c084fc !important;
+[data-theme="dark"] .room-filter-row .filter-actions a.btn-outline-secondary {
+    color: #fdba74;
+    background: #431407;
+    border-color: #9a3412;
 }

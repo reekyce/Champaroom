@@ -77,36 +77,75 @@
 
     </div>
 
-    <!-- FILTERS -->
-    <form method="GET" class="room-filter-row">
 
-        <!-- SEARCH ROOMS -->
+    <!-- ROOM FILTER -->
+    <form method="GET" class="room-filter-row" id="roomFilterForm">
+
+        <!-- SEARCH -->
         <div class="filter-search">
-            <label class="form-label" data-i18n="rooms.search_rooms">
-                Search Rooms
-            </label>
-            <input type="text"
-                name="search"
-                class="form-control"
-                data-i18n-placeholder="rooms.search_placeholder"
-                placeholder="Room number or name..."
-                value="{{ search }}">
+            <div class="desktop-filter-control">
+                <label class="form-label" data-i18n="rooms.search_rooms">
+                    Search Rooms
+                </label>
+
+                <input type="text"
+                    name="search"
+                    class="form-control"
+                    data-i18n-placeholder="rooms.search_placeholder"
+                    placeholder="Room number or name..."
+                    value="{{ search }}">
+            </div>
         </div>
 
         <!-- FLOOR -->
         <div class="filter-floor">
-            <label class="form-label" data-i18n="rooms.floor">
-                Floor
-            </label>
-            <select name="floor" class="form-select">
-                <option value="" data-i18n="rooms.all_floors">All Floors</option>
-                {% for floor in floors %}
-                    <option value="{{ floor }}"
-                        {% if selected_floor|string == floor|string %}selected{% endif %}>
-                        {{ floor }}
-                    </option>
-                {% endfor %}
-            </select>
+
+            <!-- Desktop -->
+            <div class="desktop-filter-control">
+                <label class="form-label" data-i18n="rooms.floor">
+                    Floor
+                </label>
+
+                <select class="form-select" id="desktopFloor">
+                    <option value="">All Floors</option>
+
+                    {% for floor in floors %}
+                        <option value="{{ floor }}"
+                            {% if selected_floor|string == floor|string %}selected{% endif %}>
+                            {{ floor }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Mobile -->
+            <div class="mobile-filter-control dropdown">
+                <button type="button"
+                        class="btn btn-outline-secondary filter-icon-btn"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                        title="Filter by floor">
+                    <i class="bi bi-layers"></i>
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <button type="button" class="dropdown-item"
+                                data-filter="floor" data-value="">
+                            All Floors
+                        </button>
+                    </li>
+
+                    {% for floor in floors %}
+                        <li>
+                            <button type="button" class="dropdown-item"
+                                    data-filter="floor" data-value="{{ floor }}">
+                                {{ floor }}
+                            </button>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
         </div>
 
         <!-- MINIMUM RENT -->
@@ -114,6 +153,7 @@
             <label class="form-label" data-i18n="rooms.minimum_rent">
                 Minimum Rent
             </label>
+
             <input type="number"
                 name="min_rent"
                 class="form-control"
@@ -127,6 +167,7 @@
             <label class="form-label" data-i18n="rooms.maximum_rent">
                 Maximum Rent
             </label>
+
             <input type="number"
                 name="max_rent"
                 class="form-control"
@@ -137,32 +178,99 @@
 
         <!-- ROOM STATUS -->
         <div class="filter-status">
-            <label class="form-label" data-i18n="rooms.room_status">
-                Room Status
-            </label>
-            <select name="status" class="form-select">
-                <option value="" data-i18n="rooms.all_statuses">All Statuses</option>
-                <option value="Available"
-                    {% if selected_status == 'Available' %}selected{% endif %}
-                    data-i18n="rooms.available">Available</option>
-                <option value="Occupied"
-                    {% if selected_status == 'Occupied' %}selected{% endif %}
-                    data-i18n="rooms.occupied">Occupied</option>
-                <option value="Maintenance"
-                    {% if selected_status == 'Maintenance' %}selected{% endif %}
-                    data-i18n="rooms.maintenance">Maintenance</option>
-            </select>
+
+            <!-- Desktop -->
+            <div class="desktop-filter-control">
+                <label class="form-label" data-i18n="rooms.room_status">
+                    Room Status
+                </label>
+
+                <select class="form-select" id="desktopStatus">
+                    <option value="">All Statuses</option>
+
+                    <option value="Available"
+                        {% if selected_status == 'Available' %}selected{% endif %}>
+                        Available
+                    </option>
+
+                    <option value="Occupied"
+                        {% if selected_status == 'Occupied' %}selected{% endif %}>
+                        Occupied
+                    </option>
+
+                    <option value="Maintenance"
+                        {% if selected_status == 'Maintenance' %}selected{% endif %}>
+                        Maintenance
+                    </option>
+                </select>
+            </div>
+
+            <!-- Mobile -->
+            <div class="mobile-filter-control dropdown">
+                <button type="button"
+                        class="btn btn-outline-secondary filter-icon-btn"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                        title="Filter by status">
+                    <i class="bi bi-funnel"></i>
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <button type="button" class="dropdown-item"
+                                data-filter="status" data-value="">
+                            All Statuses
+                        </button>
+                    </li>
+
+                    <li>
+                        <button type="button" class="dropdown-item"
+                                data-filter="status" data-value="Available">
+                            Available
+                        </button>
+                    </li>
+
+                    <li>
+                        <button type="button" class="dropdown-item"
+                                data-filter="status" data-value="Occupied">
+                            Occupied
+                        </button>
+                    </li>
+
+                    <li>
+                        <button type="button" class="dropdown-item"
+                                data-filter="status" data-value="Maintenance">
+                            Maintenance
+                        </button>
+                    </li>
+                </ul>
+            </div>
         </div>
 
-        <!-- BUTTONS -->
+        <!-- HIDDEN FILTER VALUES -->
+        <input type="hidden"
+            name="floor"
+            id="floorFilterValue"
+            value="{{ selected_floor }}">
+
+        <input type="hidden"
+            name="status"
+            id="statusFilterValue"
+            value="{{ selected_status }}">
+
+        <!-- ACTION BUTTONS -->
         <div class="filter-actions">
-            <button type="submit" class="btn btn-primary">
+
+            <button type="submit"
+                    class="btn btn-primary"
+                    title="Search">
                 <i class="bi bi-search"></i>
                 <span data-i18n="rooms.search_button">Search</span>
             </button>
 
             <a href="{{ url_for('rooms.list_rooms') }}"
-            class="btn btn-outline-secondary">
+            class="btn btn-outline-secondary"
+            title="Clear">
                 <i class="bi bi-arrow-counterclockwise"></i>
                 <span data-i18n="rooms.clear">Clear</span>
             </a>
@@ -175,14 +283,15 @@
                 max_rent=max_rent,
                 status=selected_status
             ) }}"
-            class="btn btn-success">
+            class="btn btn-success"
+            title="Export">
                 <i class="bi bi-file-earmark-excel"></i>
                 <span data-i18n="rooms.export">Export</span>
             </a>
+
         </div>
 
     </form>
-
 
     <!-- ROOM GRID -->
     <div class="card border-0 shadow-sm">
@@ -736,70 +845,6 @@
     </div>
 </div>
 
-
-<!-- ==================================================
-     MODAL JAVASCRIPT
-================================================== -->
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    const roomModal = document.getElementById("viewRoomModal");
-
-    const bookingAction = document.getElementById("bookingAction");
-    const bookingActionText = document.getElementById("bookingActionText");
-    const bookingActionIcon = document.getElementById("bookingActionIcon");
-
-    roomModal.addEventListener("show.bs.modal", function (event) {
-
-        const roomCard = event.relatedTarget;
-
-        const status = roomCard.dataset.status;
-        const createUrl = roomCard.dataset.bookingCreateUrl;
-        const detailUrl = roomCard.dataset.bookingDetailUrl;
-
-        const currentLanguage = document.documentElement.lang;
-
-        // Hide booking action by default
-        bookingAction.style.display = "none";
-        bookingAction.removeAttribute("href");
-
-        if (status === "Available") {
-
-            bookingAction.href = createUrl;
-            bookingAction.className = "btn btn-primary";
-
-            bookingActionText.textContent =
-                currentLanguage === "km"
-                    ? "កក់បន្ទប់"
-                    : "Book Room";
-
-            bookingActionIcon.className =
-                "bi bi-calendar-plus me-1";
-
-            bookingAction.style.display = "inline-block";
-
-        } else if (status === "Occupied" && detailUrl) {
-
-            bookingAction.href = detailUrl;
-            bookingAction.className = "btn btn-danger";
-
-            bookingActionText.textContent =
-                currentLanguage === "km"
-                    ? "ព័ត៌មានការកក់"
-                    : "Booking Information";
-
-            bookingActionIcon.className =
-                "bi bi-info-circle me-1";
-
-            bookingAction.style.display = "inline-block";
-
-        }
-
-    });
-
-});
-</script>
 
 <script src="{{ url_for('static', filename='js/list.js') }}"></script>
 

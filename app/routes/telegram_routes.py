@@ -159,20 +159,98 @@ def build_rooms_message(user):
 
     return "\n".join(lines)
 
-
-
 # ==========================================
 # BUILD ROOM STATUS MESSAGE
 # ==========================================
-
 def build_room_status_message(user, room_status):
+
+    # ======================================
+    # OCCUPIED ROOMS WITH TENANT INFORMATION
+    # ======================================
+
+    if room_status.lower() == "occupied":
+
+        query = Booking.query.join(
+            Room,
+            Booking.room_id == Room.room_id
+        ).filter(
+            func.lower(Room.status) == "occupied",
+            Booking.booking_status == "Confirmed",
+            Booking.move_in_date.isnot(None),
+            Booking.move_out_date.is_(None)
+        )
+
+        # Admin sees all rooms.
+        # Operator sees only their own rooms.
+        if user.role != "Admin":
+            query = query.filter(
+                Room.created_by == user.user_id
+            )
+
+        bookings = query.order_by(
+            Room.floor.asc(),
+            Room.room_number.asc()
+        ).all()
+
+        lines = [
+            "🏠 CHOMPAROOM",
+            "━━━━━━━━━━━━━━━━━━",
+            "🔴 OCCUPIED ROOMS",
+            ""
+        ]
+
+        if not bookings:
+            lines.extend([
+                "No occupied rooms found.",
+                "",
+                "🔴 Total Occupied Rooms: 0"
+            ])
+
+            return "\n".join(lines)
+
+        for booking in bookings:
+
+            room = booking.room
+            tenant = booking.tenant
+
+            tenant_name = (
+                tenant.full_name
+                if tenant else "Unknown"
+            )
+
+            move_in_date = (
+                booking.move_in_date.strftime("%d %b %Y")
+                if booking.move_in_date else "N/A"
+            )
+
+            rent = f"${room.monthly_rent:,.2f}"
+
+            lines.extend([
+                f"🏠 Room {room.room_number}",
+                f"   📝 Name: {room.room_name}",
+                f"   🏢 Floor: {room.floor}",
+                f"   👤 Tenant: {tenant_name}",
+                f"   📅 Move-in Date: {move_in_date}",
+                f"   💰 Monthly Rent: {rent}",
+                f"   📌 Status: 🔴 Occupied",
+                ""
+            ])
+
+        lines.extend([
+            "━━━━━━━━━━━━━━━━━━",
+            f"🔴 Total Occupied Rooms: {len(bookings)}"
+        ])
+
+        return "\n".join(lines)
+
+    # ======================================
+    # OTHER ROOM STATUSES
+    # ======================================
 
     query = Room.query.filter(
         func.lower(Room.status) == room_status.lower()
     )
 
-    # Admin sees all rooms.
-    # Operator sees only their own rooms.
     if user.role != "Admin":
         query = query.filter_by(
             created_by=user.user_id
@@ -236,8 +314,6 @@ def build_room_status_message(user, room_status):
     ])
 
     return "\n".join(lines)
-
-
 
 # ==========================================
 # TELEGRAM WEBHOOK

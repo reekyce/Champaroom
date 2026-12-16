@@ -23,6 +23,7 @@ from flask_login import login_required, current_user
 from app.extensions import csrf
 from app.models.room import Room
 from app.models.telegram_connection import TelegramConnection
+from app.models.booking import Booking
 
 from app.services.telegram_service import (
     connect_telegram_chat,
@@ -83,10 +84,16 @@ def send_telegram_message(chat_id, message):
 
 def build_rooms_message(user):
 
+    display_name = (
+        user.full_name
+        or getattr(user, "username", None)
+        or "User"
+    )
+
     query = Room.query
 
-    # Admin can see all rooms.
-    # Operator can only see their own rooms.
+    # Admin sees all rooms.
+    # Operator sees only their own rooms.
     if user.role != "Admin":
         query = query.filter_by(
             created_by=user.user_id
@@ -99,7 +106,7 @@ def build_rooms_message(user):
 
     if not rooms:
         return (
-            "🏠 {display_name}\n"
+            f"🏠 {display_name}\n"
             "━━━━━━━━━━━━━━━━━━\n"
             "📋 ALL ROOMS\n\n"
             "No rooms found."
@@ -110,39 +117,52 @@ def build_rooms_message(user):
     maintenance = 0
 
     lines = [
-        "🏠 {display_name}",
+        f"🏠 {display_name}",
         "━━━━━━━━━━━━━━━━━━",
         "📋 ALL ROOMS",
         ""
     ]
 
-    for index, room in enumerate(rooms, start=1):
+    for room in rooms:
 
         status = (room.status or "").strip().lower()
 
         if status == "available":
             available += 1
             status_icon = "🟢"
+            status_label = "Available"
 
         elif status == "occupied":
             occupied += 1
             status_icon = "🔴"
+            status_label = "Occupied"
 
         elif status == "maintenance":
             maintenance += 1
             status_icon = "🟡"
+            status_label = "Maintenance"
 
         else:
             status_icon = "⚪"
-
-        rent = f"${room.monthly_rent:,.2f}"
+            status_label = room.status or "Unknown"
 
         lines.extend([
             f"🏠 Room {room.room_number}",
             f"   📝 Name: {room.room_name}",
             f"   🏢 Floor: {room.floor}",
-            f"   💰 Monthly Rent: {rent}",
-            f"   📌 Status: {status_icon} {room.status}",
+            f"   💰 Monthly Rent: ${room.monthly_rent:,.2f}",
+        ])
+
+        # Show move-in date only for occupied rooms.
+        if status == "occupied":
+            move_in_date = get_room_move_in_date(room)
+
+            lines.append(
+                f"   📅 Move-in Date: {move_in_date}"
+            )
+
+        lines.extend([
+            f"   📌 Status: {status_icon} {status_label}",
             ""
         ])
 
@@ -160,6 +180,125 @@ def build_rooms_message(user):
     return "\n".join(lines)
 
 
+# ==========================================
+# BUILD ROOM STATUS MESSAGE
+# ==========================================
+
+def build_room_status_message(user, room_status):
+
+    display_name = (
+        user.full_name
+        or getattr(user, "username", None)
+        or "User"
+    )
+
+    room_status = room_status.strip().lower()
+
+    status_config = {
+        "available": {
+            "title": "AVAILABLE ROOMS",
+            "icon": "🟢",
+            "label": "Available"
+        },
+        "occupied": {
+            "title": "OCCUPIED ROOMS",
+            "icon": "🔴",
+            "label": "Occupied"
+        },
+        "maintenance": {
+            "title": "MAINTENANCE ROOMS",
+            "icon": "🟡",
+            "label": "Maintenance"
+        }
+    }
+
+    config = status_config.get(room_status)
+
+    if not config:
+        raise ValueError("Invalid room status.")
+
+    query = Room.query.filter(
+        func.lower(Room.status) == room_status
+    )
+
+    # Admin sees all rooms.
+    # Operator sees only their own rooms.
+    if user.role != "Admin":
+        query = query.filter_by(
+            created_by=user.user_id
+        )
+
+    rooms = query.order_by(
+        Room.floor.asc(),
+        Room.room_number.asc()
+    ).all()
+
+    lines = [
+        f"🏠 {display_name}",
+        "━━━━━━━━━━━━━━━━━━",
+        f"{config['icon']} {config['title']}",
+        ""
+    ]
+
+    if not rooms:
+        lines.extend([
+            "No rooms found.",
+            "",
+            f"{config['icon']} Total {config['label']} Rooms: 0"
+        ])
+
+        return "\n".join(lines)
+
+    for room in rooms:
+
+        lines.extend([
+            f"🏠 Room {room.room_number}",
+            f"   📝 Name: {room.room_name}",
+            f"   🏢 Floor: {room.floor}",
+            f"   💰 Monthly Rent: ${room.monthly_rent:,.2f}",
+        ])
+
+        # Show move-in date for occupied rooms.
+        if room_status == "occupied":
+
+            move_in_date = get_room_move_in_date(room)
+
+            lines.append(
+                f"   📅 Move-in Date: {move_in_date}"
+            )
+
+        lines.extend([
+            f"   📌 Status: {config['icon']} {config['label']}",
+            ""
+        ])
+
+    lines.extend([
+        "━━━━━━━━━━━━━━━━━━",
+        f"{config['icon']} Total {config['label']} Rooms: {len(rooms)}"
+    ])
+
+    return "\n".join(lines)
+
+
+# ==========================================
+# GET ROOM MOVE-IN DATE
+# ==========================================
+
+def get_room_move_in_date(room):
+
+    booking = Booking.query.filter(
+        Booking.room_id == room.room_id,
+        Booking.booking_status == "Confirmed",
+        Booking.move_in_date.isnot(None),
+        Booking.move_out_date.is_(None)
+    ).order_by(
+        Booking.move_in_date.desc()
+    ).first()
+
+    if booking and booking.move_in_date:
+        return booking.move_in_date.strftime("%d %b %Y")
+
+    return "N/A"
 
 # ==========================================
 # BUILD ROOM STATUS MESSAGE

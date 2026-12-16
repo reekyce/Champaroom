@@ -99,7 +99,7 @@ def build_rooms_message(user):
 
     if not rooms:
         return (
-            "🏠 CHOMPAROOM\n"
+            "🏠 {display_name}\n"
             "━━━━━━━━━━━━━━━━━━\n"
             "📋 ALL ROOMS\n\n"
             "No rooms found."
@@ -110,7 +110,7 @@ def build_rooms_message(user):
     maintenance = 0
 
     lines = [
-        "🏠 CHOMPAROOM",
+        "🏠 {display_name}",
         "━━━━━━━━━━━━━━━━━━",
         "📋 ALL ROOMS",
         ""
@@ -204,7 +204,7 @@ def build_room_status_message(user, room_status):
     config = status_config[room_status.lower()]
 
     lines = [
-        "🏠 CHOMPAROOM",
+        "🏠 {display_name}",
         "━━━━━━━━━━━━━━━━━━",
         f"{config['icon']} {config['title']}",
         ""
@@ -311,7 +311,7 @@ def telegram_webhook():
         if not connection or not connection.user:
             send_telegram_message(
                 chat_id,
-                "⚠️ Your Telegram account is not connected to Chomparoom."
+                "⚠️ Your Telegram account is not connected to Champaroom."
             )
             return jsonify({"ok": True})
 
@@ -320,7 +320,7 @@ def telegram_webhook():
         if not user.is_active:
             send_telegram_message(
                 chat_id,
-                "Your Chomparoom account is inactive. Please contact your administrator."
+                "Your Champaroom account is inactive. Please contact your administrator."
             )
             return jsonify({"ok": True})
 
@@ -354,9 +354,9 @@ def telegram_webhook():
         if not connection or not connection.user:
             send_telegram_message(
                 chat_id,
-                "⚠️ Your Telegram account is not connected to Chomparoom.\n\n"
+                "⚠️ Your Telegram account is not connected to Champaroom.\n\n"
                 "Please connect your account through:\n"
-                "Chomparoom → Settings → Telegram Integration."
+                "Champaroom → Settings → Telegram Integration."
             )
 
             return jsonify({"ok": True})
@@ -366,7 +366,7 @@ def telegram_webhook():
         if not user.is_active:
             send_telegram_message(
                 chat_id,
-                "Your Chomparoom account is inactive. Please contact your administrator."
+                "Your Champaroom account is inactive. Please contact your administrator."
             )
 
             return jsonify({"ok": True})
@@ -408,12 +408,13 @@ def telegram_webhook():
     if not verification_code:
         send_telegram_message(
             chat_id,
-            "Welcome to Chomparoom!\n\n"
+            "Welcome to Champaroom!\n\n"
             "To connect your account:\n"
-            "1. Open Chomparoom Settings.\n"
+            "1. Open Champaroom Settings.\n"
             "2. Go to Telegram Integration.\n"
             "3. Generate a connection link.\n"
-            "4. Open that link and press Start."
+            "4. Open that link and press Start.\n"
+            "Or https://champaroom.onrender.com/settings/telegram"
         )
 
         return jsonify({"ok": True})

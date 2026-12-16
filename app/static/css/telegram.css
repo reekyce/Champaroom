@@ -1,0 +1,20 @@
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    width: auto;
+    padding: 4px 8px;
+    font-size: 10px;
+    line-height: 1.4;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    .btn-back {
+        padding: 4px 8px;
+        font-size: 11px;
+    }
+}

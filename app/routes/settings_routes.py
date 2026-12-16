@@ -754,3 +754,98 @@ def appearance():
         "settings/appearance.html",
         preference=preference
     )
+
+
+# --------------------------------------------------
+# DIRECTORY PROFILE SETTINGS
+# --------------------------------------------------
+
+@settings_bp.route("/directory-profile", methods=["GET", "POST"])
+@login_required
+def directory_profile():
+
+    # Only Operators can manage public directory settings.
+    if not current_user.is_operator():
+        abort(403)
+
+    preference = UserPreference.query.filter_by(
+        user_id=current_user.user_id
+    ).first()
+
+    if preference is None:
+        preference = UserPreference(
+            user_id=current_user.user_id,
+            font_size="medium",
+            directory_enabled=False,
+            phone_visible=False,
+            email_visible=False
+        )
+
+        db.session.add(preference)
+        db.session.commit()
+
+    if request.method == "POST":
+
+        directory_enabled = (
+            request.form.get("directory_enabled") == "on"
+        )
+
+        phone_visible = (
+            request.form.get("phone_visible") == "on"
+        )
+
+        email_visible = (
+            request.form.get("email_visible") == "on"
+        )
+
+        public_description = request.form.get(
+            "public_description", ""
+        ).strip()
+
+        if len(public_description) > 10000:
+            flash(
+                "Description cannot exceed 10,000 characters.",
+                "danger"
+            )
+
+            return redirect(
+                url_for("settings.directory_profile")
+            )
+
+        try:
+            preference.directory_enabled = directory_enabled
+
+            preference.phone_visible = phone_visible
+            preference.email_visible = email_visible
+
+            preference.public_description = (
+                public_description or None
+            )
+
+            db.session.commit()
+
+            flash(
+                "Directory profile settings saved successfully.",
+                "success"
+            )
+
+        except Exception:
+            db.session.rollback()
+
+            current_app.logger.exception(
+                "Failed to update directory profile settings."
+            )
+
+            flash(
+                "Unable to save directory profile settings.",
+                "danger"
+            )
+
+        return redirect(
+            url_for("settings.directory_profile")
+        )
+
+    return render_template(
+        "settings/directory_profile.html",
+        preference=preference
+    )

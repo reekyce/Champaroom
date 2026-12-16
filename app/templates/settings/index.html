@@ -82,6 +82,39 @@
         </div>
 
 
+
+        <!-- DIRECTORY PROFILE: OPERATOR ONLY -->
+        {% if current_user.is_operator() %}
+        <div class="col-12 col-md-6">
+            <a href="{{ url_for('settings.directory_profile') }}"
+               class="settings-card-link">
+
+                <div class="settings-card">
+                    <div class="settings-icon">
+                        <i class="bi bi-building-check"></i>
+                    </div>
+
+                    <div>
+                        <h5 class="fw-bold mb-2">
+                            Directory Profile
+                        </h5>
+
+                        <p class="text-muted mb-0">
+                            Manage your public business listing,
+                            contact visibility, and business description
+                            on Champarentalroom.
+                        </p>
+                    </div>
+
+                    <i class="bi bi-arrow-up-right settings-arrow"></i>
+                </div>
+
+            </a>
+        </div>
+        {% endif %}
+
+
+
         <!-- DATE & TIME SETTINGS: ADMIN ONLY -->
          {% if current_user.is_admin() %}
             <div class="col-12 col-md-6">

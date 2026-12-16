@@ -1,0 +1,164 @@
+
+{% extends "base.html" %}
+
+{% block title %}Directory Profile Settings{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-3">
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">
+                <i class="bi bi-building me-2"></i>
+                Directory Profile
+            </h4>
+            <p class="text-muted small mb-0">
+                Manage how your rental business appears in the public directory.
+            </p>
+        </div>
+
+        <a href="{{ url_for('settings.index') }}"
+           class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back
+        </a>
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('settings.directory_profile') }}">
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="rounded-3 bg-primary bg-opacity-10 text-primary p-3">
+                        <i class="bi bi-globe2 fs-4"></i>
+                    </div>
+
+                    <div>
+                        <h6 class="fw-bold mb-1">
+                            Public Directory Listing
+                        </h6>
+                        <p class="text-muted small mb-0">
+                            Allow your business to appear in Champarentalroom.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="form-check form-switch">
+                    <input
+                        class="form-check-input"
+                        type="checkbox"
+                        role="switch"
+                        id="directory_enabled"
+                        name="directory_enabled"
+                        {% if preference.directory_enabled %}checked{% endif %}
+                    >
+
+                    <label class="form-check-label fw-semibold"
+                           for="directory_enabled">
+                        Enable public business listing
+                    </label>
+                </div>
+
+                <small class="text-muted d-block mt-2">
+                    Your business will remain private until you enable this option.
+                </small>
+
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+
+                <h6 class="fw-bold mb-1">
+                    <i class="bi bi-shield-lock me-2"></i>
+                    Contact Privacy
+                </h6>
+
+                <p class="text-muted small mb-4">
+                    Choose which contact information visitors can see.
+                </p>
+
+                <div class="form-check form-switch mb-3">
+                    <input
+                        class="form-check-input"
+                        type="checkbox"
+                        role="switch"
+                        id="phone_visible"
+                        name="phone_visible"
+                        {% if preference.phone_visible %}checked{% endif %}
+                    >
+
+                    <label class="form-check-label"
+                           for="phone_visible">
+                        Show business phone number
+                    </label>
+                </div>
+
+                <div class="form-check form-switch">
+                    <input
+                        class="form-check-input"
+                        type="checkbox"
+                        role="switch"
+                        id="email_visible"
+                        name="email_visible"
+                        {% if preference.email_visible %}checked{% endif %}
+                    >
+
+                    <label class="form-check-label"
+                           for="email_visible">
+                        Show business email address
+                    </label>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+
+                <h6 class="fw-bold mb-1">
+                    <i class="bi bi-card-text me-2"></i>
+                    Business Description
+                </h6>
+
+                <p class="text-muted small mb-3">
+                    Introduce your rental business to potential customers.
+                </p>
+
+                <textarea
+                    class="form-control"
+                    name="public_description"
+                    id="public_description"
+                    rows="5"
+                    maxlength="10000"
+                    placeholder="Write something about your rental business..."
+                >{{ preference.public_description or '' }}</textarea>
+
+                <div class="form-text">
+                    Maximum 10,000 characters.
+                </div>
+
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <button type="reset"
+                    class="btn btn-outline-secondary">
+                Reset
+            </button>
+
+            <button type="submit"
+                    class="btn btn-primary">
+                <i class="bi bi-check-circle me-1"></i>
+                Save Settings
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

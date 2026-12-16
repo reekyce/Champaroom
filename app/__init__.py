@@ -189,29 +189,34 @@ def create_app():
     # NAVBAR NOTIFICATIONS
     # ==========================================
 
+    
     @app.context_processor
     def inject_navbar_notifications():
+
+        profile_image_url = None
 
         if not current_user.is_authenticated:
             return {
                 "profile_image_url": None
             }
-        profile_image_url : None
-        
+
         if current_user.profile_image_key:
             try:
                 from app.services.r2_storage_service import get_r2_image_url
-                
+
                 profile_image_url = get_r2_image_url(
                     current_user.profile_image_key
                 )
+
             except Exception:
                 app.logger.exception(
                     "Unable to generate navbar profile image url."
                 )
+
         return {
             "profile_image_url": profile_image_url
         }
+
     # ==========================================
     # IMPORT MODELS
     # ==========================================

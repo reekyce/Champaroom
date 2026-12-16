@@ -20,11 +20,39 @@ class UserPreference(db.Model):
         index=True
     )
 
+    # General preferences
     font_size = db.Column(
         db.String(20),
         nullable=False,
         default="medium",
         server_default="medium"
+    )
+
+    # Public directory preferences
+    directory_enabled = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False,
+        server_default=db.false()
+    )
+
+    phone_visible = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False,
+        server_default=db.false()
+    )
+
+    email_visible = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False,
+        server_default=db.false()
+    )
+
+    public_description = db.Column(
+        db.Text,
+        nullable=True
     )
 
     updated_at = db.Column(

@@ -4,6 +4,7 @@ import hmac
 import json
 import time
 import uuid
+import os
 
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError

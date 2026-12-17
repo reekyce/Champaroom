@@ -10,7 +10,8 @@ from flask import (
     redirect,
     url_for,
     flash,
-    abort
+    abort,
+    current_app
 )
 
 from flask_login import login_required, current_user
@@ -24,6 +25,7 @@ from app.models.tenant import Tenant
 from app.models.meter_reading import MeterReading
 from app.models.user import User
 from app.utils.decorators import permission_required
+from app.integrations.champarentalroom import sync_operator_rooms
 
 
 room_bp = Blueprint(
@@ -32,6 +34,35 @@ room_bp = Blueprint(
     url_prefix="/rooms"
 )
 
+# --------------------------------------------------
+# HELPER: SYNC PUBLIC ROOMS AFTER ROOM CHANGES
+# --------------------------------------------------
+
+def sync_public_rooms_after_change():
+
+    try:
+        preference = current_user.preference
+
+        if not preference or not preference.directory_enabled:
+            return
+
+        result = sync_operator_rooms(
+            current_user,
+            preference
+        )
+
+        if not result.get("success", False):
+            current_app.logger.warning(
+                "Public room synchronization failed for operator %s: %s",
+                current_user.user_id,
+                result
+            )
+
+    except Exception:
+        current_app.logger.exception(
+            "Error synchronizing public rooms for operator %s",
+            current_user.user_id
+        )
 
 # --------------------------------------------------
 # HELPER: VALIDATE DECIMAL VALUES
@@ -1120,6 +1151,9 @@ def add_room():
 
             db.session.commit()
 
+            # Automatically synchronize public rooms.
+            sync_public_rooms_after_change()
+
             if status == "Occupied":
 
                 flash(
@@ -1351,6 +1385,9 @@ def edit_room(room_id):
 
             db.session.commit()
 
+            # Automatically synchronize public rooms.
+            sync_public_rooms_after_change()
+
             flash(
                 "Room updated successfully.",
                 "success"
@@ -1395,6 +1432,9 @@ def delete_room(room_id):
 
         db.session.delete(room)
         db.session.commit()
+
+        # Automatically synchronize public rooms.
+        sync_public_rooms_after_change()
 
         flash(
             "Room deleted successfully.",

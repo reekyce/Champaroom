@@ -746,6 +746,7 @@ def appearance():
     )
 
 
+
 # --------------------------------------------------
 # DIRECTORY PROFILE SETTINGS
 # --------------------------------------------------
@@ -770,19 +771,24 @@ def directory_profile():
             font_size="medium",
             directory_enabled=False,
             phone_visible=False,
-            email_visible=False
+            email_visible=False,
+            show_available_rooms=True,
+            show_occupied_rooms=False
         )
 
         db.session.add(preference)
         db.session.commit()
 
-    # GET BUSINESS INFORMATION FROM INVOICE TEMPLATE.
-    # This is available for both GET and POST requests.
+    # Get business information from invoice template.
     invoice_template = InvoiceTemplate.query.filter_by(
         operator_id=current_user.user_id
     ).first()
 
     if request.method == "POST":
+
+        # =========================================
+        # READ DIRECTORY SETTINGS
+        # =========================================
 
         directory_enabled = (
             request.form.get("directory_enabled") == "on"
@@ -796,9 +802,21 @@ def directory_profile():
             request.form.get("email_visible") == "on"
         )
 
+        show_available_rooms = (
+            request.form.get("show_available_rooms") == "on"
+        )
+
+        show_occupied_rooms = (
+            request.form.get("show_occupied_rooms") == "on"
+        )
+
         public_description = request.form.get(
             "public_description", ""
         ).strip()
+
+        # =========================================
+        # VALIDATE DESCRIPTION
+        # =========================================
 
         if len(public_description) > 10000:
 
@@ -811,7 +829,10 @@ def directory_profile():
                 url_for("settings.directory_profile")
             )
 
-        # REQUIRE BUSINESS DETAILS BEFORE PUBLICATION.
+        # =========================================
+        # VALIDATE BUSINESS INFORMATION
+        # =========================================
+
         if directory_enabled:
 
             if not invoice_template:
@@ -840,19 +861,30 @@ def directory_profile():
                     url_for("settings.directory_profile")
                 )
 
+        # =========================================
+        # SAVE LOCAL SETTINGS
+        # =========================================
+
         try:
 
-            # SAVE LOCAL SETTINGS.
+            # Business visibility
             preference.directory_enabled = directory_enabled
 
-            preference.phone_visible = (
-                directory_enabled and phone_visible
+            # Contact privacy
+            # These settings remain independent.
+            preference.phone_visible = phone_visible
+            preference.email_visible = email_visible
+
+            # Public room visibility
+            preference.show_available_rooms = (
+                show_available_rooms
             )
 
-            preference.email_visible = (
-                directory_enabled and email_visible
+            preference.show_occupied_rooms = (
+                show_occupied_rooms
             )
 
+            # Business description
             preference.public_description = (
                 public_description or None
             )
@@ -876,7 +908,10 @@ def directory_profile():
                 url_for("settings.directory_profile")
             )
 
-        # SYNCHRONIZE WITH CHAMPARENTALROOM.
+        # =========================================
+        # SYNCHRONIZE WITH CHAMPARENTALROOM
+        # =========================================
+
         try:
 
             result = sync_operator_profile(
@@ -926,6 +961,7 @@ def directory_profile():
         preference=preference,
         invoice_template=invoice_template
     )
+
 
 # ==========================================
 # DIRECTORY PROFILE BUSINESS LOGO PREVIEW

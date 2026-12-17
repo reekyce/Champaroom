@@ -49,6 +49,20 @@ class UserPreference(db.Model):
         default=False,
         server_default=db.false()
     )
+    
+    show_available_rooms = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=True,
+        server_default=db.true()
+    )
+
+    show_occupied_rooms = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False,
+        server_default=db.false()
+    )
 
     public_description = db.Column(
         db.Text,

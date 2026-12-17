@@ -29,6 +29,9 @@ from app.extensions import db
 from app.models.payment import Payment
 from app.models.booking import Booking
 from app.models.invoice_template import InvoiceTemplate
+from app.models.user_preference import UserPreference
+from app.integrations.champarentalroom import sync_operator_profile
+from app.services.r2_storage_service import get_r2_object_bytes
 
 from app.services.invoice_snapshot_service import (
     issue_invoice,
@@ -1703,6 +1706,38 @@ def use_template(design_key):
         delete_uploaded_template_images(
             old_images_to_delete
         )
+        
+        # ======================================
+        # SYNC OPERATOR PROFILE
+        # ======================================
+
+        if current_user.is_operator():
+
+            try:
+                preference = UserPreference.query.filter_by(
+                    user_id=current_user.user_id
+                ).first()
+
+                if preference:
+
+                    sync_result = sync_operator_profile(
+                        user=current_user,
+                        preference=preference,
+                        invoice_template=get_active_template(owner_id)
+                    )
+
+                    if not sync_result.get("success"):
+                        current_app.logger.error(
+                            "Invoice template saved, but Champarentalroom synchronization failed for operator %s: %s",
+                            current_user.user_id,
+                            sync_result.get("message")
+                        )
+
+            except Exception:
+                current_app.logger.exception(
+                    "Unexpected Champarentalroom synchronization error for operator %s.",
+                    current_user.user_id
+                )
 
         flash(
             f"{AVAILABLE_DESIGNS[design_key]} invoice template saved successfully.",
@@ -1747,3 +1782,85 @@ def use_template(design_key):
             design_key=design_key
         )
     )
+
+    """
+    Securely display the current operator's business logo.
+
+    Only the authenticated owner can access their logo.
+    The R2 bucket remains private.
+    """
+
+    # Operators only
+    if not current_user.is_operator():
+        abort(404)
+
+    # Retrieve this operator's invoice template
+    invoice_template = InvoiceTemplate.query.filter_by(
+        operator_id=current_user.user_id
+    ).first()
+
+    if not invoice_template or not invoice_template.logo_path:
+        abort(404)
+
+    logo_path = invoice_template.logo_path
+
+    try:
+        # Retrieve image from Cloudflare R2
+        if logo_path.startswith("uploads/"):
+            # Support legacy local uploads
+            import os
+
+            static_folder = os.path.abspath(
+                current_app.static_folder
+            )
+
+            file_path = os.path.abspath(
+                os.path.join(static_folder, logo_path)
+            )
+
+            if os.path.commonpath(
+                [static_folder, file_path]
+            ) != static_folder:
+                abort(404)
+
+            if not os.path.isfile(file_path):
+                abort(404)
+
+            with open(file_path, "rb") as image_file:
+                image_bytes = image_file.read()
+
+        else:
+            image_bytes = get_r2_object_bytes(logo_path)
+
+        if not image_bytes:
+            abort(404)
+
+        # Determine image MIME type
+        mime_type, _ = mimetypes.guess_type(logo_path)
+
+        allowed_types = {
+            "image/png",
+            "image/jpeg",
+            "image/webp",
+        }
+
+        if mime_type not in allowed_types:
+            abort(404)
+
+        response = send_file(
+            BytesIO(image_bytes),
+            mimetype=mime_type,
+            max_age=0
+        )
+
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Cache-Control"] = "private, no-store"
+
+        return response
+
+    except Exception:
+        current_app.logger.exception(
+            "Unable to load directory business logo for operator %s.",
+            current_user.user_id
+        )
+        abort(404)

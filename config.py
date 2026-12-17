@@ -1,27 +1,39 @@
 
 import os
 from pathlib import Path
+
 from dotenv import load_dotenv
 from sqlalchemy import URL
 
+
 BASE_DIR = Path(__file__).resolve().parent
 
-# Environment variables from Render take priority
+# Environment variables from Render take priority.
 load_dotenv(BASE_DIR / ".env", override=False)
 
 
 class Config:
-    # Application security
+
+    # ==========================================
+    # APPLICATION SECURITY
+    # ==========================================
+
     SECRET_KEY = os.getenv("SECRET_KEY")
 
-    # Session cookie settings
+    # ==========================================
+    # SESSION COOKIE SETTINGS
+    # ==========================================
+
     SESSION_COOKIE_SECURE = (
         os.getenv("COOKIE_SECURE", "true").lower() == "true"
     )
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
 
-    # Database: Supabase PostgreSQL
+    # ==========================================
+    # DATABASE: SUPABASE POSTGRESQL
+    # ==========================================
+
     SQLALCHEMY_DATABASE_URI = URL.create(
         drivername="postgresql+psycopg",
         username=os.getenv("DB_USER"),
@@ -33,13 +45,40 @@ class Config:
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    # Telegram Integration
+    # ==========================================
+    # TELEGRAM INTEGRATION
+    # ==========================================
+
     TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
     TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET")
     TELEGRAM_BOT_USERNAME = "ChamparoomBot"
 
-    # Application URL
+    # ==========================================
+    # APPLICATION URL
+    # ==========================================
+
     APP_BASE_URL = os.getenv(
         "APP_BASE_URL",
         "https://champaroom.onrender.com"
+    )
+
+    # ==========================================
+    # CHAMPARENTALROOM INTEGRATION
+    # ==========================================
+
+    # Champarentalroom webhook receiver URL.
+    CHAMPARENTALROOM_WEBHOOK_URL = os.getenv(
+        "CHAMPARENTALROOM_WEBHOOK_URL",
+        "http://127.0.0.1:5001/api/webhooks/champaroom"
+    )
+
+    # Shared HMAC webhook secret.
+    CHAMPAROOM_WEBHOOK_SECRET = os.getenv(
+        "CHAMPAROOM_WEBHOOK_SECRET"
+    )
+
+    # Public base URL for business logo images.
+    CHAMPAROOM_PUBLIC_BASE_URL = os.getenv(
+        "CHAMPAROOM_PUBLIC_BASE_URL",
+        "http://127.0.0.1:5000"
     )

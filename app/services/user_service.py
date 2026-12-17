@@ -1,9 +1,13 @@
 
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from flask import current_app
 
 from app.extensions import db
 from app.models.user import User
 from app.models.user_permission import UserPermission
+from app.models.user_preference import UserPreference
+from app.models.invoice_template import InvoiceTemplate
+from app.integrations.champarentalroom import sync_operator_profile
 
 
 class UserService:
@@ -18,6 +22,56 @@ class UserService:
         "daily_prorated",
         "full_monthly"
     }
+
+    # ======================================
+    # SYNC OPERATOR DIRECTORY STATUS
+    # ======================================
+
+    @staticmethod
+    def sync_operator_directory_status(user):
+        """Synchronize operator status with Champarentalroom."""
+
+        if not user or user.role != "Operator":
+            return
+
+        try:
+            preference = UserPreference.query.filter_by(
+                user_id=user.user_id
+            ).first()
+
+            if not preference:
+                current_app.logger.info(
+                    "No directory preferences found for operator %s. Synchronization skipped.",
+                    user.user_id
+                )
+                return
+
+            invoice_template = InvoiceTemplate.query.filter_by(
+                operator_id=user.user_id
+            ).first()
+
+            result = sync_operator_profile(
+                user=user,
+                preference=preference,
+                invoice_template=invoice_template
+            )
+
+            if not result.get("success"):
+                current_app.logger.error(
+                    "Directory synchronization failed for operator %s: %s",
+                    user.user_id,
+                    result.get("message")
+                )
+
+        except Exception:
+            current_app.logger.exception(
+                "Unexpected directory synchronization error for operator %s.",
+                user.user_id
+            )
+
+    # ======================================
+    # GET ALL USERS
+    # ======================================
 
     @staticmethod
     def get_all_users(search=None, status=None):
@@ -50,6 +104,10 @@ class UserService:
             User.created_at.desc()
         ).all()
 
+    # ======================================
+    # GET USER BY ID
+    # ======================================
+
     @staticmethod
     def get_user_by_id(user_id):
         """Get an Operator by ID."""
@@ -58,6 +116,10 @@ class UserService:
             user_id=user_id,
             role="Operator"
         ).first()
+
+    # ======================================
+    # CREATE USER
+    # ======================================
 
     @staticmethod
     def create_user(form):
@@ -116,6 +178,10 @@ class UserService:
 
             return False, "Unable to create the Operator account."
 
+    # ======================================
+    # UPDATE USER
+    # ======================================
+
     @staticmethod
     def update_user(user, form):
         """Update an existing Operator account."""
@@ -132,6 +198,8 @@ class UserService:
             UserService.ALLOWED_EARLY_CHECKOUT_POLICIES
         ):
             return False, "Invalid early checkout billing policy."
+
+        previous_status = user.is_active
 
         user.full_name = form.full_name.data.strip()
         user.username = form.username.data.strip()
@@ -159,12 +227,14 @@ class UserService:
 
         user.is_active = bool(form.is_active.data)
 
-        # Change password only when a new password is provided.
         if form.password.data:
             user.set_password(form.password.data)
 
         try:
             db.session.commit()
+
+            if previous_status != user.is_active:
+                UserService.sync_operator_directory_status(user)
 
             return True, user
 
@@ -181,6 +251,10 @@ class UserService:
 
             return False, "Unable to update the Operator account."
 
+    # ======================================
+    # TOGGLE USER STATUS
+    # ======================================
+
     @staticmethod
     def toggle_user_status(user):
         """Activate or deactivate an Operator account."""
@@ -193,6 +267,9 @@ class UserService:
         try:
             db.session.commit()
 
+            # Synchronize after successful local database commit.
+            UserService.sync_operator_directory_status(user)
+
             status = "activated" if user.is_active else "deactivated"
 
             return True, f"Operator account {status} successfully."
@@ -201,6 +278,10 @@ class UserService:
             db.session.rollback()
 
             return False, "Unable to change the account status."
+
+    # ======================================
+    # GET USER PERMISSIONS
+    # ======================================
 
     @staticmethod
     def get_user_permissions(user):
@@ -213,6 +294,10 @@ class UserService:
             assignment.permission
             for assignment in user.permission_assignments.all()
         ]
+
+    # ======================================
+    # UPDATE USER PERMISSIONS
+    # ======================================
 
     @staticmethod
     def update_user_permissions(user, permission_ids):
@@ -253,6 +338,10 @@ class UserService:
 
             return False, "Unable to update Operator permissions."
 
+    # ======================================
+    # DELETE USER
+    # ======================================
+
     @staticmethod
     def delete_user(user):
         """Delete an Operator only when no dependent records exist."""
@@ -260,7 +349,6 @@ class UserService:
         if not user or user.role != "Operator":
             return False, "Operator account not found."
 
-        # Check for related business records before deleting.
         protected_relationships = [
             "rooms",
             "tenants",
@@ -296,3 +384,4 @@ class UserService:
                 "Unable to delete this account. "
                 "It may have related records."
             )
+    

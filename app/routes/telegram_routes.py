@@ -552,8 +552,7 @@ def telegram_webhook():
             "1. Open Champaroom Settings.\n"
             "2. Go to Telegram Integration.\n"
             "3. Generate a connection link.\n"
-            "4. Open that link and press Start.\n"
-            "Or https://champaroom.onrender.com/settings/telegram"
+            "4. Open that link and press Start."
         )
 
         return jsonify({"ok": True})

@@ -5,8 +5,12 @@
 
 {% block content %}
 
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/directory_profile.css') }}">
+
 <div class="container-fluid py-3">
 
+    <!-- Page Header -->
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
         <div>
             <h4 class="fw-bold mb-1">
@@ -25,140 +29,353 @@
         </a>
     </div>
 
-    <form method="POST"
-          action="{{ url_for('settings.directory_profile') }}">
+    <div class="row g-4">
 
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-body p-4">
+        <!-- ================================= -->
+        <!-- LEFT: DIRECTORY PROFILE FORM -->
+        <!-- ================================= -->
 
-                <div class="d-flex align-items-center gap-3 mb-3">
-                    <div class="rounded-3 bg-primary bg-opacity-10 text-primary p-3">
-                        <i class="bi bi-globe2 fs-4"></i>
+        <div class="col-12 col-lg-6">
+
+            <form id="directoryProfileForm"
+                  method="POST"
+                  action="{{ url_for('settings.directory_profile') }}"
+                  data-phone="{{ invoice_template.business_phone if invoice_template else '' }}"
+                  data-email="{{ invoice_template.business_email if invoice_template else '' }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <!-- Public Directory Listing -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4">
+
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="rounded-3 bg-primary bg-opacity-10 text-primary p-3">
+                                <i class="bi bi-globe2 fs-4"></i>
+                            </div>
+
+                            <div>
+                                <h6 class="fw-bold mb-1">
+                                    Public Directory Listing
+                                </h6>
+                                <p class="text-muted small mb-0">
+                                    Allow your business to appear in Champarentalroom.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="form-check form-switch">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                role="switch"
+                                id="directory_enabled"
+                                name="directory_enabled"
+                                {% if preference.directory_enabled %}checked{% endif %}
+                            >
+
+                            <label class="form-check-label fw-semibold"
+                                   for="directory_enabled">
+                                Enable public business listing
+                            </label>
+                        </div>
+
+                        <small class="text-muted d-block mt-2">
+                            Your business will remain private until you enable this option.
+                        </small>
+
                     </div>
+                </div>
 
-                    <div>
+                <!-- Contact Privacy -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4">
+
                         <h6 class="fw-bold mb-1">
-                            Public Directory Listing
+                            <i class="bi bi-shield-lock me-2"></i>
+                            Contact Privacy
                         </h6>
-                        <p class="text-muted small mb-0">
-                            Allow your business to appear in Champarentalroom.
+
+                        <p class="text-muted small mb-4">
+                            Choose which contact information visitors can see.
                         </p>
+
+                        <div class="form-check form-switch mb-3">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                role="switch"
+                                id="phone_visible"
+                                name="phone_visible"
+                                {% if preference.phone_visible %}checked{% endif %}
+                            >
+
+                            <label class="form-check-label"
+                                   for="phone_visible">
+                                Show business phone number
+                            </label>
+                        </div>
+
+                        <div class="form-check form-switch">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                role="switch"
+                                id="email_visible"
+                                name="email_visible"
+                                {% if preference.email_visible %}checked{% endif %}
+                            >
+
+                            <label class="form-check-label"
+                                   for="email_visible">
+                                Show business email address
+                            </label>
+                        </div>
+
                     </div>
                 </div>
 
-                <div class="form-check form-switch">
-                    <input
-                        class="form-check-input"
-                        type="checkbox"
-                        role="switch"
-                        id="directory_enabled"
-                        name="directory_enabled"
-                        {% if preference.directory_enabled %}checked{% endif %}
-                    >
+                <!-- Business Description -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4">
 
-                    <label class="form-check-label fw-semibold"
-                           for="directory_enabled">
-                        Enable public business listing
-                    </label>
+                        <h6 class="fw-bold mb-1">
+                            <i class="bi bi-card-text me-2"></i>
+                            Business Description
+                        </h6>
+
+                        <p class="text-muted small mb-3">
+                            Introduce your rental business to potential customers.
+                        </p>
+
+                        <textarea
+                            class="form-control"
+                            name="public_description"
+                            id="public_description"
+                            rows="5"
+                            maxlength="10000"
+                            placeholder="Write something about your rental business..."
+                        >{{ preference.public_description or '' }}</textarea>
+
+                        <div class="d-flex justify-content-between mt-2">
+                            <small class="text-muted">
+                                Maximum 10,000 characters.
+                            </small>
+
+                            <small class="text-muted">
+                                <span id="descriptionCount">0</span>/10,000
+                            </small>
+                        </div>
+
+                    </div>
                 </div>
 
-                <small class="text-muted d-block mt-2">
-                    Your business will remain private until you enable this option.
-                </small>
+                <!-- Actions -->
+                <div class="d-flex justify-content-end gap-2 mb-4">
+
+                    <button type="reset"
+                            class="btn btn-outline-secondary">
+                        Reset
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Save Settings
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <!-- ================================= -->
+        <!-- RIGHT: PUBLIC DIRECTORY PREVIEW -->
+        <!-- ================================= -->
+
+        <div class="col-12 col-lg-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <!-- Preview Header -->
+                <div class="card-header bg-transparent border-0 p-4 pb-2">
+
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+
+                        <div>
+                            <h6 class="fw-bold mb-1">
+                                <i class="bi bi-eye me-2"></i>
+                                Public Directory Preview
+                            </h6>
+
+                            <p class="text-muted small mb-0">
+                                Preview how your business information will appear.
+                            </p>
+                        </div>
+
+                        <span id="previewStatus"
+                              class="badge rounded-pill bg-secondary">
+                            Private
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="card-body p-4">
+
+                    <!-- Business Header -->
+                    <div class="d-flex align-items-center gap-3 mb-4">
+
+                        <!-- Business Logo -->
+                        <div class="directory-preview-logo-wrapper">
+
+                            {% if invoice_template and invoice_template.logo_path %}
+
+                                <img
+                                    src="{{ url_for('settings.directory_logo_preview') }}"
+                                    alt="Business Logo"
+                                    id="directoryPreviewLogo"
+                                    class="directory-preview-logo"
+                                    onerror="
+                                        this.style.display='none';
+                                        this.nextElementSibling.style.display='flex';
+                                    "
+                                >
+
+                                <div class="directory-preview-logo-fallback"
+                                    style="display: none;">
+                                    <i class="bi bi-building"></i>
+                                </div>
+
+                            {% else %}
+
+                                <div class="directory-preview-logo-fallback">
+                                    <i class="bi bi-building"></i>
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                        <!-- Business Information -->
+                        <div class="min-w-0">
+
+                            <h5 class="fw-bold mb-1 text-break"
+                                id="previewBusinessName">
+                                {{ invoice_template.business_name if invoice_template and invoice_template.business_name else 'Your Business Name' }}
+                            </h5>
+
+                            <div class="text-muted small">
+                                <i class="bi bi-person me-1"></i>
+                                {{ current_user.full_name }}
+                            </div>
+
+                            <div class="text-muted small mt-1"
+                                 id="previewLocation">
+                                <i class="bi bi-geo-alt me-1"></i>
+                                {{ invoice_template.business_address if invoice_template and invoice_template.business_address else 'Business location not provided' }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <!-- Description -->
+                    <div class="mb-4">
+
+                        <h6 class="fw-bold mb-2">
+                            Business Description
+                        </h6>
+
+                        <p class="text-muted small mb-0"
+                           id="previewDescription"
+                           style="white-space:pre-line;">
+                            {{ preference.public_description or 'Your business description will appear here.' }}
+                        </p>
+
+                    </div>
+
+                    <hr>
+
+                    <!-- Contact Information -->
+                    <div>
+
+                        <h6 class="fw-bold mb-3">
+                            Contact Information
+                        </h6>
+
+                        <!-- Phone -->
+                        <div id="previewPhoneWrapper"
+                             class="d-flex align-items-center gap-2 mb-3">
+
+                            <div class="rounded-2 bg-primary bg-opacity-10 text-primary p-2">
+                                <i class="bi bi-telephone"></i>
+                            </div>
+
+                            <div>
+                                <small class="text-muted d-block">
+                                    Business Phone
+                                </small>
+
+                                <span class="small fw-semibold"
+                                      id="previewPhone">
+                                    {{ invoice_template.business_phone if invoice_template and invoice_template.business_phone and preference.phone_visible else 'Not publicly visible' }}
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <!-- Email -->
+                        <div id="previewEmailWrapper"
+                             class="d-flex align-items-center gap-2">
+
+                            <div class="rounded-2 bg-primary bg-opacity-10 text-primary p-2">
+                                <i class="bi bi-envelope"></i>
+                            </div>
+
+                            <div>
+                                <small class="text-muted d-block">
+                                    Business Email
+                                </small>
+
+                                <span class="small fw-semibold"
+                                      id="previewEmail">
+                                    {{ invoice_template.business_email if invoice_template and invoice_template.business_email and preference.email_visible else 'Not publicly visible' }}
+                                </span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <!-- Preview Notice -->
+                    <div class="alert alert-info border-0 small mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        This is a preview. Your business will only appear publicly after enabling the listing and receiving approval from Champarentalroom.
+                    </div>
+
+                </div>
 
             </div>
+
         </div>
 
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-body p-4">
-
-                <h6 class="fw-bold mb-1">
-                    <i class="bi bi-shield-lock me-2"></i>
-                    Contact Privacy
-                </h6>
-
-                <p class="text-muted small mb-4">
-                    Choose which contact information visitors can see.
-                </p>
-
-                <div class="form-check form-switch mb-3">
-                    <input
-                        class="form-check-input"
-                        type="checkbox"
-                        role="switch"
-                        id="phone_visible"
-                        name="phone_visible"
-                        {% if preference.phone_visible %}checked{% endif %}
-                    >
-
-                    <label class="form-check-label"
-                           for="phone_visible">
-                        Show business phone number
-                    </label>
-                </div>
-
-                <div class="form-check form-switch">
-                    <input
-                        class="form-check-input"
-                        type="checkbox"
-                        role="switch"
-                        id="email_visible"
-                        name="email_visible"
-                        {% if preference.email_visible %}checked{% endif %}
-                    >
-
-                    <label class="form-check-label"
-                           for="email_visible">
-                        Show business email address
-                    </label>
-                </div>
-
-            </div>
-        </div>
-
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-body p-4">
-
-                <h6 class="fw-bold mb-1">
-                    <i class="bi bi-card-text me-2"></i>
-                    Business Description
-                </h6>
-
-                <p class="text-muted small mb-3">
-                    Introduce your rental business to potential customers.
-                </p>
-
-                <textarea
-                    class="form-control"
-                    name="public_description"
-                    id="public_description"
-                    rows="5"
-                    maxlength="10000"
-                    placeholder="Write something about your rental business..."
-                >{{ preference.public_description or '' }}</textarea>
-
-                <div class="form-text">
-                    Maximum 10,000 characters.
-                </div>
-
-            </div>
-        </div>
-
-        <div class="d-flex justify-content-end gap-2">
-            <button type="reset"
-                    class="btn btn-outline-secondary">
-                Reset
-            </button>
-
-            <button type="submit"
-                    class="btn btn-primary">
-                <i class="bi bi-check-circle me-1"></i>
-                Save Settings
-            </button>
-        </div>
-
-    </form>
+    </div>
 
 </div>
+
+<!-- ================================= -->
+<!-- LIVE PREVIEW SCRIPT -->
+<!-- ================================= -->
+
+<script src="{{ url_for('static', filename='js/directory_profile.js') }}"></script>
 
 {% endblock %}

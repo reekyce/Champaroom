@@ -93,6 +93,15 @@ class Config:
         "CHAMPAROOM_PUBLIC_BASE_URL",
         "http://127.0.0.1:5000"
     )
+    
+    CHAMPARENTALROOM_API_BASE_URL = os.getenv(
+        "CHAMPARENTALROOM_API_BASE_URL",
+        ""
+    ).rstrip("/")
+
+    CHAMPARENTALROOM_API_SECRET = os.getenv(
+        "CHAMPARENTALROOM_API_SECRET"
+    )
 
     # =================================================
     # SQLALCHEMY SETTINGS

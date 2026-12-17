@@ -6,11 +6,16 @@ import subprocess
 import uuid
 import mimetypes
 from io import BytesIO
+import hashlib
+import hmac
+import secrets
+import time
 
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
-
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
 from app.models.user import User
 
 from flask import (
@@ -23,6 +28,7 @@ from flask import (
     redirect,
     url_for,
     send_file,
+    jsonify,
 )
 
 from flask_login import login_required, current_user
@@ -49,6 +55,198 @@ settings_bp = Blueprint(
 def admin_required():
     if not current_user.is_admin():
         abort(403)
+
+
+# ==========================================
+# CHAMPARENTALROOM DIRECTORY APPROVAL API
+# ==========================================
+
+def _directory_api_request(remote_path):
+    """
+    Secure server-to-server request to Champarentalroom.
+    Uses HMAC-SHA256 authentication.
+    """
+
+    base_url = current_app.config.get(
+        "CHAMPARENTALROOM_API_BASE_URL"
+    )
+
+    secret = current_app.config.get(
+        "CHAMPARENTALROOM_API_SECRET"
+    )
+
+    if not base_url or not secret:
+        current_app.logger.error(
+            "Champarentalroom API configuration is missing."
+        )
+
+        return {
+            "status": "error",
+            "message": "Directory integration is not configured."
+        }, 503
+
+    method = request.method.upper()
+
+    body = (
+        request.get_data(cache=True)
+        if method != "GET"
+        else b""
+    )
+
+    query_string = request.query_string
+
+    timestamp = str(int(time.time()))
+    nonce = secrets.token_urlsafe(24)
+
+    body_hash = hashlib.sha256(body).hexdigest()
+
+    query_hash_input = query_string.hex()
+
+    canonical_request = "\n".join([
+        timestamp,
+        method,
+        remote_path,
+        query_hash_input,
+        body_hash,
+        nonce
+    ])
+
+    signature = hmac.new(
+        secret.encode("utf-8"),
+        canonical_request.encode("utf-8"),
+        hashlib.sha256
+    ).hexdigest()
+
+    headers = {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "X-Integration-Timestamp": timestamp,
+        "X-Integration-Nonce": nonce,
+        "X-Integration-Signature": f"sha256={signature}"
+    }
+
+    query_suffix = (
+        "?" + query_string.decode("latin-1")
+        if query_string
+        else ""
+    )
+
+    api_url = (
+        base_url.rstrip("/")
+        + remote_path
+        + query_suffix
+    )
+
+    try:
+        req = Request(
+            api_url,
+            data=body if method != "GET" else None,
+            headers=headers,
+            method=method
+        )
+
+        try:
+            with urlopen(req, timeout=20) as response:
+                response_body = response.read()
+                response_status = response.status
+
+        except HTTPError as error:
+            response_body = error.read()
+            response_status = error.code
+
+        result = json.loads(
+            response_body.decode("utf-8")
+        )
+
+        return result, response_status
+
+    except (URLError, TimeoutError, OSError):
+        current_app.logger.exception(
+            "Champarentalroom API connection failed."
+        )
+
+        return {
+            "status": "error",
+            "message": "Unable to connect to the directory service."
+        }, 502
+
+    except (ValueError, UnicodeDecodeError):
+        current_app.logger.exception(
+            "Invalid response from Champarentalroom API."
+        )
+
+        return {
+            "status": "error",
+            "message": "Invalid response from the directory service."
+        }, 502
+
+
+# ==========================================
+# DIRECTORY APPROVAL ROUTES
+# ==========================================
+
+@settings_bp.route(
+    "/api/directory-approvals/operators",
+    methods=["GET"]
+)
+@login_required
+def directory_approval_operators():
+
+    admin_required()
+
+    result, status_code = _directory_api_request(
+        "/api/admin/integration/operators"
+    )
+
+    return jsonify(result), status_code
+
+
+@settings_bp.route(
+    "/api/directory-approvals/operators/<int:operator_id>",
+    methods=["GET"]
+)
+@login_required
+def directory_approval_operator_details(operator_id):
+
+    admin_required()
+
+    result, status_code = _directory_api_request(
+        f"/api/admin/integration/operators/{operator_id}"
+    )
+
+    return jsonify(result), status_code
+
+
+@settings_bp.route(
+    "/api/directory-approvals/operators/<int:operator_id>/approve",
+    methods=["POST"]
+)
+@login_required
+def approve_directory_operator(operator_id):
+
+    admin_required()
+
+    result, status_code = _directory_api_request(
+        f"/api/admin/integration/operators/{operator_id}/approve"
+    )
+
+    return jsonify(result), status_code
+
+
+@settings_bp.route(
+    "/api/directory-approvals/operators/<int:operator_id>/reject",
+    methods=["POST"]
+)
+@login_required
+def reject_directory_operator(operator_id):
+
+    admin_required()
+
+    result, status_code = _directory_api_request(
+        f"/api/admin/integration/operators/{operator_id}/reject"
+    )
+
+    return jsonify(result), status_code
 
 
 # --------------------------------------------------
@@ -919,6 +1117,16 @@ def directory_profile():
                 preference=preference,
                 invoice_template=invoice_template
             )
+            
+            current_app.logger.info(
+                "Directory sync settings for operator %s: enabled=%s, phone=%s, email=%s, available=%s, occupied=%s",
+                current_user.user_id,
+                preference.directory_enabled,
+                preference.phone_visible,
+                preference.email_visible,
+                preference.show_available_rooms,
+                preference.show_occupied_rooms
+            )
 
             if result.get("success"):
 
@@ -1046,3 +1254,12 @@ def directory_logo_preview():
             current_user.user_id
         )
         abort(404)
+        
+@settings_bp.route("/directory-approvals")
+@login_required
+def directory_approvals():
+    admin_required()
+
+    return render_template(
+        "settings/directory_approvals.html"
+    )

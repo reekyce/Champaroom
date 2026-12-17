@@ -145,6 +145,36 @@
             </div>
         {% endif %}
 
+        <!-- DIRECTORY APPROVALS: ADMIN ONLY -->
+        {% if current_user.is_admin() %}
+        <div class="col-12 col-md-6">
+            <a href="{{ url_for('settings.directory_approvals') }}"
+            class="settings-card-link">
+
+                <div class="settings-card">
+                    <div class="settings-icon">
+                        <i class="bi bi-clipboard-check"></i>
+                    </div>
+
+                    <div>
+                        <h5 class="fw-bold mb-2">
+                            Directory Approvals
+                        </h5>
+
+                        <p class="text-muted mb-0">
+                            Review, approve, or reject operator applications
+                            submitted to Champarentalroom.
+                        </p>
+                    </div>
+
+                    <i class="bi bi-arrow-up-right settings-arrow"></i>
+                </div>
+
+            </a>
+        </div>
+        {% endif %}
+
+
 
         <!-- TRUSTED DEVICE ADMIN ONLY -->
          {% if current_user.is_admin() %}

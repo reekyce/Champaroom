@@ -1,0 +1,401 @@
+
+{% extends "base.html" %}
+
+{% block title %}Directory Approvals{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-3">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+
+        <div>
+            <h5 class="fw-bold mb-1">
+                <i class="bi bi-building-check me-2"></i>
+                Directory Approvals
+            </h5>
+
+            <p class="text-muted small mb-0">
+                Review and manage operator publication requests.
+            </p>
+        </div>
+
+        <a href="{{ url_for('settings.index') }}"
+           class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back
+        </a>
+
+    </div>
+
+    <!-- API RESPONSE MESSAGE -->
+    <div id="approvalMessage"
+         class="alert d-none mb-3"
+         role="alert"
+         aria-live="polite">
+    </div>
+
+    <!-- LOADING INDICATOR -->
+    <div id="approvalLoading"
+         class="text-center py-4 d-none">
+
+        <div class="spinner-border text-primary"
+             role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+
+        <p class="text-muted small mt-2 mb-0">
+            Loading operator applications...
+        </p>
+
+    </div>
+
+    <!-- APPROVAL FORM -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-body py-3">
+
+            <h6 class="fw-bold mb-1">
+                <i class="bi bi-person-check me-2"></i>
+                Operator Approval Form
+            </h6>
+
+            <small class="text-muted">
+                Select an operator and review their directory profile.
+            </small>
+
+        </div>
+
+        <div class="card-body">
+
+            <form id="directoryApprovalForm"
+                  autocomplete="off"
+                  onsubmit="return false;">
+
+                <!-- OPERATOR SELECTION -->
+                <div class="mb-4">
+
+                    <label for="operator_id"
+                           class="form-label small fw-semibold">
+                        Select Operator
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <select class="form-select form-select-sm"
+                            id="operator_id"
+                            name="operator_id"
+                            required>
+
+                        <option value="">
+                            Select an operator...
+                        </option>
+
+                    </select>
+
+                    <div class="form-text">
+                        Only operators who have enabled directory publication
+                        are eligible for review.
+                    </div>
+
+                </div>
+
+                <!-- BUSINESS INFORMATION -->
+                <div class="border rounded-3 p-3 mb-4">
+
+                    <h6 class="fw-bold small mb-3">
+                        <i class="bi bi-building me-2"></i>
+                        Business Information
+                    </h6>
+
+                    <div class="row g-3">
+
+                        <!-- BUSINESS NAME -->
+                        <div class="col-12 col-md-6">
+
+                            <label for="business_name"
+                                   class="form-label small fw-semibold">
+                                Business Name
+                            </label>
+
+                            <input type="text"
+                                   class="form-control form-control-sm"
+                                   id="business_name"
+                                   readonly
+                                   placeholder="Business name">
+
+                        </div>
+
+                        <!-- OPERATOR NAME -->
+                        <div class="col-12 col-md-6">
+
+                            <label for="operator_name"
+                                   class="form-label small fw-semibold">
+                                Operator Name
+                            </label>
+
+                            <input type="text"
+                                   class="form-control form-control-sm"
+                                   id="operator_name"
+                                   readonly
+                                   placeholder="Operator name">
+
+                        </div>
+
+                        <!-- SOURCE OPERATOR ID -->
+                        <div class="col-12 col-md-6">
+
+                            <label for="source_operator_id"
+                                   class="form-label small fw-semibold">
+                                Source Operator ID
+                            </label>
+
+                            <input type="text"
+                                   class="form-control form-control-sm"
+                                   id="source_operator_id"
+                                   readonly
+                                   placeholder="Operator ID">
+
+                        </div>
+
+                        <!-- DIRECTORY STATUS -->
+                        <div class="col-12 col-md-6">
+
+                            <label for="directory_status"
+                                   class="form-label small fw-semibold">
+                                Submission Status
+                            </label>
+
+                            <input type="text"
+                                   class="form-control form-control-sm"
+                                   id="directory_status"
+                                   readonly
+                                   placeholder="Pending">
+
+                        </div>
+
+                        <!-- BUSINESS PHONE -->
+                        <div class="col-12 col-md-6">
+
+                            <label for="business_phone"
+                                   class="form-label small fw-semibold">
+                                Business Phone
+                            </label>
+
+                            <input type="text"
+                                   class="form-control form-control-sm"
+                                   id="business_phone"
+                                   readonly
+                                   placeholder="Not provided">
+
+                        </div>
+
+                        <!-- BUSINESS EMAIL -->
+                        <div class="col-12 col-md-6">
+
+                            <label for="business_email"
+                                   class="form-label small fw-semibold">
+                                Business Email
+                            </label>
+
+                            <input type="email"
+                                   class="form-control form-control-sm"
+                                   id="business_email"
+                                   readonly
+                                   placeholder="Not provided">
+
+                        </div>
+
+                        <!-- BUSINESS LOCATION -->
+                        <div class="col-12">
+
+                            <label for="business_location"
+                                   class="form-label small fw-semibold">
+                                Business Location
+                            </label>
+
+                            <textarea class="form-control form-control-sm"
+                                      id="business_location"
+                                      rows="2"
+                                      readonly
+                                      placeholder="Business address"></textarea>
+
+                        </div>
+
+                        <!-- PUBLIC DESCRIPTION -->
+                        <div class="col-12">
+
+                            <label for="public_description"
+                                   class="form-label small fw-semibold">
+                                Public Description
+                            </label>
+
+                            <textarea class="form-control form-control-sm"
+                                      id="public_description"
+                                      rows="3"
+                                      readonly
+                                      placeholder="Business description"></textarea>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- PRIVACY AND VISIBILITY -->
+                <div class="border rounded-3 p-3 mb-4">
+
+                    <h6 class="fw-bold small mb-1">
+                        <i class="bi bi-shield-lock me-2"></i>
+                        Public Directory Visibility
+                    </h6>
+
+                    <p class="text-muted small mb-3">
+                        Review the visibility permissions selected by the operator.
+                        Approval must not change these permissions.
+                    </p>
+
+                    <div class="row g-3">
+
+                        <div class="col-12 col-md-6">
+
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       id="phone_visible"
+                                       disabled>
+
+                                <label class="form-check-label small"
+                                       for="phone_visible">
+                                    Show Business Phone
+                                </label>
+                            </div>
+
+                        </div>
+
+                        <div class="col-12 col-md-6">
+
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       id="email_visible"
+                                       disabled>
+
+                                <label class="form-check-label small"
+                                       for="email_visible">
+                                    Show Business Email
+                                </label>
+                            </div>
+
+                        </div>
+
+                        <div class="col-12 col-md-6">
+
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       id="show_available_rooms"
+                                       disabled>
+
+                                <label class="form-check-label small"
+                                       for="show_available_rooms">
+                                    Show Available Rooms
+                                </label>
+                            </div>
+
+                        </div>
+
+                        <div class="col-12 col-md-6">
+
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       id="show_occupied_rooms"
+                                       disabled>
+
+                                <label class="form-check-label small"
+                                       for="show_occupied_rooms">
+                                    Show Occupied Rooms
+                                </label>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- APPROVAL DECISION -->
+                <div class="mb-3">
+
+                    <h6 class="fw-bold small mb-3">
+                        <i class="bi bi-clipboard-check me-2"></i>
+                        Approval Decision
+                    </h6>
+
+                    <label for="reason"
+                           class="form-label small fw-semibold">
+                        Review Notes / Reason
+                    </label>
+
+                    <textarea class="form-control form-control-sm"
+                              id="reason"
+                              name="reason"
+                              rows="3"
+                              maxlength="2000"
+                              placeholder="Enter approval or rejection reason..."></textarea>
+
+                    <div class="form-text">
+                        A reason is required when rejecting an application.
+                    </div>
+
+                </div>
+
+                <!-- FORM ACTIONS -->
+                <div class="d-flex justify-content-end flex-wrap gap-2 pt-3 border-top">
+
+                    <button type="reset"
+                            class="btn btn-outline-secondary btn-sm"
+                            id="resetButton">
+
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        Reset
+
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-danger btn-sm"
+                            id="rejectButton"
+                            disabled>
+
+                        <i class="bi bi-x-circle me-1"></i>
+                        Reject
+
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-success btn-sm"
+                            id="approveButton"
+                            disabled>
+
+                        <i class="bi bi-check-circle me-1"></i>
+                        Approve
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/directory_approvals.js') }}"></script>
+{% endblock %}

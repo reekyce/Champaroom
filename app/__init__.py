@@ -249,6 +249,7 @@ def create_app():
     from app.routes.utility_report_routes import utility_report_bp
     from app.routes.search_routes import search_bp
     from app.routes.telegram_routes import telegram_bp
+    from app.routes.directory_public_routes import directory_public_bp
 
     # ==========================================
     # REGISTER BLUEPRINTS
@@ -272,6 +273,7 @@ def create_app():
     app.register_blueprint(utility_report_bp)
     app.register_blueprint(search_bp)
     app.register_blueprint(telegram_bp)
+    app.register_blueprint(directory_public_bp)
         
     
     # ==========================================

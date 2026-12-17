@@ -4,10 +4,13 @@ import os
 import shutil
 import subprocess
 import uuid
+import mimetypes
+from io import BytesIO
 
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
 from app.models.user import User
 
 from flask import (
@@ -21,11 +24,15 @@ from flask import (
     url_for,
     send_file,
 )
+
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
 
 from app.extensions import db
 from app.models import UserPreference
+from app.models.invoice_template import InvoiceTemplate
+from app.integrations.champarentalroom import sync_operator_profile
+from app.services.r2_storage_service import get_r2_object_bytes
 
 
 settings_bp = Blueprint(
@@ -114,9 +121,6 @@ def get_datetime_preview(settings):
 # --------------------------------------------------
 
 def get_database_config():
-    """
-    Get PostgreSQL connection details from SQLAlchemy.
-    """
 
     url = db.engine.url
 
@@ -135,9 +139,6 @@ def get_database_config():
 
 
 def get_postgres_command(tool_name):
-    """
-    Find PostgreSQL executable.
-    """
 
     executable = shutil.which(tool_name)
 
@@ -203,7 +204,6 @@ def get_postgres_environment():
     env["PGPASSWORD"] = config["password"]
     env["PGDATABASE"] = config["database"]
 
-    # Supabase requires SSL connections.
     env["PGSSLMODE"] = os.getenv(
         "PGSSLMODE",
         "require"
@@ -217,9 +217,6 @@ def get_postgres_environment():
 # --------------------------------------------------
 
 def run_database_backup():
-    """
-    Create a PostgreSQL SQL backup.
-    """
 
     config = get_database_config()
 
@@ -331,12 +328,6 @@ def get_backup_history():
 # --------------------------------------------------
 
 def restore_database_backup(backup_path):
-    """
-    Restore a PostgreSQL plain SQL backup.
-
-    The backup is executed in one transaction.
-    A failed restore is rolled back when possible.
-    """
 
     get_database_config()
 
@@ -536,7 +527,6 @@ def backup():
 
         action = request.form.get("action")
 
-        # CREATE BACKUP
         if action == "create_backup":
 
             try:
@@ -561,7 +551,6 @@ def backup():
                     "danger"
                 )
 
-        # RESTORE BACKUP
         elif action == "restore_backup":
 
             uploaded_file = request.files.get(
@@ -611,7 +600,6 @@ def backup():
                         "The selected backup file is empty."
                     )
 
-                # Create a safety backup before restoring.
                 safety_backup = run_database_backup()
 
                 current_app.logger.info(
@@ -619,7 +607,6 @@ def backup():
                     safety_backup.name
                 )
 
-                # Restore PostgreSQL database.
                 restore_database_backup(
                     temporary_path
                 )
@@ -672,25 +659,28 @@ def backup():
 # --------------------------------------------------
 # ABOUT SYSTEM
 # --------------------------------------------------
-# --------------------------------------------------
 
-@settings_bp.route('/about')
+@settings_bp.route("/about")
 @login_required
 def about():
-    return render_template('settings/about.html')
+
+    return render_template(
+        "settings/about.html"
+    )
 
 
-@settings_bp.route('/about/profile/<int:user_id>')
+@settings_bp.route("/about/profile/<int:user_id>")
 @login_required
 def about_profile(user_id):
+
     user = User.query.get_or_404(user_id)
 
     return render_template(
-        'dara_profile.html',
+        "dara_profile.html",
         user=user
     )
-    
-    
+
+
 # --------------------------------------------------
 # APPEARANCE SETTINGS
 # --------------------------------------------------
@@ -768,11 +758,13 @@ def directory_profile():
     if not current_user.is_operator():
         abort(403)
 
+    # Get or create operator preferences.
     preference = UserPreference.query.filter_by(
         user_id=current_user.user_id
     ).first()
 
     if preference is None:
+
         preference = UserPreference(
             user_id=current_user.user_id,
             font_size="medium",
@@ -783,6 +775,12 @@ def directory_profile():
 
         db.session.add(preference)
         db.session.commit()
+
+    # GET BUSINESS INFORMATION FROM INVOICE TEMPLATE.
+    # This is available for both GET and POST requests.
+    invoice_template = InvoiceTemplate.query.filter_by(
+        operator_id=current_user.user_id
+    ).first()
 
     if request.method == "POST":
 
@@ -803,6 +801,7 @@ def directory_profile():
         ).strip()
 
         if len(public_description) > 10000:
+
             flash(
                 "Description cannot exceed 10,000 characters.",
                 "danger"
@@ -812,11 +811,47 @@ def directory_profile():
                 url_for("settings.directory_profile")
             )
 
+        # REQUIRE BUSINESS DETAILS BEFORE PUBLICATION.
+        if directory_enabled:
+
+            if not invoice_template:
+
+                flash(
+                    "Please create your invoice template with business information before enabling directory publication.",
+                    "warning"
+                )
+
+                return redirect(
+                    url_for("settings.directory_profile")
+                )
+
+            if not (
+                invoice_template.business_name or ""
+            ).strip() or not (
+                invoice_template.business_address or ""
+            ).strip():
+
+                flash(
+                    "Business name and business address are required before enabling directory publication.",
+                    "warning"
+                )
+
+                return redirect(
+                    url_for("settings.directory_profile")
+                )
+
         try:
+
+            # SAVE LOCAL SETTINGS.
             preference.directory_enabled = directory_enabled
 
-            preference.phone_visible = phone_visible
-            preference.email_visible = email_visible
+            preference.phone_visible = (
+                directory_enabled and phone_visible
+            )
+
+            preference.email_visible = (
+                directory_enabled and email_visible
+            )
 
             preference.public_description = (
                 public_description or None
@@ -824,12 +859,8 @@ def directory_profile():
 
             db.session.commit()
 
-            flash(
-                "Directory profile settings saved successfully.",
-                "success"
-            )
-
         except Exception:
+
             db.session.rollback()
 
             current_app.logger.exception(
@@ -841,11 +872,141 @@ def directory_profile():
                 "danger"
             )
 
+            return redirect(
+                url_for("settings.directory_profile")
+            )
+
+        # SYNCHRONIZE WITH CHAMPARENTALROOM.
+        try:
+
+            result = sync_operator_profile(
+                user=current_user,
+                preference=preference,
+                invoice_template=invoice_template
+            )
+
+            if result.get("success"):
+
+                flash(
+                    "Directory settings saved and synchronized successfully.",
+                    "success"
+                )
+
+            else:
+
+                current_app.logger.error(
+                    "Directory synchronization failed for operator %s: %s",
+                    current_user.user_id,
+                    result.get("message")
+                )
+
+                flash(
+                    "Settings were saved locally, but directory synchronization failed. Please try again later.",
+                    "warning"
+                )
+
+        except Exception:
+
+            current_app.logger.exception(
+                "Unexpected directory synchronization error for operator %s.",
+                current_user.user_id
+            )
+
+            flash(
+                "Settings were saved locally, but directory synchronization failed.",
+                "warning"
+            )
+
         return redirect(
             url_for("settings.directory_profile")
         )
 
     return render_template(
         "settings/directory_profile.html",
-        preference=preference
+        preference=preference,
+        invoice_template=invoice_template
     )
+
+# ==========================================
+# DIRECTORY PROFILE BUSINESS LOGO PREVIEW
+# ==========================================
+
+@settings_bp.get("/directory-profile/logo-preview")
+@login_required
+def directory_logo_preview():
+    """
+    Securely display the current operator's business logo.
+    Only the authenticated owner can access their logo.
+    """
+
+    if not current_user.is_operator():
+        abort(404)
+
+    invoice_template = InvoiceTemplate.query.filter_by(
+        operator_id=current_user.user_id
+    ).first()
+
+    if not invoice_template or not invoice_template.logo_path:
+        abort(404)
+
+    logo_path = invoice_template.logo_path
+
+    # Validate image type before retrieving it.
+    mime_type, _ = mimetypes.guess_type(logo_path)
+
+    allowed_types = {
+        "image/png",
+        "image/jpeg",
+        "image/webp",
+    }
+
+    if mime_type not in allowed_types:
+        abort(404)
+
+    try:
+        # Legacy local images
+        if logo_path.startswith("uploads/"):
+
+            static_folder = os.path.abspath(
+                current_app.static_folder
+            )
+
+            file_path = os.path.abspath(
+                os.path.join(static_folder, logo_path)
+            )
+
+            if os.path.commonpath(
+                [static_folder, file_path]
+            ) != static_folder:
+                abort(404)
+
+            if not os.path.isfile(file_path):
+                abort(404)
+
+            with open(file_path, "rb") as image_file:
+                image_bytes = image_file.read()
+
+        # Private Cloudflare R2 images
+        else:
+            image_bytes = get_r2_object_bytes(logo_path)
+
+        if not image_bytes:
+            abort(404)
+
+        response = send_file(
+            BytesIO(image_bytes),
+            mimetype=mime_type,
+            max_age=0
+        )
+
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Cache-Control"] = "private, no-store"
+
+        return response
+
+    except Exception:
+        current_app.logger.exception(
+            "Unable to load directory business logo for operator %s.",
+            current_user.user_id
+        )
+        abort(404)

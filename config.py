@@ -6,33 +6,38 @@ from dotenv import load_dotenv
 from sqlalchemy import URL
 
 
+# =====================================================
+# BASE DIRECTORY AND ENVIRONMENT
+# =====================================================
+
 BASE_DIR = Path(__file__).resolve().parent
 
-# Environment variables from Render take priority.
+# Render environment variables take priority over .env.
 load_dotenv(BASE_DIR / ".env", override=False)
 
 
 class Config:
 
-    # ==========================================
+    # =================================================
     # APPLICATION SECURITY
-    # ==========================================
+    # =================================================
 
     SECRET_KEY = os.getenv("SECRET_KEY")
 
-    # ==========================================
+    # =================================================
     # SESSION COOKIE SETTINGS
-    # ==========================================
+    # =================================================
 
     SESSION_COOKIE_SECURE = (
         os.getenv("COOKIE_SECURE", "true").lower() == "true"
     )
+
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
 
-    # ==========================================
+    # =================================================
     # DATABASE: SUPABASE POSTGRESQL
-    # ==========================================
+    # =================================================
 
     SQLALCHEMY_DATABASE_URI = URL.create(
         drivername="postgresql+psycopg",
@@ -45,40 +50,52 @@ class Config:
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    # ==========================================
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True,
+        "pool_recycle": 300,
+    }
+
+    # =================================================
     # TELEGRAM INTEGRATION
-    # ==========================================
+    # =================================================
 
     TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
     TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET")
     TELEGRAM_BOT_USERNAME = "ChamparoomBot"
 
-    # ==========================================
+    # =================================================
     # APPLICATION URL
-    # ==========================================
+    # =================================================
 
     APP_BASE_URL = os.getenv(
         "APP_BASE_URL",
         "https://champaroom.onrender.com"
     )
 
-    # ==========================================
+    # =================================================
     # CHAMPARENTALROOM INTEGRATION
-    # ==========================================
+    # =================================================
 
-    # Champarentalroom webhook receiver URL.
+    # Webhook receiver URL on Champarentalroom.
     CHAMPARENTALROOM_WEBHOOK_URL = os.getenv(
         "CHAMPARENTALROOM_WEBHOOK_URL",
         "http://127.0.0.1:5001/api/webhooks/champaroom"
     )
 
-    # Shared HMAC webhook secret.
+    # Shared HMAC secret.
+    # Must match the receiver's CHAMPAROOM_WEBHOOK_SECRET.
     CHAMPAROOM_WEBHOOK_SECRET = os.getenv(
         "CHAMPAROOM_WEBHOOK_SECRET"
     )
 
-    # Public base URL for business logo images.
+    # Public URL used to generate business profile image links.
     CHAMPAROOM_PUBLIC_BASE_URL = os.getenv(
         "CHAMPAROOM_PUBLIC_BASE_URL",
         "http://127.0.0.1:5000"
     )
+
+    # =================================================
+    # SQLALCHEMY SETTINGS
+    # =================================================
+
+    SQLALCHEMY_TRACK_MODIFICATIONS = False

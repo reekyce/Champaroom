@@ -475,7 +475,7 @@ def notify_operator(booking, payment):
             "Please review and issue the invoice."
         ),
         notification_type="invoice",
-        related_url=f"/payments/{payment.payment_id}",
+        related_url=f"/payments/{payment.payment_id}/details",
         deduplication_key=notification_key
     )
 

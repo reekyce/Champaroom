@@ -899,6 +899,9 @@ def add_room():
                     current_reading_date = date.fromisoformat(
                         current_date_input
                     )
+                    
+                    # Save Original Move-in Date to Room
+                    room.original_move_in_date = original_move_in_date
 
                 except (ValueError, TypeError):
                     raise ValueError(
@@ -909,6 +912,9 @@ def add_room():
                     raise ValueError(
                         "Original move-in date cannot be in the future."
                     )
+                    
+                # Save the original move-in date.
+                room.original_move_in_date = original_move_in_date
 
                 if previous_reading_date > date.today():
                     raise ValueError(

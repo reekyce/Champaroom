@@ -1,7 +1,7 @@
 
 import hashlib
 import os
-
+import click
 from datetime import datetime, timedelta, timezone
 
 from flask import (
@@ -10,7 +10,8 @@ from flask import (
     url_for,
     session,
     request,
-    g
+    g,
+    current_app
 )
 
 from flask_login import current_user, login_user
@@ -354,6 +355,88 @@ def create_app():
             print("Webhook registration failed. Check the application logs.")
 
 
+    # ==========================================
+    # DAILY AUTOMATION CLI COMMAND
+    # ==========================================
+
+    @app.cli.command("run-daily-automation")
+    def run_daily_automation_command():
+        from app.services.invoice_generation_reminder_service import (
+            generate_invoice_generation_reminders
+        )
+        from app.services.utility_reminder_service import (
+            generate_utility_reminders
+        )
+        from app.services.automatic_invoice_service import (
+            generate_due_invoices
+        )
+        from app.services.payment_reminder_service import (
+            generate_payment_reminders
+        )
+
+        print("Starting daily automation...")
+
+        tasks = [
+            (
+                "Invoice generation reminders",
+                generate_invoice_generation_reminders
+            ),
+            (
+                "Utility meter reading reminders",
+                generate_utility_reminders
+            ),
+            (
+                "Automatic invoice generation",
+                generate_due_invoices
+            ),
+            (
+                "Payment reminders",
+                generate_payment_reminders
+            ),
+        ]
+
+        failed_tasks = []
+
+        for task_name, task_function in tasks:
+            try:
+                result = task_function()
+
+                if isinstance(result, dict):
+                    print(
+                        f"{task_name}: "
+                        f"Checked: {result.get('checked', 0)}, "
+                        f"Generated: {result.get('generated', 0)}, "
+                        f"Skipped: {result.get('skipped', 0)}, "
+                        f"Errors: {len(result.get('errors', []))}"
+                    )
+
+                    if result.get("errors"):
+                        failed_tasks.append(task_name)
+
+                else:
+                    print(
+                        f"{task_name}: "
+                        f"{result} notification(s) created."
+                    )
+
+            except Exception:
+                failed_tasks.append(task_name)
+                current_app.logger.exception(
+                    "Daily automation task failed: %s",
+                    task_name
+                )
+
+        if failed_tasks:
+            print(
+                "Daily automation completed with errors: "
+                + ", ".join(failed_tasks)
+            )
+            raise click.ClickException(
+                "One or more automation tasks failed."
+            )
+
+        print("Daily automation completed successfully.")
+        
     # ==========================================
     # HOMEPAGE
     # ==========================================

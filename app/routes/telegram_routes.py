@@ -30,7 +30,8 @@ from app.services.telegram_service import (
     generate_telegram_verification,
     disconnect_telegram_chat,
     get_telegram_connection,
-    get_telegram_start_link
+    get_telegram_start_link,
+    send_telegram_message
 )
 
 

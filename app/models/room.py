@@ -51,6 +51,14 @@ class Room(db.Model):
         nullable=True
     )
 
+    # Original Move-in Date
+    # Used when an operator directly creates an Occupied room.
+    original_move_in_date = db.Column(
+        db.Date,
+        nullable=True,
+        index=True
+    )
+
     # Initial / Current Water Meter Reading (m³)
     water_meter_reading = db.Column(
         db.Numeric(10, 2),

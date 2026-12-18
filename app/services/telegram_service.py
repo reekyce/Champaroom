@@ -1,8 +1,11 @@
-
 import hashlib
+import json
 import secrets
 
 from datetime import datetime, timedelta, timezone
+
+from urllib.request import Request, urlopen
+from urllib.error import URLError, HTTPError
 
 from flask import current_app
 
@@ -174,3 +177,40 @@ def get_telegram_start_link(code):
     )
 
     return f"https://t.me/{bot_username}?start={code}"
+
+def send_telegram_message(chat_id, message):
+    """Send a Telegram message to a connected chat."""
+
+    bot_token = current_app.config.get("TELEGRAM_BOT_TOKEN")
+
+    if not bot_token:
+        current_app.logger.error("Telegram bot token is missing.")
+        return False
+
+    url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+
+    payload = {
+        "chat_id": chat_id,
+        "text": message
+    }
+
+    try:
+        data = json.dumps(payload).encode("utf-8")
+
+        req = Request(
+            url,
+            data=data,
+            headers={"Content-Type": "application/json"},
+            method="POST"
+        )
+
+        with urlopen(req, timeout=15) as response:
+            result = json.loads(response.read().decode("utf-8"))
+
+        return result.get("ok", False)
+
+    except (HTTPError, URLError, TimeoutError, ValueError):
+        current_app.logger.exception(
+            "Failed to send Telegram message."
+        )
+        return False

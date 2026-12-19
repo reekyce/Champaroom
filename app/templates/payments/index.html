@@ -78,6 +78,115 @@
 
     </div>
 
+        <!-- All Rooms -->
+    <div class="card invoice-card mb-4">
+
+        <div class="card-header invoice-card-header">
+            <h5 class="fw-bold mb-1">
+                <i class="bi bi-door-closed me-2"></i>
+                All Rooms
+            </h5>
+            <p class="text-muted small mb-0">
+                View every room and its current invoice status.
+            </p>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+
+                <table class="table invoice-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Room</th>
+                            <th>Tenant</th>
+                            <th>Room Status</th>
+                            <th>Invoice</th>
+                            <th>Payment Status</th>
+                            <th class="text-center pe-4">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for row in room_rows %}
+                        <tr>
+                            <td class="ps-4">
+                                <strong>{{ row.room.room_number }}</strong>
+                                <br>
+                                <small class="text-muted">
+                                    Floor {{ row.room.floor }}
+                                </small>
+                            </td>
+
+                            <td>
+                                {% if row.booking %}
+                                    {{ row.booking.tenant.full_name }}
+                                {% else %}
+                                    <span class="text-muted">No tenant</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ row.room.status }}
+                            </td>
+
+                            <td>
+                                {% if row.payment %}
+                                    {{ row.payment.invoice_number }}
+                                {% else %}
+                                    <span class="text-muted">No invoice</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if row.payment %}
+                                    {{ row.payment.display_payment_status }}
+                                {% else %}
+                                    <span class="text-muted">Not created</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-center pe-4">
+                                {% if row.payment %}
+                                    <a href="{{ url_for(
+                                        'payments.invoice_detail',
+                                        payment_id=row.payment.payment_id
+                                    ) }}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        View Invoice
+                                    </a>
+                                {% elif row.booking
+                                    and row.booking.is_move_in_completed
+                                    and row.booking.actual_move_in_date %}
+                                    <a href="{{ url_for('payments.create_payment') }}"
+                                       class="btn btn-sm btn-primary">
+                                        Create Invoice
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">Not eligible</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4">
+                                No rooms found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+
+        <div class="card-footer invoice-card-footer">
+            <small class="text-muted">
+                Showing {{ room_rows|length }} room(s).
+            </small>
+        </div>
+
+    </div>
+
     <!-- Invoice Records -->
     <div class="card invoice-card">
 

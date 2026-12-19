@@ -1,9 +1,12 @@
-
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
 {% block title %}Edit Invoice{% endblock %}
 
 {% block content %}
+
+{% set booking = payment.booking %}
+{% set tenant = booking.tenant if booking else none %}
+{% set room = booking.room if booking else none %}
 
 <div class="container-fluid py-4">
 
@@ -11,22 +14,307 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h4 class="mb-1">Edit Invoice</h4>
-            <p class="text-muted small mb-0">
-                {{ payment.invoice_number }}
-            </p>
+            <p class="text-muted small mb-0">{{ payment.invoice_number }}</p>
         </div>
 
-        <a href="{{ url_for('payments.invoice_detail',
-                            payment_id=payment.payment_id) }}"
+        <a href="{{ url_for('payments.invoice_detail', payment_id=payment.payment_id) }}"
            class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-arrow-left me-1"></i>
-            Back
+            <i class="bi bi-arrow-left me-1"></i> Back
         </a>
     </div>
 
-    <!-- YOUR EXISTING EDIT INVOICE FORM -->
-    <!-- Keep your current invoice editing fields and form here. -->
+    <!-- INVOICE INFORMATION -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-body py-3">
+            <h6 class="mb-0 fw-semibold">
+                <i class="bi bi-lock me-2"></i>Locked Invoice Information
+            </h6>
+        </div>
 
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label small text-muted">Invoice Number</label>
+                    <input class="form-control" value="{{ payment.invoice_number }}" readonly>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label small text-muted">Booking Code</label>
+                    <input class="form-control"
+                           value="{{ booking.booking_code if booking else '-' }}"
+                           readonly>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label small text-muted">Invoice Status</label>
+                    <input class="form-control" value="{{ payment.invoice_status }}" readonly>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label small text-muted">Tenant</label>
+                    <input class="form-control"
+                           value="{{ tenant.full_name if tenant else '-' }}"
+                           readonly>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label small text-muted">Room</label>
+                    <input class="form-control"
+                           value="{{ room.room_number if room else '-' }}"
+                           readonly>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDIT FORM -->
+    <form method="POST"
+          action="{{ url_for('payments.edit_payment', payment_id=payment.payment_id) }}"
+          id="editInvoiceForm">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <!-- DATES -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-body py-3">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="bi bi-calendar3 me-2"></i>Invoice Dates
+                </h6>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label">Invoice Date <span class="text-danger">*</span></label>
+                        <input type="date" name="invoice_date" class="form-control"
+                               value="{{ payment.invoice_date.strftime('%Y-%m-%d') if payment.invoice_date else '' }}"
+                               required>
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label">Due Date</label>
+                        <input type="date" name="due_date" class="form-control"
+                               value="{{ payment.due_date.strftime('%Y-%m-%d') if payment.due_date else '' }}">
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label">Billing Period Start <span class="text-danger">*</span></label>
+                        <input type="date" name="period_start" class="form-control"
+                               value="{{ payment.period_start.strftime('%Y-%m-%d') if payment.period_start else '' }}"
+                               required>
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label">Billing Period End <span class="text-danger">*</span></label>
+                        <input type="date" name="period_end" class="form-control"
+                               value="{{ payment.period_end.strftime('%Y-%m-%d') if payment.period_end else '' }}"
+                               required>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ROOM RENT -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-body py-3">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="bi bi-house me-2"></i>Room Rent
+                </h6>
+            </div>
+
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label">Room Rent (USD) <span class="text-danger">*</span></label>
+                        <input type="number" name="room_rent" id="roomRent"
+                               class="form-control invoice-input"
+                               min="0" step="0.01" required
+                               value="{{ payment.room_rent or 0 }}">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- WATER -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-body py-3">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="bi bi-droplet me-2"></i>Water Utility
+                </h6>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label">Previous Reading</label>
+                        <input type="number" name="water_previous" id="waterPrevious"
+                               class="form-control invoice-input"
+                               min="0" step="0.001" required
+                               value="{{ payment.water_previous or 0 }}">
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label">Current Reading</label>
+                        <input type="number" name="water_current" id="waterCurrent"
+                               class="form-control invoice-input"
+                               min="0" step="0.001" required
+                               value="{{ payment.water_current or 0 }}">
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label">Rate (USD)</label>
+                        <input type="number" name="water_rate" id="waterRate"
+                               class="form-control invoice-input"
+                               min="0" step="0.01" required
+                               value="{{ payment.water_rate or 0 }}">
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label">Calculated Charge (USD)</label>
+                        <input type="text" id="waterCharge"
+                               class="form-control calculated-field" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ELECTRICITY -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-body py-3">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="bi bi-lightning-charge me-2"></i>Electricity Utility
+                </h6>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label">Previous Reading</label>
+                        <input type="number" name="electricity_previous" id="electricityPrevious"
+                               class="form-control invoice-input"
+                               min="0" step="0.01" required
+                               value="{{ payment.electricity_previous or 0 }}">
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label">Current Reading</label>
+                        <input type="number" name="electricity_current" id="electricityCurrent"
+                               class="form-control invoice-input"
+                               min="0" step="0.01" required
+                               value="{{ payment.electricity_current or 0 }}">
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label">Rate (USD)</label>
+                        <input type="number" name="electricity_rate" id="electricityRate"
+                               class="form-control invoice-input"
+                               min="0" step="0.01" required
+                               value="{{ payment.electricity_rate or 0 }}">
+                    </div>
+
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label">Calculated Charge (USD)</label>
+                        <input type="text" id="electricityCharge"
+                               class="form-control calculated-field" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GARBAGE -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-body py-3">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="bi bi-trash me-2"></i>Garbage Charge
+                </h6>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label">Garbage Rate (USD)</label>
+                        <input type="number" name="garbage_rate" id="garbageRate"
+                               class="form-control invoice-input"
+                               min="0" step="0.01" required
+                               value="{{ payment.garbage_rate or 0 }}">
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label">Calculated Charge (USD)</label>
+                        <input type="text" id="garbageCharge"
+                               class="form-control calculated-field" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADJUSTMENT AND TOTAL -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-body py-3">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="bi bi-calculator me-2"></i>Invoice Summary
+                </h6>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Room Transfer Adjustment (USD)</label>
+                        <input type="text" class="form-control calculated-field"
+                               value="{{ '%.2f'|format(payment.room_transfer_adjustment or 0) }}"
+                               readonly>
+                        <small class="text-muted">This adjustment is preserved automatically.</small>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">New Invoice Total (USD)</label>
+                        <input type="text" id="invoiceTotal"
+                               class="form-control calculated-field fw-bold fs-5"
+                               readonly>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Amount Already Paid (USD)</label>
+                        <input type="text" class="form-control calculated-field"
+                               value="{{ '%.2f'|format(payment.amount_paid or 0) }}"
+                               readonly>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Estimated Remaining Balance (USD)</label>
+                        <input type="text" id="remainingBalance"
+                               class="form-control calculated-field fw-semibold"
+                               readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NOTES -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-body py-3">
+                <h6 class="mb-0 fw-semibold">
+                    <i class="bi bi-card-text me-2"></i>Invoice Notes
+                </h6>
+            </div>
+
+            <div class="card-body">
+                <textarea name="notes" class="form-control" rows="4"
+                          placeholder="Enter invoice notes...">{{ payment.notes or '' }}</textarea>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-end gap-2 mb-4">
+            <a href="{{ url_for('payments.invoice_detail', payment_id=payment.payment_id) }}"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg me-1"></i> Save Draft Invoice
+            </button>
+        </div>
+    </form>
 
     <!-- PAYMENT TRANSACTION HISTORY -->
     <div class="transaction-section mt-4">
@@ -43,7 +331,7 @@
             </div>
 
             {% if payment.remaining_balance > 0 %}
-            <a href="{{ url_for('payments.record_payment',
+            <a href="{{ url_for('payments.record_transaction',
                                 payment_id=payment.payment_id) }}"
                class="btn btn-primary btn-sm">
                 <i class="bi bi-plus-lg me-1"></i>
@@ -53,9 +341,7 @@
         </div>
 
         <div class="table-responsive transaction-table-wrapper">
-
             <table class="table align-middle mb-0">
-
                 <thead>
                     <tr>
                         <th>Payment Code</th>
@@ -69,10 +355,8 @@
                 </thead>
 
                 <tbody>
-
                     {% for transaction in payment.transactions
                         |sort(attribute='created_at', reverse=true) %}
-
                     <tr>
                         <td>
                             <span class="transaction-code">
@@ -83,14 +367,12 @@
                         <td class="text-nowrap">
                             {% set transaction_date =
                                 transaction.received_at or transaction.created_at %}
-
                             {{ transaction_date.strftime('%d/%m/%Y %H:%M')
                                if transaction_date else '-' }}
                         </td>
 
                         <td>
-                            {{ transaction.payment_method
-                               |replace('_', ' ')|title }}
+                            {{ transaction.payment_method|replace('_', ' ')|title }}
                         </td>
 
                         <td class="text-nowrap">
@@ -104,91 +386,56 @@
 
                         <td>
                             {% if transaction.status == 'Confirmed' %}
-                                <span class="transaction-status confirmed">
-                                    CONFIRMED
-                                </span>
+                                <span class="transaction-status confirmed">CONFIRMED</span>
                             {% elif transaction.status == 'Pending' %}
-                                <span class="transaction-status pending">
-                                    PENDING
-                                </span>
+                                <span class="transaction-status pending">PENDING</span>
                             {% elif transaction.status == 'Reversed' %}
-                                <span class="transaction-status reversed">
-                                    REVERSED
-                                </span>
+                                <span class="transaction-status reversed">REVERSED</span>
                             {% else %}
-                                <span class="transaction-status">
-                                    {{ transaction.status|upper }}
-                                </span>
+                                <span class="transaction-status">{{ transaction.status|upper }}</span>
                             {% endif %}
                         </td>
 
                         <td class="text-center">
-
                             {% if transaction.status == 'Pending' %}
-
                             <form method="POST"
-                                  action="{{ url_for(
-                                      'payments.confirm_transaction',
-                                      transaction_id=transaction.transaction_id
-                                  ) }}"
+                                  action="{{ url_for('payments.confirm_transaction',
+                                      transaction_id=transaction.transaction_id) }}"
                                   class="d-inline">
-
-                                <input type="hidden"
-                                       name="csrf_token"
-                                       value="{{ csrf_token() }}">
-
-                                <button type="submit"
-                                        class="btn btn-sm btn-outline-success">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-outline-success">
                                     Confirm
                                 </button>
                             </form>
 
                             {% elif transaction.status == 'Confirmed' %}
-
                             <form method="POST"
-                                  action="{{ url_for(
-                                      'payments.reverse_transaction',
-                                      transaction_id=transaction.transaction_id
-                                  ) }}"
+                                  action="{{ url_for('payments.reverse_transaction',
+                                      transaction_id=transaction.transaction_id) }}"
                                   class="d-inline"
                                   onsubmit="return askReverseReason(this)">
-
-                                <input type="hidden"
-                                       name="csrf_token"
-                                       value="{{ csrf_token() }}">
-
-                                <input type="hidden"
-                                       name="reason"
-                                       class="reverse-reason">
-
-                                <button type="submit"
-                                        class="btn btn-sm btn-outline-danger">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="reason" class="reverse-reason">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
                                     Reverse
                                 </button>
                             </form>
-
                             {% else %}
                                 <span class="text-muted">-</span>
                             {% endif %}
-
                         </td>
                     </tr>
 
                     {% else %}
-
                     <tr>
-                        <td colspan="7"
-                            class="text-center py-4 text-muted">
+                        <td colspan="7" class="text-center py-4 text-muted">
                             <i class="bi bi-receipt fs-4 d-block mb-2"></i>
                             No payment transactions found.
                         </td>
                     </tr>
-
                     {% endfor %}
-
                 </tbody>
             </table>
-
         </div>
 
         {% if payment.remaining_balance <= 0 %}
@@ -197,16 +444,11 @@
             <span>This invoice has been fully paid.</span>
         </div>
         {% endif %}
-
     </div>
 
 </div>
 
-
 <style>
-
-/* TRANSACTION SECTION */
-
 .transaction-section {
     background: var(--bs-body-bg);
     border: 1px solid var(--bs-border-color);
@@ -239,8 +481,6 @@
     padding: 5px 9px;
 }
 
-/* TABLE */
-
 .transaction-table-wrapper {
     border: 1px solid var(--bs-border-color);
     border-radius: 7px;
@@ -271,8 +511,6 @@
     white-space: nowrap;
 }
 
-/* STATUS */
-
 .transaction-status {
     display: inline-block;
     font-size: 9px;
@@ -298,15 +536,11 @@
     color: #b91c1c;
 }
 
-/* ACTION BUTTONS */
-
 .transaction-table-wrapper .btn {
     font-size: 10px;
     padding: 4px 9px;
     border-radius: 5px;
 }
-
-/* COMPLETED MESSAGE */
 
 .payment-completed-message {
     display: flex;
@@ -325,10 +559,11 @@
     font-size: 16px;
 }
 
-/* MOBILE */
+.calculated-field {
+    background: var(--bs-tertiary-bg);
+}
 
 @media (max-width: 576px) {
-
     .transaction-section {
         padding: 11px;
     }
@@ -348,14 +583,73 @@
     .transaction-header .btn {
         white-space: nowrap;
     }
-
 }
-
 </style>
 
 <script>
-function askReverseReason(form) {
+function numberValue(id) {
+    const element = document.getElementById(id);
+    const value = Number(element?.value ?? 0);
+    return Number.isFinite(value) ? value : 0;
+}
 
+function money(value) {
+    return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+function updateInvoiceCalculation() {
+    const waterUsage = numberValue("waterCurrent") - numberValue("waterPrevious");
+    const electricityUsage = numberValue("electricityCurrent") - numberValue("electricityPrevious");
+
+    const waterCharge = money(Math.max(0, waterUsage) * numberValue("waterRate"));
+    const electricityCharge = money(Math.max(0, electricityUsage) * numberValue("electricityRate"));
+    const garbageCharge = money(numberValue("garbageRate"));
+    const roomRent = money(numberValue("roomRent"));
+
+    const transferAdjustment = Number(
+        {{ payment.room_transfer_adjustment or 0 }}
+    );
+
+    const amountPaid = Number(
+        {{ payment.amount_paid or 0 }}
+    );
+
+    const total = money(
+        roomRent + waterCharge + electricityCharge +
+        garbageCharge + transferAdjustment
+    );
+
+    document.getElementById("waterCharge").value = waterCharge.toFixed(2);
+    document.getElementById("electricityCharge").value = electricityCharge.toFixed(2);
+    document.getElementById("garbageCharge").value = garbageCharge.toFixed(2);
+    document.getElementById("invoiceTotal").value = "$" + total.toFixed(2);
+    document.getElementById("remainingBalance").value =
+        "$" + Math.max(0, money(total - amountPaid)).toFixed(2);
+}
+
+document.querySelectorAll(".invoice-input").forEach(input => {
+    input.addEventListener("input", updateInvoiceCalculation);
+});
+
+document.getElementById("editInvoiceForm").addEventListener("submit", function(event) {
+    const waterPrevious = numberValue("waterPrevious");
+    const waterCurrent = numberValue("waterCurrent");
+    const electricityPrevious = numberValue("electricityPrevious");
+    const electricityCurrent = numberValue("electricityCurrent");
+
+    if (waterCurrent < waterPrevious) {
+        event.preventDefault();
+        alert("Water current reading cannot be lower than previous reading.");
+        return;
+    }
+
+    if (electricityCurrent < electricityPrevious) {
+        event.preventDefault();
+        alert("Electricity current reading cannot be lower than previous reading.");
+    }
+});
+
+function askReverseReason(form) {
     const reason = prompt(
         "Please enter the reason for reversing this transaction:"
     );
@@ -370,6 +664,8 @@ function askReverseReason(form) {
         "Are you sure you want to reverse this transaction?"
     );
 }
+
+updateInvoiceCalculation();
 </script>
 
 {% endblock %}

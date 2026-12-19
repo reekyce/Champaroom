@@ -1,597 +1,396 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "base.html" %}
 
-    <title>Invoice {{ payment.invoice_number }}</title>
+{% block title %}Invoice Preview{% endblock %}
 
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+{% block content %}
 
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
-          rel="stylesheet">
+<div class="container-fluid invoice-page py-3">
 
-    <!-- Invoice CSS -->
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/invoice-preview.css') }}">
-</head>
-
-<body>
-
-    {% set snapshot = payment.invoice_snapshot %}
-
-    {# ================================================== #}
-    {# INVOICE DATA                                        #}
-    {# ================================================== #}
-
-    {% if snapshot %}
-
-        {% set invoice_data = snapshot.invoice_data or {} %}
-        {% set business = snapshot.template_data or {} %}
-        {% set tenant = invoice_data.get('tenant', {}) %}
-        {% set room = invoice_data.get('room', {}) %}
-        {% set charges = invoice_data.get('charges', {}) %}
-        {% set invoice_number = invoice_data.get('invoice_number') or payment.invoice_number %}
-        {% set invoice_date = invoice_data.get('invoice_date') %}
-        {% set due_date = invoice_data.get('due_date') %}
-        {% set period_start = invoice_data.get('period_start') %}
-        {% set period_end = invoice_data.get('period_end') %}
-        {% set booking_code = invoice_data.get('booking_code', '') %}
-
-    {% else %}
-
-        {# Draft invoice: use current booking and Operator template #}
-
-        {% set invoice_template = invoice_template %}
-        {% set booking = payment.booking %}
-        {% set tenant = {
-            'full_name': booking.tenant.full_name,
-            'tenant_code': booking.tenant.tenant_code,
-            'phone': booking.tenant.phone,
-            'email': booking.tenant.email,
-            'address': booking.tenant.address
-        } %}
-        {% set room = {
-            'room_number': booking.room.room_number,
-            'floor': booking.room.floor
-        } %}
-
-        {% set charges = {
-            'room_rent': payment.room_rent,
-            'water_previous': payment.water_previous,
-            'water_current': payment.water_current,
-            'water_usage': payment.water_usage,
-            'water_rate': payment.water_rate,
-            'water_charge': payment.water_charge,
-            'electricity_previous': payment.electricity_previous,
-            'electricity_current': payment.electricity_current,
-            'electricity_usage': payment.electricity_usage,
-            'electricity_rate': payment.electricity_rate,
-            'electricity_charge': payment.electricity_charge,
-            'garbage_rate': payment.garbage_rate,
-            'garbage_charge': payment.garbage_charge,
-            'total_amount': payment.total_amount
-        } %}
-
-        {% set business = {
-            'business_name': invoice_template.business_name if invoice_template else '',
-            'business_address': invoice_template.business_address if invoice_template else '',
-            'business_phone': invoice_template.business_phone if invoice_template else '',
-            'business_email': invoice_template.business_email if invoice_template else '',
-            'logo_path': invoice_template.logo_path if invoice_template else none,
-            'primary_color': invoice_template.primary_color if invoice_template else '#800000',
-            'design_key': invoice_template.design_key if invoice_template else 'modern',
-            'language': invoice_template.language if invoice_template else 'en',
-            'customization_data': invoice_template.customization_data if invoice_template else {}
-        } %}
-
-        {% set invoice_number = payment.invoice_number %}
-        {% set invoice_date = payment.invoice_date %}
-        {% set due_date = payment.due_date %}
-        {% set period_start = payment.period_start %}
-        {% set period_end = payment.period_end %}
-        {% set booking_code = booking.booking_code %}
-
-    {% endif %}
-
-    {% set customization = business.get('customization_data', {}) or {} %}
-
-    {# ================================================== #}
-    {# DATE FORMAT HELPER                                  #}
-    {# ================================================== #}
-
-    {% macro display_date(value) %}
-        {% if value %}
-            {% if value is string %}
-                {% set parts = value[:10].split('-') %}
-                {% if parts|length == 3 %}
-                    {{ parts[2] }}/{{ parts[1] }}/{{ parts[0] }}
-                {% else %}
-                    {{ value }}
-                {% endif %}
-            {% else %}
-                {{ value.strftime('%d/%m/%Y') }}
-            {% endif %}
-        {% else %}
-            -
-        {% endif %}
-    {% endmacro %}
-
-    <!-- Toolbar -->
-    <div class="invoice-toolbar">
-
-        <div class="d-flex align-items-center gap-2">
-
-            <span class="invoice-status
-                {{ 'issued' if payment.invoice_status == 'Issued' else '' }}">
-                {{ payment.invoice_status or 'Draft' }}
-            </span>
-
-            {% if snapshot and payment.invoice_status == 'Draft' %}
-                <span class="badge text-bg-warning">
-                    Snapshot exists. Please check invoice status.
-                </span>
-            {% endif %}
-
+    <!-- HEADER -->
+    <div class="invoice-header">
+        <div>
+            <h4>Invoice Preview</h4>
+            <p>{{ payment.invoice_number }}</p>
         </div>
 
-        <div class="d-flex gap-2 flex-wrap">
-
-            <button type="button"
-                    class="btn btn-outline-secondary btn-sm"
-                    onclick="window.history.back()">
+        <div class="invoice-header-actions">
+            <a href="{{ url_for('payments.list_payments') }}"
+               class="btn btn-outline-secondary btn-sm">
                 <i class="bi bi-arrow-left"></i>
-                <span data-i18n="back">Back</span>
-            </button>
-
-            <button type="button"
-                    class="btn btn-outline-dark btn-sm"
-                    onclick="window.print()">
-                <i class="bi bi-printer"></i>
-                <span data-i18n="print">Print</span>
-            </button>
-
-            {% if payment.invoice_status == 'Draft' and not snapshot %}
-
-                <form method="POST"
-                      action="{{ url_for('invoices.issue_invoice_route',
-                                         payment_id=payment.payment_id) }}"
-                      onsubmit="return confirm('Are you sure you want to issue this invoice? The invoice details and design will be saved permanently.');">
-
-                    <input type="hidden"
-                           name="csrf_token"
-                           value="{{ csrf_token() }}">
-
-                    <button type="submit"
-                            class="btn btn-success btn-sm">
-                        <i class="bi bi-check-circle"></i>
-                        Issue Invoice
-                    </button>
-
-                </form>
-
-            {% endif %}
+                <span class="desktop-label">Back</span>
+            </a>
 
             <a href="{{ url_for('invoices.download_invoice_pdf',
                                 payment_id=payment.payment_id) }}"
                class="btn btn-danger btn-sm">
-
-                <i class="bi bi-file-pdf"></i>
-                <span data-i18n="download">Download PDF</span>
-
+                <i class="bi bi-file-pdf me-1"></i>
+                Download PDF
             </a>
-
         </div>
     </div>
 
-    <!-- Invoice -->
-    <main class="invoice-paper">
+    <!-- TOOLBAR -->
+    <div class="invoice-toolbar">
 
-        <!-- Header -->
-        <header class="invoice-header">
+        <div class="invoice-toolbar-label">
+            <i class="bi bi-file-earmark-pdf"></i>
+            <span>Invoice Preview</span>
 
-            <div>
-
-                {% if business.get('logo_path') %}
-
-                    <img class="business-logo"
-                         src="{{ url_for('static',
-                             filename=business.get('logo_path')) }}"
-                         alt="Business Logo">
-
-                {% endif %}
-
-                <div class="business-name">
-                    {{ business.get('business_name') or 'Business Name' }}
-                </div>
-
-                {% if business.get('business_address') %}
-                    <div>{{ business.get('business_address') }}</div>
-                {% endif %}
-
-                {% if business.get('business_phone') %}
-                    <div>
-                        Phone: {{ business.get('business_phone') }}
-                    </div>
-                {% endif %}
-
-                {% if business.get('business_email') %}
-                    <div>
-                        Email: {{ business.get('business_email') }}
-                    </div>
-                {% endif %}
-
-            </div>
-
-            <div>
-
-                <div class="invoice-heading" data-i18n="invoice">
-                    INVOICE
-                </div>
-
-                <div class="invoice-number">
-                    <strong>{{ invoice_number }}</strong>
-                </div>
-
-                <div class="text-end mt-2">
-
-                    <span class="invoice-status
-                        {{ 'issued' if payment.invoice_status == 'Issued' else '' }}">
-                        {{ payment.invoice_status or 'Draft' }}
-                    </span>
-
-                </div>
-
-            </div>
-
-        </header>
-
-        <!-- Tenant and Invoice Information -->
-        <section class="invoice-info">
-
-            <!-- Tenant -->
-            <div>
-
-                <div class="section-label" data-i18n="bill_to">
-                    BILL TO
-                </div>
-
-                <div class="tenant-name">
-                    {{ tenant.get('full_name', '') }}
-                </div>
-
-                <div>
-                    Tenant Code: {{ tenant.get('tenant_code', '-') }}
-                </div>
-
-                {% if customization.get('show_tenant_phone', true) %}
-                    <div>
-                        Phone: {{ tenant.get('phone', '-') }}
-                    </div>
-                {% endif %}
-
-                {% if tenant.get('email') %}
-                    <div>
-                        Email: {{ tenant.get('email') }}
-                    </div>
-                {% endif %}
-
-                {% if customization.get('show_tenant_address', true)
-                      and tenant.get('address') %}
-
-                    <div>
-                        {{ tenant.get('address') }}
-                    </div>
-
-                {% endif %}
-
-            </div>
-
-            <!-- Invoice Information -->
-            <div>
-
-                <div class="section-label" data-i18n="invoice_details">
-                    INVOICE DETAILS
-                </div>
-
-                <div class="invoice-meta">
-
-                    <div class="meta-item">
-
-                        <span class="meta-label" data-i18n="invoice_date">
-                            Invoice Date
-                        </span>
-
-                        <span class="meta-value">
-                            {{ display_date(invoice_date) }}
-                        </span>
-
-                    </div>
-
-                    <div class="meta-item">
-
-                        <span class="meta-label" data-i18n="due_date">
-                            Due Date
-                        </span>
-
-                        <span class="meta-value">
-                            {{ display_date(due_date) }}
-                        </span>
-
-                    </div>
-
-                    <div class="meta-item">
-
-                        <span class="meta-label" data-i18n="booking_code">
-                            Booking Code
-                        </span>
-
-                        <span class="meta-value">
-                            {{ booking_code or '-' }}
-                        </span>
-
-                    </div>
-
-                    {% if customization.get('show_room_number', true) %}
-
-                        <div class="meta-item">
-
-                            <span class="meta-label" data-i18n="room">
-                                Room
-                            </span>
-
-                            <span class="meta-value">
-                                {{ room.get('room_number', '-') }}
-                            </span>
-
-                        </div>
-
-                    {% endif %}
-
-                </div>
-
-            </div>
-
-        </section>
-
-        <!-- Billing Period -->
-        <div class="billing-period">
-
-            <strong data-i18n="billing_period">
-                Billing Period:
-            </strong>
-
-            {{ display_date(period_start) }}
-
-            to
-
-            {{ display_date(period_end) }}
-
-            <span class="float-end">
-                Floor: {{ room.get('floor') or '-' }}
+            <span class="badge
+                {{ 'text-bg-success' if payment.invoice_status == 'Issued'
+                   else 'text-bg-warning' }}">
+                {{ payment.invoice_status or 'Draft' }}
             </span>
+        </div>
+
+        <div class="invoice-view-controls">
+
+            <button type="button"
+                    class="invoice-view-btn active"
+                    id="fitInvoice">
+                <i class="bi bi-arrows-angle-contract"></i>
+                Fit to Screen
+            </button>
+
+            <button type="button"
+                    class="invoice-view-btn"
+                    id="actualInvoice">
+                <i class="bi bi-zoom-in"></i>
+                Actual Size
+            </button>
+
+            <button type="button"
+                    class="invoice-view-btn"
+                    id="printInvoice">
+                <i class="bi bi-printer"></i>
+                Print
+            </button>
 
         </div>
 
-        <!-- Charges -->
-        <table class="invoice-table">
-
-            <thead>
-                <tr>
-
-                    <th data-i18n="description">
-                        Description
-                    </th>
-
-                    <th class="text-end" data-i18n="amount">
-                        Amount (USD)
-                    </th>
-
-                </tr>
-            </thead>
-
-            <tbody>
-
-                <!-- Room Rent -->
-                <tr>
-
-                    <td class="description" data-i18n="room_rent">
-                        Room Rent
-                    </td>
-
-                    <td class="text-end">
-                        ${{ "{:,.2f}".format(charges.get('room_rent', 0)|float) }}
-                    </td>
-
-                </tr>
-
-                <!-- Water -->
-                <tr>
-
-                    <td class="description">
-
-                        <span data-i18n="water">
-                            Water
-                        </span>
-
-                        <span class="sub-description">
-
-                            Previous:
-                            {{ charges.get('water_previous', 0) }} m³
-
-                            |
-
-                            Current:
-                            {{ charges.get('water_current', 0) }} m³
-
-                            |
-
-                            Usage:
-                            {{ charges.get('water_usage', 0) }} m³
-
-                            |
-
-                            Rate:
-                            ${{ "{:,.2f}".format(charges.get('water_rate', 0)|float) }}/m³
-
-                        </span>
-
-                    </td>
-
-                    <td class="text-end">
-                        ${{ "{:,.2f}".format(charges.get('water_charge', 0)|float) }}
-                    </td>
-
-                </tr>
-
-                <!-- Electricity -->
-                <tr>
-
-                    <td class="description">
-
-                        <span data-i18n="electricity">
-                            Electricity
-                        </span>
-
-                        <span class="sub-description">
-
-                            Previous:
-                            {{ charges.get('electricity_previous', 0) }} kWh
-
-                            |
-
-                            Current:
-                            {{ charges.get('electricity_current', 0) }} kWh
-
-                            |
-
-                            Usage:
-                            {{ charges.get('electricity_usage', 0) }} kWh
-
-                            |
-
-                            Rate:
-                            ${{ "{:,.2f}".format(charges.get('electricity_rate', 0)|float) }}/kWh
-
-                        </span>
-
-                    </td>
-
-                    <td class="text-end">
-                        ${{ "{:,.2f}".format(charges.get('electricity_charge', 0)|float) }}
-                    </td>
-
-                </tr>
-
-                <!-- Garbage -->
-                <tr>
-
-                    <td class="description" data-i18n="garbage">
-                        Garbage Charge
-                    </td>
-
-                    <td class="text-end">
-                        ${{ "{:,.2f}".format(charges.get('garbage_charge', 0)|float) }}
-                    </td>
-
-                </tr>
-
-            </tbody>
-
-        </table>
-
-        <!-- Summary -->
-        <section class="invoice-summary">
-
-            <div class="summary-row">
-
-                <span data-i18n="subtotal">
-                    Total Charges
-                </span>
-
-                <strong>
-                    ${{ "{:,.2f}".format(charges.get('total_amount', 0)|float) }}
-                </strong>
-
-            </div>
-
-            <div class="summary-row summary-total">
-
-                <span data-i18n="total">
-                    TOTAL
-                </span>
-
-                <span>
-                    ${{ "{:,.2f}".format(charges.get('total_amount', 0)|float) }}
-                </span>
-
-            </div>
-
-            <!-- Live Payment Summary -->
-            <div class="summary-row">
-
-                <span data-i18n="amount_paid">
-                    Amount Paid
-                </span>
-
-                <strong>
-                    ${{ "{:,.2f}".format(payment.amount_paid|float) }}
-                </strong>
-
-            </div>
-
-            <div class="summary-row summary-balance">
-
-                <span data-i18n="balance_due">
-                    Balance Due
-                </span>
-
-                <span>
-                    ${{ "{:,.2f}".format(payment.remaining_balance|float) }}
-                </span>
-
-            </div>
-
-        </section>
-
-        <!-- Footer -->
-        <footer class="invoice-footer">
-
-            <div>
-
-                <strong data-i18n="thank_you">
-                    Thank you!
-                </strong>
-
-                <p class="footer-note mt-2">
-
-                    {{ customization.get(
-                        'footer_text',
-                        'Thank you for choosing our rental service. Please contact us if you have any questions.'
-                    ) or 'Thank you for choosing our rental service. Please contact us if you have any questions.' }}
-
-                </p>
-
-            </div>
-
-            <div class="signature">
-
-                <span data-i18n="authorized_signature">
-                    Authorized Signature
-                </span>
-
-            </div>
-
-        </footer>
-
-    </main>
-
-    <!-- Invoice JavaScript -->
-    <script src="{{ url_for('static', filename='js/invoice.js') }}"></script>
-
-</body>
-</html>
+    </div>
+
+    <!-- INVOICE PREVIEW -->
+    <div class="invoice-preview-wrapper" id="invoiceWrapper">
+
+        <div class="invoice-paper" id="invoicePaper">
+
+            <iframe
+                src="{{ url_for(
+                    'invoices.payment_invoice_display',
+                    payment_id=payment.payment_id
+                ) }}"
+                class="invoice-preview-frame"
+                id="invoiceFrame"
+                title="Invoice Preview">
+            </iframe>
+
+        </div>
+
+    </div>
+
+    <!-- ISSUE INVOICE -->
+    {% if payment.invoice_status == 'Draft'
+          and not payment.invoice_snapshot %}
+
+        <div class="d-flex justify-content-end mt-3">
+
+            <form method="POST"
+                  action="{{ url_for(
+                      'invoices.issue_invoice_route',
+                      payment_id=payment.payment_id
+                  ) }}"
+                  onsubmit="return confirm(
+                      'Are you sure you want to issue this invoice? Its original details and design will be saved permanently.'
+                  );">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        class="btn btn-success btn-sm">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Issue Invoice
+                </button>
+
+            </form>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+<style>
+
+/* PAGE */
+.invoice-page {
+    max-width: 1500px;
+    margin: auto;
+}
+
+.invoice-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.invoice-header h4 {
+    font-size: 18px;
+    font-weight: 650;
+    margin: 0 0 4px;
+}
+
+.invoice-header p {
+    font-size: 11px;
+    color: var(--bs-secondary-color);
+    margin: 0;
+}
+
+.invoice-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.invoice-header-actions .btn {
+    font-size: 10px;
+    padding: 4px 9px;
+    border-radius: 5px;
+}
+
+/* TOOLBAR */
+.invoice-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 9px 12px;
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 8px 8px 0 0;
+}
+
+.invoice-toolbar-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.invoice-toolbar-label > i {
+    color: #800020;
+    font-size: 15px;
+}
+
+.invoice-view-controls {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.invoice-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 5px;
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.invoice-view-btn:hover,
+.invoice-view-btn.active {
+    background: #800020;
+    border-color: #800020;
+    color: #fff;
+}
+
+/* PREVIEW */
+.invoice-preview-wrapper {
+    width: 100%;
+    min-height: 500px;
+    padding: 20px 10px;
+    background: #eef0f3;
+    border: 1px solid var(--bs-border-color);
+    border-top: 0;
+    border-radius: 0 0 8px 8px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow: hidden;
+}
+
+.invoice-paper {
+    width: 793.7px;
+    height: 1122.5px;
+    flex: 0 0 793.7px;
+    background: #fff;
+    overflow: hidden;
+    transform-origin: top center;
+    box-shadow: 0 3px 16px rgba(0,0,0,.12);
+}
+
+.invoice-preview-frame {
+    display: block;
+    width: 793.7px;
+    height: 1122.5px;
+    border: none;
+    background: #fff;
+}
+
+/* ACTUAL SIZE */
+.invoice-preview-wrapper.actual-size {
+    overflow: auto;
+    display: block;
+    text-align: center;
+}
+
+.invoice-preview-wrapper.actual-size .invoice-paper {
+    margin: 0 auto;
+    transform: none !important;
+}
+
+/* MOBILE */
+@media (max-width: 576px) {
+
+    .invoice-page {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .invoice-header {
+        align-items: flex-start;
+        margin-bottom: 12px;
+    }
+
+    .invoice-header h4 {
+        font-size: 15px;
+    }
+
+    .invoice-header-actions {
+        gap: 4px;
+    }
+
+    .invoice-header-actions .btn {
+        font-size: 9px;
+        padding: 4px 7px;
+    }
+
+    .desktop-label {
+        display: none;
+    }
+
+    .invoice-toolbar {
+        padding: 8px;
+    }
+
+    .invoice-toolbar-label {
+        font-size: 11px;
+    }
+
+    .invoice-view-controls {
+        width: 100%;
+    }
+
+    .invoice-view-btn {
+        flex: 1;
+        font-size: 9px;
+        padding: 6px 4px;
+    }
+
+    .invoice-preview-wrapper {
+        height: calc(100vh - 210px);
+        min-height: 300px;
+        padding: 5px;
+        align-items: center;
+    }
+}
+
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const wrapper = document.getElementById("invoiceWrapper");
+    const paper = document.getElementById("invoicePaper");
+    const frame = document.getElementById("invoiceFrame");
+
+    const fitButton = document.getElementById("fitInvoice");
+    const actualButton = document.getElementById("actualInvoice");
+    const printButton = document.getElementById("printInvoice");
+
+    const A4_WIDTH = 793.7;
+
+    let viewMode = "fit";
+
+    function updateInvoiceView() {
+
+        wrapper.classList.remove("actual-size");
+
+        if (viewMode === "fit") {
+
+            const availableWidth = wrapper.clientWidth - 10;
+            const scale = Math.min(
+                availableWidth / A4_WIDTH,
+                1
+            );
+
+            paper.style.transform = `scale(${scale})`;
+
+            fitButton.classList.add("active");
+            actualButton.classList.remove("active");
+
+        } else {
+
+            wrapper.classList.add("actual-size");
+
+            paper.style.transform = "none";
+
+            fitButton.classList.remove("active");
+            actualButton.classList.add("active");
+        }
+    }
+
+    fitButton.addEventListener("click", function () {
+        viewMode = "fit";
+        updateInvoiceView();
+    });
+
+    actualButton.addEventListener("click", function () {
+        viewMode = "actual";
+        updateInvoiceView();
+    });
+
+    printButton.addEventListener("click", function () {
+
+        try {
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+        } catch (error) {
+            console.error("Unable to print invoice:", error);
+        }
+
+    });
+
+    window.addEventListener("resize", updateInvoiceView);
+
+    frame.addEventListener("load", updateInvoiceView);
+
+    updateInvoiceView();
+
+});
+</script>
+
+{% endblock %}

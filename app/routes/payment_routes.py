@@ -1,4 +1,4 @@
-
+﻿
 from calendar import monthrange
 from datetime import date, timedelta, datetime, time
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
@@ -1390,71 +1390,14 @@ def create_payment():
 @payment_bp.route("/<int:payment_id>/details")
 @login_required
 def invoice_detail(payment_id):
-
     payment = get_accessible_payment(payment_id)
 
-    # Get the Operator who owns this booking.
-    operator_id = payment.booking.created_by
-
-    if not operator_id:
-        abort(404)
-
-    # Get the Operator's active invoice template.
-    invoice_template = (
-        InvoiceTemplate.query
-        .filter_by(
-            operator_id=operator_id,
-            is_default=True
+    return redirect(
+        url_for(
+            "invoices.preview_invoice",
+            payment_id=payment.payment_id
         )
-        .first()
     )
-
-    # Fallback: get the Operator's existing template.
-    if not invoice_template:
-        invoice_template = (
-            InvoiceTemplate.query
-            .filter_by(operator_id=operator_id)
-            .first()
-        )
-
-    # Determine which design to display.
-    allowed_designs = {
-        "modern",
-        "classic",
-        "minimal",
-        "premium"
-    }
-
-    selected_template = (
-        invoice_template.design_key
-        if invoice_template
-        else "modern"
-    )
-
-    if selected_template not in allowed_designs:
-        selected_template = "modern"
-
-    # Issued invoices must preserve their original design.
-    if payment.invoice_status == "Issued":
-        return render_template(
-            "payments/invoice_details.html",
-            payment=payment,
-            selected_template=selected_template,
-            invoice_template=invoice_template
-        )
-
-    # Draft invoices use the Operator's current design.
-    return render_template(
-        "payments/invoice_details.html",
-        payment=payment,
-        selected_template=selected_template,
-        invoice_template=invoice_template
-    )
-
-
-# ==================================================
-# RECORD PAYMENT TRANSACTION
-# ==================================================
 
 @payment_bp.route(
     "/<int:payment_id>/record",
@@ -2031,3 +1974,4 @@ def export_payment_history():
             "spreadsheetml.sheet"
         )
     )
+

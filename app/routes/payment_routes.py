@@ -1663,6 +1663,7 @@ def reverse_transaction(transaction_id):
     )
 
 
+
 # ==================================================
 # EDIT INVOICE
 # ==================================================
@@ -1674,32 +1675,198 @@ def reverse_transaction(transaction_id):
 @login_required
 def edit_payment(payment_id):
 
-    payment = get_accessible_payment(
-        payment_id
-    )
+    payment = get_accessible_payment(payment_id)
 
-    # if payment.invoice_status == "Issued":
-
-    #     flash(
-    #         "Issued invoices cannot be edited.",
-    #         "warning"
-    #     )
-
-    #     return redirect(
-    #         url_for(
-    #             "payments.invoice_detail",
-    #             payment_id=payment_id
-    #         )
-    #     )
+    # Issued invoices and invoices with snapshots are locked.
+    if (
+        payment.invoice_status != "Draft"
+        or payment.invoice_snapshot is not None
+    ):
+        flash(
+            "Only Draft invoices without an issued snapshot can be edited.",
+            "warning"
+        )
+        return redirect(
+            url_for(
+                "payments.invoice_detail",
+                payment_id=payment_id
+            )
+        )
 
     if request.method == "POST":
 
         try:
-            due_date = get_optional_date(
-                "due_date"
+            # ------------------------------------------
+            # READ DATES
+            # ------------------------------------------
+
+            invoice_date = get_optional_date("invoice_date")
+            due_date = get_optional_date("due_date")
+            period_start = get_optional_date("period_start")
+            period_end = get_optional_date("period_end")
+
+            if not invoice_date:
+                raise ValueError("Invoice date is required.")
+
+            if not period_start or not period_end:
+                raise ValueError("Billing period dates are required.")
+
+            if due_date and due_date < invoice_date:
+                raise ValueError(
+                    "Due date cannot be before invoice date."
+                )
+
+            if period_end < period_start:
+                raise ValueError(
+                    "Billing period end cannot be before its start date."
+                )
+
+            booking = payment.booking
+
+            if not booking:
+                raise ValueError("Invoice booking was not found.")
+
+            if (
+                booking.actual_move_in_date
+                and period_start < booking.actual_move_in_date
+            ):
+                raise ValueError(
+                    "Billing period cannot start before actual move-in."
+                )
+
+            # ------------------------------------------
+            # READ FINANCIAL VALUES
+            # ------------------------------------------
+
+            room_rent = money_decimal(
+                get_decimal("room_rent")
             )
 
+            water_previous = get_decimal("water_previous")
+            water_current = get_decimal("water_current")
+            water_rate = money_decimal(
+                get_decimal("water_rate")
+            )
+
+            electricity_previous = get_decimal(
+                "electricity_previous"
+            )
+            electricity_current = get_decimal(
+                "electricity_current"
+            )
+            electricity_rate = money_decimal(
+                get_decimal("electricity_rate")
+            )
+
+            garbage_rate = money_decimal(
+                get_decimal("garbage_rate")
+            )
+
+            # ------------------------------------------
+            # VALIDATE METER READINGS
+            # ------------------------------------------
+
+            if water_current < water_previous:
+                raise ValueError(
+                    "Water current reading cannot be lower than previous reading."
+                )
+
+            if electricity_current < electricity_previous:
+                raise ValueError(
+                    "Electricity current reading cannot be lower than previous reading."
+                )
+
+            # ------------------------------------------
+            # CALCULATE WATER
+            # ------------------------------------------
+
+            water_usage = (
+                water_current - water_previous
+            ).quantize(
+                Decimal("0.001"),
+                rounding=ROUND_HALF_UP
+            )
+
+            water_charge = money_decimal(
+                water_usage * water_rate
+            )
+
+            # ------------------------------------------
+            # CALCULATE ELECTRICITY
+            # ------------------------------------------
+
+            electricity_usage = (
+                electricity_current - electricity_previous
+            ).quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
+            )
+
+            electricity_charge = money_decimal(
+                electricity_usage * electricity_rate
+            )
+
+            # ------------------------------------------
+            # CALCULATE GARBAGE
+            # ------------------------------------------
+
+            garbage_charge = money_decimal(
+                garbage_rate
+            )
+
+            # ------------------------------------------
+            # PRESERVE ROOM TRANSFER ADJUSTMENT
+            # ------------------------------------------
+
+            transfer_adjustment = money_decimal(
+                payment.room_transfer_adjustment
+            )
+
+            # ------------------------------------------
+            # CALCULATE INVOICE TOTAL
+            # ------------------------------------------
+
+            total_amount = money_decimal(
+                room_rent
+                + water_charge
+                + electricity_charge
+                + garbage_charge
+                + transfer_adjustment
+            )
+            
+            if total_amount < money_decimal(payment.amount_paid):
+                raise ValueError(
+                    "Invoice total cannot be lower than the amount already paid:"
+                )
+
+            # ------------------------------------------
+            # SAVE INVOICE
+            # ------------------------------------------
+
+            payment.invoice_date = invoice_date
             payment.due_date = due_date
+
+            payment.period_start = period_start
+            payment.period_end = period_end
+
+            payment.room_rent = room_rent
+
+            payment.water_previous = water_previous
+            payment.water_current = water_current
+            payment.water_usage = water_usage
+            payment.water_rate = water_rate
+            payment.water_charge = water_charge
+
+            payment.electricity_previous = electricity_previous
+            payment.electricity_current = electricity_current
+            payment.electricity_usage = electricity_usage
+            payment.electricity_rate = electricity_rate
+            payment.electricity_charge = electricity_charge
+
+            payment.garbage_rate = garbage_rate
+            payment.garbage_charge = garbage_charge
+
+            payment.total_amount = total_amount
 
             payment.notes = request.form.get(
                 "notes",
@@ -1709,7 +1876,7 @@ def edit_payment(payment_id):
             db.session.commit()
 
             flash(
-                "Invoice updated successfully.",
+                "Draft invoice updated successfully.",
                 "success"
             )
 
@@ -1738,7 +1905,7 @@ def edit_payment(payment_id):
             db.session.rollback()
 
             current_app.logger.exception(
-                "Error editing invoice."
+                "Error editing draft invoice."
             )
 
             flash(

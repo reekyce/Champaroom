@@ -25,6 +25,7 @@ from openpyxl import Workbook
 from app.extensions import db
 from app.models.payment import Payment, PaymentTransaction
 from app.models.booking import Booking
+from app.models.room import Room
 from app.models.utility_rate import UtilityRate
 from app.models.user import User
 from app.models.tenant import Tenant
@@ -872,6 +873,7 @@ def validate_invoice_booking(booking):
 # PAYMENT LIST
 # ==================================================
 
+
 @payment_bp.route("/")
 @login_required
 def list_payments():
@@ -880,6 +882,26 @@ def list_payments():
         "search",
         ""
     ).strip()
+
+    # ==========================================
+    # ALL ACCESSIBLE ROOMS
+    # ==========================================
+
+    room_query = Room.query
+
+    if not current_user.is_admin():
+        room_query = room_query.filter(
+            Room.created_by == current_user.user_id
+        )
+
+    rooms = room_query.order_by(
+        Room.floor.asc(),
+        Room.room_number.asc()
+    ).all()
+
+    # ==========================================
+    # EXISTING INVOICE RECORDS
+    # ==========================================
 
     query = Payment.query.join(
         Booking,
@@ -903,9 +925,60 @@ def list_payments():
         Payment.payment_id.desc()
     ).all()
 
+    # ==========================================
+    # BUILD ONE ROW PER ROOM
+    # ==========================================
+
+    room_rows = []
+
+    for room in rooms:
+
+        active_bookings = [
+            booking
+            for booking in room.bookings
+            if (
+                booking.is_active
+                and booking.booking_status == "Confirmed"
+                and not booking.move_out_date
+            )
+        ]
+
+        booking = (
+            max(
+                active_bookings,
+                key=lambda item: (
+                    item.created_at,
+                    item.booking_id
+                )
+            )
+            if active_bookings
+            else None
+        )
+
+        payment = None
+
+        if booking:
+
+            booking_payments = [
+                item
+                for item in payments
+                if item.booking_id == booking.booking_id
+            ]
+
+            if booking_payments:
+                payment = booking_payments[0]
+
+        room_rows.append({
+            "room": room,
+            "booking": booking,
+            "payment": payment
+        })
+
     return render_template(
         "payments/index.html",
         payments=payments,
+        rooms=rooms,
+        room_rows=room_rows,
         search=search
     )
 

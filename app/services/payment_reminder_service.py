@@ -70,7 +70,7 @@ def generate_payment_reminders():
                     f"${invoice.remaining_balance:.2f}."
                 ),
                 notification_type="payment_reminder",
-                related_url=f"/payments/{invoice.payment_id}",
+                related_url=f"/payments/{invoice.payment_id}/details",
                 deduplication_key=deduplication_key
             )
 

@@ -41,6 +41,10 @@ from app.services.payment_service import (
     reverse_payment
 )
 
+from app.services.payment_notification_service import (
+    notify_operator_invoice_paid
+)
+
 
 payment_bp = Blueprint(
     "payments",
@@ -1558,6 +1562,15 @@ def record_transaction(payment_id):
 
             db.session.add(transaction)
             db.session.commit()
+            
+            # Send notification only when the invoice becomes fully Paid.
+            if getattr(
+                transaction,
+                "_invoice_became_paid",
+                False
+            ):
+
+                notify_operator_invoice_paid(payment_id)
 
             flash(
                 f"Payment {transaction.payment_code} recorded successfully. "

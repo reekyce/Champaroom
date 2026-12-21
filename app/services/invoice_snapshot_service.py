@@ -135,6 +135,9 @@ def build_invoice_snapshot_data(payment):
 
         "charges": {
             "room_rent": _decimal_value(payment.room_rent),
+            "booking_deposit": _decimal_value(
+                payment.booking_deposit
+            ),
 
             "water_previous": _decimal_value(
                 payment.water_previous

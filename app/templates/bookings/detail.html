@@ -28,6 +28,20 @@
             {% if booking.booking_status == "Confirmed"
                   and not booking.is_move_in_completed
                   and not booking.move_out_date %}
+                <form method="POST"
+                      action="{{ url_for('bookings.cancel_booking', booking_id=booking.booking_id) }}"
+                      class="d-inline"
+                      onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="bi bi-x-circle"></i> Cancel Booking
+                    </button>
+                </form>
+            {% endif %}
+
+            {% if booking.booking_status == "Confirmed"
+                  and not booking.is_move_in_completed
+                  and not booking.move_out_date %}
                 <a href="{{ url_for('bookings.move_in', booking_id=booking.booking_id) }}"
                    class="btn btn-success">
                     <i class="bi bi-box-arrow-in-right"></i> Move In

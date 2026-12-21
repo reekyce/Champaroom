@@ -97,6 +97,23 @@ class Payment(db.Model):
         default=Decimal("0.00")
     )
 
+    # BOOKING DEPOSIT
+    booking_deposit = db.Column(
+        db.Numeric(10, 2),
+        nullable=False,
+        default=Decimal("0.00"),
+        server_default="0.00"
+    )
+
+    # BOOKING INVOICE IDENTIFICATION
+    is_booking_invoice = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False,
+        server_default="false",
+        index=True
+    )
+
     # WATER METER
     water_previous = db.Column(
         db.Numeric(10, 3),

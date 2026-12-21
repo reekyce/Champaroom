@@ -131,6 +131,17 @@
                                min="0" step="0.01" required
                                value="{{ payment.room_rent or 0 }}">
                     </div>
+
+                    {% if payment.is_booking_invoice %}
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label">Booking Deposit (USD)</label>
+                        <input type="text"
+                               id="bookingDeposit"
+                               class="form-control calculated-field"
+                               value="{{ '%.2f'|format(payment.booking_deposit or 0) }}"
+                               readonly>
+                    </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -614,8 +625,12 @@ function updateInvoiceCalculation() {
         {{ payment.amount_paid or 0 }}
     );
 
+    const bookingDeposit = money(
+        Number({{ payment.booking_deposit or 0 }})
+    );
+
     const total = money(
-        roomRent + waterCharge + electricityCharge +
+        roomRent + bookingDeposit + waterCharge + electricityCharge +
         garbageCharge + transferAdjustment
     );
 

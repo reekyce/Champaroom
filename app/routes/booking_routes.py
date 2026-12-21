@@ -1,4 +1,4 @@
-import uuid
+﻿import uuid
 import csv
 import io
 
@@ -33,7 +33,7 @@ from app.models.checkout import Checkout
 from app.models.user import User
 from app.models.room_transfer import RoomTransfer
 from app.models.meter_reading import MeterReading
-from app.models.payment import Payment
+from app.models.payment import Payment, PaymentTransaction
 from app.models.utility_rate import UtilityRate
 
 from app.services.r2_storage_service import (
@@ -42,7 +42,18 @@ from app.services.r2_storage_service import (
     get_r2_image_url
 )
 
+from app.services.automatic_invoice_service import (
+    get_operator,
+    add_months_clamped,
+    calculate_invoice_rent
+)
 
+from app.services.move_in_notification_service import (
+    notify_operator_move_in_completed
+)
+
+from app.services.invoice_service import generate_invoice_number
+from app.services.payment_service import sync_invoice_payment_status
 booking_bp = Blueprint(
     "bookings",
     __name__,
@@ -767,6 +778,82 @@ def add_booking():
             )
 
             db.session.add(booking)
+            db.session.flush()
+
+            # GET OPERATOR BILLING SETTINGS
+
+            operator, billing_method = get_operator(booking)
+
+            invoice_date = date.today()
+            period_start = planned_move_in_date
+
+            # CALCULATE FIRST BILLING PERIOD
+
+            if billing_method == "calendar_month":
+                if period_start.month == 12:
+                    period_end = date(period_start.year + 1, 1, 1)
+                else:
+                    period_end = date(
+                        period_start.year,
+                        period_start.month + 1,
+                        1
+                    )
+            elif billing_method == "move_in_date":
+                period_end = add_months_clamped(period_start, 1)
+            else:
+                raise ValueError("Invalid operator billing method.")
+
+            # CALCULATE FIRST MONTH RENT
+
+            room_rent = calculate_invoice_rent(
+                booking=booking,
+                billing_method=billing_method,
+                period_start=period_start,
+                period_end=period_end,
+                is_first_invoice=True
+            )
+
+            # CREATE BOOKING INVOICE
+
+            booking_invoice_number = generate_invoice_number(
+                record_owner_id,
+                invoice_date=invoice_date
+            )
+
+            booking_invoice_total = (
+                room_rent + deposit_amount
+            ).quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
+            )
+
+            # Keep booking total consistent with its booking invoice.
+            booking.total_amount = booking_invoice_total
+
+            booking_invoice = Payment(
+                invoice_number=booking_invoice_number,
+                booking_id=booking.booking_id,
+                billing_method=billing_method,
+                early_checkout_billing_policy=operator.early_checkout_billing_policy,
+                created_by=record_owner_id,
+                invoice_date=invoice_date,
+                due_date=invoice_date,
+                period_start=period_start,
+                period_end=period_end,
+                room_rent=room_rent,
+                booking_deposit=deposit_amount,
+                is_booking_invoice=True,
+                total_amount=booking_invoice_total,
+                payment_status="Not Paid",
+                invoice_status="Draft",
+                is_completed=False,
+                notes="Booking confirmation invoice."
+            )
+
+            db.session.add(booking_invoice)
+
+            # SAVE BOOKING AND INVOICE TOGETHER
+
             db.session.commit()
 
             # The database now stores the R2 object key.
@@ -1745,32 +1832,124 @@ def move_in(booking_id):
                 "Starting electricity reading"
             )
 
-            # Save actual move-in information.
-            booking.actual_move_in_date = actual_move_in_date
+            # FIND AND LOCK BOOKING INVOICE
 
-            booking.move_in_water_reading = initial_water
-
-            booking.move_in_electricity_reading = (
-                initial_electricity
+            booking_invoice = (
+                Payment.query
+                .filter_by(
+                    booking_id=booking.booking_id,
+                    is_booking_invoice=True
+                )
+                .with_for_update()
+                .first()
             )
 
-            booking.is_move_in_completed = True
+            if booking_invoice is None:
+                raise ValueError(
+                    "Booking invoice was not found. Please create the booking invoice before completing move-in."
+                )
 
-            # Activate tenant only after actual move-in.
+            if (
+                booking_invoice.invoice_status != "Draft"
+                or booking_invoice.invoice_snapshot is not None
+            ):
+                raise ValueError(
+                    "The booking invoice has already been issued and cannot be recalculated."
+                )
+
+            pending_transaction = (
+                PaymentTransaction.query
+                .filter_by(
+                    payment_id=booking_invoice.payment_id,
+                    status="Pending"
+                )
+                .with_for_update()
+                .first()
+            )
+
+            if pending_transaction:
+                raise ValueError(
+                    "A payment is still pending for this booking invoice. Please resolve it before completing move-in."
+                )
+
+            # SET ACTUAL MOVE-IN INFORMATION
+
+            booking.actual_move_in_date = actual_move_in_date
+            booking.move_in_water_reading = initial_water
+            booking.move_in_electricity_reading = initial_electricity
+            booking.is_move_in_completed = True
             booking.tenant.status = "Active"
 
-            # Update room starting meter readings.
             room.water_meter_reading = initial_water
-
-            room.electricity_meter_reading = (
-                initial_electricity
-            )
-
-            # The room is now occupied.
+            room.electricity_meter_reading = initial_electricity
             room.status = "Occupied"
 
-            # Save actual move-in readings as the first
-            # room-specific meter history record.
+            # RECALCULATE BOOKING INVOICE PERIOD
+
+            billing_method = booking_invoice.billing_method
+            period_start = actual_move_in_date
+
+            if billing_method == "calendar_month":
+                if period_start.month == 12:
+                    period_end = date(period_start.year + 1, 1, 1)
+                else:
+                    period_end = date(period_start.year, period_start.month + 1, 1)
+            elif billing_method == "move_in_date":
+                period_end = add_months_clamped(period_start, 1)
+            else:
+                raise ValueError("Invalid booking invoice billing method.")
+
+            duplicate_invoice = Payment.query.filter(
+                Payment.booking_id == booking.booking_id,
+                Payment.period_start == period_start,
+                Payment.period_end == period_end,
+                Payment.payment_id != booking_invoice.payment_id
+            ).with_for_update().first()
+
+            if duplicate_invoice:
+                raise ValueError(
+                    "Another invoice already exists for the actual move-in period."
+                )
+
+            # RECALCULATE FIRST MONTH RENT
+
+            room_rent = calculate_invoice_rent(
+                booking=booking,
+                billing_method=billing_method,
+                period_start=period_start,
+                period_end=period_end,
+                is_first_invoice=True
+            )
+
+            booking_deposit = Decimal(str(booking_invoice.booking_deposit or 0))
+            water_charge = Decimal(str(booking_invoice.water_charge or 0))
+            electricity_charge = Decimal(str(booking_invoice.electricity_charge or 0))
+            garbage_charge = Decimal(str(booking_invoice.garbage_charge or 0))
+            transfer_adjustment = Decimal(str(booking_invoice.room_transfer_adjustment or 0))
+
+            new_total = (
+                room_rent
+                + booking_deposit
+                + water_charge
+                + electricity_charge
+                + garbage_charge
+                + transfer_adjustment
+            ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+            if new_total < Decimal(str(booking_invoice.amount_paid or 0)):
+                raise ValueError(
+                    "The recalculated invoice total is lower than the amount already paid. Please review the payments."
+                )
+
+            # UPDATE EXISTING BOOKING INVOICE
+
+            booking_invoice.period_start = period_start
+            booking_invoice.period_end = period_end
+            booking_invoice.room_rent = room_rent
+            booking_invoice.total_amount = new_total
+            sync_invoice_payment_status(booking_invoice)
+            # SAVE MOVE-IN METER HISTORY
+
             db.session.add(
                 MeterReading(
                     booking_id=booking.booking_id,
@@ -1783,65 +1962,19 @@ def move_in(booking_id):
                 )
             )
 
-            # Save move-in before generating the invoice.
+            # SAVE EVERYTHING IN ONE TRANSACTION
+
             db.session.commit()
-
-            # =====================================
-            # AUTOMATIC FIRST INVOICE GENERATION
-            # =====================================
-
-            try:
-
-                from app.services.automatic_invoice_service import (
-                    generate_invoices_for_booking
-                )
-
-                result = generate_invoices_for_booking(
-                    booking,
-                    through_date=actual_move_in_date
-                )
-
-                generated_invoices = (
-                    result.get("generated", [])
-                    if isinstance(result, dict)
-                    else []
-                )
-
-                if generated_invoices:
-
-                    first_invoice = generated_invoices[0]
-
-                    flash(
-                        f"First invoice {first_invoice.invoice_number} "
-                        "was generated successfully.",
-                        "success"
-                    )
-
-                else:
-
-                    flash(
-                        "Move-in completed successfully, but the first "
-                        "invoice was not generated. The automatic billing "
-                        "job will retry.",
-                        "warning"
-                    )
-
-            except Exception:
-
-                # Roll back only the invoice-generation transaction.
-                # The move-in transaction was already committed.
-                db.session.rollback()
-
-                flash(
-                    "Move-in completed successfully, but automatic "
-                    "invoice generation failed. The scheduled billing "
-                    "job will retry.",
-                    "warning"
-                )
+            
+            # NOTIFY BOOKING OPERATOR AFTER SUCCESSFUL COMMIT
+            notify_operator_move_in_completed(
+                booking=booking,
+                booking_invoice=booking_invoice
+            )
 
             flash(
-                "Move-in completed successfully. "
-                "The tenant is now active and the room is occupied.",
+                f"Move-in completed successfully. Booking invoice "
+                f"{booking_invoice.invoice_number} has been updated using the actual move-in date.",
                 "success"
             )
 
@@ -2235,6 +2368,73 @@ def edit_booking(booking_id):
     return render_template(
         "bookings/edit.html",
         booking=booking
+    )
+
+
+# =========================
+# CANCEL BOOKING
+# =========================
+
+@booking_bp.route("/cancel/<int:booking_id>", methods=["POST"])
+@login_required
+def cancel_booking(booking_id):
+
+    booking = get_accessible_booking(booking_id, lock=True)
+
+    if booking.booking_status != "Confirmed":
+        flash("Only confirmed bookings can be cancelled.", "warning")
+        return redirect(url_for("bookings.booking_detail", booking_id=booking.booking_id))
+
+    if booking.is_move_in_completed or booking.move_out_date:
+        flash("A booking cannot be cancelled after move-in.", "warning")
+        return redirect(url_for("bookings.booking_detail", booking_id=booking.booking_id))
+
+    try:
+        booking_invoice = (
+            Payment.query
+            .filter_by(
+                booking_id=booking.booking_id,
+                is_booking_invoice=True
+            )
+            .with_for_update()
+            .first()
+        )
+
+        if booking_invoice:
+            protected_transactions = (
+                PaymentTransaction.query
+                .filter(
+                    PaymentTransaction.payment_id == booking_invoice.payment_id,
+                    PaymentTransaction.status.in_(["Pending", "Confirmed"])
+                )
+                .with_for_update()
+                .all()
+            )
+
+            if protected_transactions:
+                flash(
+                    "This booking cannot be cancelled while its invoice "
+                    "has pending or confirmed transactions.",
+                    "warning"
+                )
+                return redirect(
+                    url_for("bookings.booking_detail", booking_id=booking.booking_id)
+                )
+
+            booking_invoice.invoice_status = "Cancelled"
+
+        booking.booking_status = "Cancelled"
+        booking.is_active = False
+
+        db.session.commit()
+        flash("Booking cancelled successfully.", "success")
+
+    except Exception as error:
+        db.session.rollback()
+        flash("Unable to cancel booking: " + str(error), "danger")
+
+    return redirect(
+        url_for("bookings.booking_detail", booking_id=booking.booking_id)
     )
 
 

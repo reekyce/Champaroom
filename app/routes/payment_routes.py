@@ -1899,8 +1899,10 @@ def edit_payment(payment_id):
             # CALCULATE INVOICE TOTAL
             # ------------------------------------------
 
+            booking_deposit = money_decimal(payment.booking_deposit or 0)
             total_amount = money_decimal(
                 room_rent
+                + booking_deposit
                 + water_charge
                 + electricity_charge
                 + garbage_charge

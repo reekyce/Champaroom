@@ -1870,3 +1870,15 @@ def use_template(design_key):
             current_user.user_id
         )
         abort(404)
+        
+# ==========================================
+# INVOICE REPORTS
+# ==========================================
+
+@invoice_bp.route("/reports")
+@login_required
+def invoice_reports():
+
+    return render_template(
+        "invoices/reports.html"
+    )

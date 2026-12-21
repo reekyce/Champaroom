@@ -1,0 +1,318 @@
+
+{% extends "base.html" %}
+
+{% block title %}Invoice Reports{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+            <h3 class="fw-bold mb-1">
+                <i class="bi bi-file-earmark-bar-graph me-2"></i>
+                Invoice Reports
+            </h3>
+
+            <p class="text-muted mb-0">
+                View and manage all tenant invoice records.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- INVOICE RECORDS -->
+    <div class="card invoice-card">
+
+        <div class="card-header invoice-card-header">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                <div>
+                    <h5 class="fw-bold mb-1">
+                        Invoice Records
+                    </h5>
+
+                    <p class="text-muted small mb-0">
+                        View and manage all tenant invoices.
+                    </p>
+                </div>
+
+                <!-- Search -->
+                <form method="GET"
+                      action="{{ url_for('invoices.invoice_reports') }}"
+                      class="invoice-search">
+
+                    <div class="input-group">
+
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+
+                        <input type="text"
+                               name="search"
+                               class="form-control"
+                               placeholder="Search invoice number..."
+                               value="{{ search|default('') }}">
+
+                        <button class="btn btn-primary" type="submit">
+                            Search
+                        </button>
+
+                        {% if search %}
+                            <a href="{{ url_for('invoices.invoice_reports') }}"
+                               class="btn btn-outline-secondary"
+                               aria-label="Clear search"
+                               title="Clear search">
+                                <i class="bi bi-x-lg"></i>
+                            </a>
+                        {% endif %}
+
+                    </div>
+                </form>
+
+            </div>
+        </div>
+
+        <!-- Invoice Table -->
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table invoice-table align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Invoice</th>
+                            <th>Tenant</th>
+                            <th>Room</th>
+                            <th>Invoice Date</th>
+                            <th>Total Amount</th>
+                            <th>Payment Status</th>
+                            <th class="text-center pe-4">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for payment in payments %}
+
+                        <tr>
+
+                            <!-- Invoice -->
+                            <td class="ps-4">
+
+                                <div class="d-flex align-items-center gap-3">
+
+                                    <div class="invoice-icon">
+                                        <i class="bi bi-receipt"></i>
+                                    </div>
+
+                                    <div>
+                                        <div class="fw-bold invoice-number">
+                                            {{ payment.invoice_number }}
+                                        </div>
+
+                                        <small class="text-muted">
+                                            Invoice
+                                        </small>
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <!-- Tenant -->
+                            <td>
+                                <div class="fw-semibold">
+                                    {{ payment.booking.tenant.full_name }}
+                                </div>
+
+                                <small class="text-muted">
+                                    {{ payment.booking.tenant.phone }}
+                                </small>
+                            </td>
+
+                            <!-- Room -->
+                            <td>
+                                <span class="room-label">
+                                    <i class="bi bi-door-closed me-1"></i>
+                                    {{ payment.booking.room.room_number }}
+                                </span>
+                            </td>
+
+                            <!-- Invoice Date -->
+                            <td>
+                                {% if payment.invoice_date %}
+                                    {{ payment.invoice_date.strftime('%d %b %Y') }}
+                                {% else %}
+                                    <span class="text-muted">N/A</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Total -->
+                            <td>
+                                <span class="amount-text">
+                                    ${{ "%.2f"|format(payment.total_amount or 0) }}
+                                </span>
+                            </td>
+
+                            <!-- Payment Status -->
+                            <td>
+
+                                {% if payment.payment_status == 'Paid' %}
+
+                                    <span class="status-label status-paid">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        Paid
+                                    </span>
+
+                                {% elif payment.payment_status == 'Partial' %}
+
+                                    <span class="status-label status-partial">
+                                        <i class="bi bi-hourglass-split"></i>
+                                        Partial
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status-label status-unpaid">
+                                        <i class="bi bi-clock-fill"></i>
+                                        Not Paid
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- Actions -->
+                            <td class="text-center pe-4">
+
+                                <div class="action-group">
+
+                                    <!-- View Invoice -->
+                                    <a href="{{ url_for('payments.invoice_detail', payment_id=payment.payment_id) }}"
+                                       class="action-btn action-view"
+                                       title="View Invoice Detail"
+                                       aria-label="View Invoice Detail">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
+                                    <!-- Edit Invoice -->
+                                    <a href="{{ url_for('payments.edit_payment', payment_id=payment.payment_id) }}"
+                                       class="action-btn action-edit"
+                                       title="Edit Invoice"
+                                       aria-label="Edit Invoice">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    <!-- Print Invoice -->
+                                    <a href="{{ url_for('payments.invoice_detail', payment_id=payment.payment_id) }}"
+                                       target="_blank"
+                                       rel="noopener"
+                                       class="action-btn action-print"
+                                       title="Print Invoice"
+                                       aria-label="Print Invoice">
+                                        <i class="bi bi-printer"></i>
+                                    </a>
+
+                                    <!-- Complete Invoice -->
+                                    {% if payment.payment_status == 'Paid' %}
+
+                                        {% if payment.is_completed %}
+
+                                            <span class="action-btn action-completed"
+                                                  title="Invoice Completed">
+                                                <i class="bi bi-check-all"></i>
+                                            </span>
+
+                                        {% else %}
+
+                                            <form method="POST"
+                                                  action="{{ url_for('payments.complete_booking', payment_id=payment.payment_id) }}"
+                                                  class="d-inline complete-booking-form">
+
+                                                <input type="hidden"
+                                                       name="csrf_token"
+                                                       value="{{ csrf_token() }}">
+
+                                                <button type="submit"
+                                                        class="action-btn action-complete"
+                                                        title="Complete This Invoice"
+                                                        aria-label="Complete This Invoice">
+                                                    <i class="bi bi-check-lg"></i>
+                                                </button>
+
+                                            </form>
+
+                                        {% endif %}
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+
+                                <div class="empty-invoice">
+                                    <i class="bi bi-receipt"></i>
+                                </div>
+
+                                <h6 class="fw-bold mt-3">
+                                    No Invoice Records Found
+                                </h6>
+
+                                <p class="text-muted small mb-0">
+                                    {% if search %}
+                                        No invoices match your search.
+                                    {% else %}
+                                        Create your first invoice to see it here.
+                                    {% endif %}
+                                </p>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="card-footer invoice-card-footer">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                <small class="text-muted">
+                    Showing {{ payments|length }} invoice record(s)
+                </small>
+
+                <a href="{{ url_for('payments.payment_history') }}"
+                   class="btn btn-sm btn-outline-secondary">
+
+                    <i class="bi bi-clock-history me-2"></i>
+                    Payment History
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

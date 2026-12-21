@@ -6,9 +6,15 @@ from app.models.payment import Payment
 from app.models.booking import Booking
 
 from app.services.notification_service import create_notification
+
 from app.services.telegram_service import (
     get_telegram_connection,
-    send_telegram_message
+    send_telegram_message,
+    send_telegram_photo
+)
+
+from app.services.invoice_render_service import (
+    render_invoice_outputs
 )
 
 
@@ -17,7 +23,8 @@ def notify_operator_invoice_paid(payment_id):
     Notify the owning Operator when an invoice becomes fully Paid.
 
     Always create one in-app notification.
-    Send a separate Telegram message when connected.
+    Send the actual invoice PNG through Telegram when connected.
+    Fall back to text if invoice image delivery fails.
     """
 
     try:
@@ -27,7 +34,8 @@ def notify_operator_invoice_paid(payment_id):
 
         if not invoice:
             current_app.logger.warning(
-                "Paid invoice notification skipped: invoice %s not found.",
+                "Paid invoice notification skipped: "
+                "invoice %s not found.",
                 payment_id
             )
             return False
@@ -107,38 +115,98 @@ def notify_operator_invoice_paid(payment_id):
         if not notification:
             return False
 
-        # 2. SEND TELEGRAM TO THE CONNECTED OPERATOR
-        connection = get_telegram_connection(operator_id)
+        # 2. CHECK ACTIVE TELEGRAM CONNECTION
+        connection = get_telegram_connection(
+            operator_id
+        )
 
         if not connection or not connection.chat_id:
             return True
 
+        telegram_caption = (
+            "Payment Fully Confirmed!\n\n"
+            f"Room: {room_number}\n"
+            f"Tenant: {tenant_name}\n"
+            f"Invoice: {invoice_number}\n"
+            f"Total Amount: {total_amount}\n"
+            f"Payment Date: {payment_date}\n"
+            "Status: PAID\n\n"
+            "The invoice has been fully paid."
+        )
+
+        # 3. BUILD THE SAME INVOICE USED BY THE WEBSITE
+        try:
+
+            # Import locally to avoid circular imports.
+            from app.routes.invoices_routes import (
+                build_payment_invoice_html
+            )
+
+            html_content = build_payment_invoice_html(
+                invoice
+            )
+
+            # Render the invoice into PNG.
+            outputs = render_invoice_outputs(
+                html_content
+            )
+
+            invoice_png = outputs.get("png")
+
+            if not invoice_png:
+                raise RuntimeError(
+                    "Invoice PNG generation returned empty data."
+                )
+
+            # 4. SEND INVOICE IMAGE TO TELEGRAM
+            telegram_sent = send_telegram_photo(
+                chat_id=connection.chat_id,
+                photo_bytes=invoice_png,
+                caption=telegram_caption
+            )
+
+            if telegram_sent:
+                current_app.logger.info(
+                    "Paid invoice image sent successfully "
+                    "for invoice %s.",
+                    invoice_number
+                )
+
+                return True
+
+            current_app.logger.warning(
+                "Paid invoice image delivery failed "
+                "for invoice %s. Falling back to text.",
+                invoice_number
+            )
+
+        except Exception:
+            current_app.logger.exception(
+                "Failed to render paid invoice image "
+                "for invoice %s.",
+                invoice_number
+            )
+
+        # 5. FALLBACK: SEND TEXT IF IMAGE DELIVERY FAILS
         telegram_sent = send_telegram_message(
             chat_id=connection.chat_id,
-            message=(
-                "Payment Fully Confirmed!\n\n"
-                f"Room: {room_number}\n"
-                f"Tenant: {tenant_name}\n"
-                f"Invoice: {invoice_number}\n"
-                f"Total Amount: {total_amount}\n"
-                f"Payment Date: {payment_date}\n"
-                "Status: PAID\n\n"
-                "The invoice has been fully paid."
-            )
+            message=telegram_caption
         )
 
         if not telegram_sent:
             current_app.logger.warning(
-                "Paid invoice Telegram delivery failed "
+                "Paid invoice Telegram notification failed "
                 "for invoice %s.",
-                invoice.payment_id
+                invoice_number
             )
 
         return True
 
     except Exception:
         current_app.logger.exception(
-            "Failed to send paid invoice notification for payment %s.",
+            "Failed to send paid invoice notification "
+            "for payment %s.",
             payment_id
         )
+
         return False

@@ -709,3 +709,76 @@ body {
 .payment-transaction-card td:last-child {
     white-space: nowrap;
 }
+
+
+/* =================================
+   INVOICE REPORT TOOLBAR
+================================= */
+
+.invoice-toolbar {
+    display: flex;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    width: 100%;
+}
+
+.invoice-toolbar .invoice-date-dropdown,
+.invoice-toolbar .invoice-export-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.invoice-toolbar .invoice-search {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 320px;
+}
+
+/* Mobile: keep everything on one row */
+@media (max-width: 576px) {
+
+    .invoice-toolbar {
+        flex-wrap: nowrap !important;
+        gap: 5px;
+    }
+
+    .invoice-toolbar .invoice-search {
+        flex: 1 1 0;
+        min-width: 0;
+        max-width: none;
+    }
+
+    .invoice-toolbar .invoice-date-dropdown .btn,
+    .invoice-toolbar .invoice-export-btn {
+        padding: 6px 8px;
+        font-size: 12px;
+    }
+
+    .invoice-toolbar .invoice-date-dropdown .btn {
+        font-size: 0;
+    }
+
+    .invoice-toolbar .invoice-date-dropdown .btn i,
+    .invoice-toolbar .invoice-date-dropdown .btn .bi {
+        font-size: 14px;
+        margin-right: 0 !important;
+    }
+
+    .invoice-toolbar .invoice-export-btn {
+        font-size: 0;
+    }
+
+    .invoice-toolbar .invoice-export-btn i {
+        font-size: 14px;
+        margin-right: 0 !important;
+    }
+
+    .invoice-toolbar .invoice-search .input-group-text,
+    .invoice-toolbar .invoice-search .form-control {
+        padding: 6px 8px;
+        font-size: 12px;
+    }
+
+}

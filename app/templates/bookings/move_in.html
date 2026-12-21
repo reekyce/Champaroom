@@ -142,9 +142,10 @@
                                            class="form-control"
                                            id="move_in_water_reading"
                                            name="move_in_water_reading"
-                                           step="0.01"
                                            min="0"
-                                           value="{{ request.form.get('move_in_water_reading', '') }}"
+                                           max="99999999.99"
+                                           step="0.01"
+                                           value="{{ request.form.get('move_in_water_reading', '0') }}"
                                            placeholder="0.00"
                                            required>
 
@@ -170,7 +171,7 @@
                                            name="move_in_electricity_reading"
                                            step="0.01"
                                            min="0"
-                                           value="{{ request.form.get('move_in_electricity_reading', '') }}"
+                                           value="{{ request.form.get('move_in_electricity_reading', '0') }}"
                                            placeholder="0.00"
                                            required>
 

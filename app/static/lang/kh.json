@@ -92,7 +92,7 @@
         "save": "រក្សាទុក",
         "add_title": "បន្ថែមបន្ទប់ថ្មី",
         "add_subtitle": "បង្កើតបន្ទប់ជួលថ្មី។",
-        "back_to_rooms": "ត្រឡប់ទៅបញ្ជីបន្ទប់",
+        "back_to_rooms": "ត្រឡប់ក្រោយ",
         "room_number_placeholder": "ឧទាហរណ៍៖ R001",
         "room_name_placeholder": "ឧទាហរណ៍៖ បន្ទប់ស្តង់ដារ",
         "floor_placeholder": "ឧទាហរណ៍៖ 1",
@@ -141,7 +141,7 @@
         "previous_electricity_placeholder": "ឧទាហរណ៍៖ 850.00",
         "current_reading_date": "កាលបរិច្ឆេទអានលេខម៉ែត្របច្ចុប្បន្ន",
         "current_reading_date_help": "កាលបរិច្ឆេទដែលបានកត់ត្រាលេខម៉ែត្របច្ចុប្បន្ននៅក្នុងព័ត៌មានបន្ទប់។",
-        "save_room": "រក្សាទុកបន្ទប់"
+        "save_room": "រក្សាទុក"
     },
     
     "dashboard": {
@@ -241,7 +241,7 @@
     "booking_add": {
         "title": "បន្ថែមការកក់បន្ទប់",
         "subtitle": "បញ្ចូលព័ត៌មានបន្ទប់ និងអ្នកជួល។",
-        "back_to_rooms": "ត្រឡប់ទៅការគ្រប់គ្រងបន្ទប់",
+        "back_to_rooms": "ត្រឡប់ក្រោយ",
         "room_information": "ព័ត៌មានបន្ទប់",
         "room_number": "លេខបន្ទប់",
         "select_room": "ជ្រើសរើសបន្ទប់...",

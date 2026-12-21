@@ -67,8 +67,28 @@ document.addEventListener("DOMContentLoaded", function () {
             updateRoomInformation
         );
 
-        // Show selected room information on page load.
+        // Restore selected room information on page load.
         updateRoomInformation();
+    }
+
+
+    // =====================================
+    // MOVE-IN DATE VALIDATION
+    // =====================================
+
+    const moveInDate = document.getElementById("move_in_date");
+
+    if (moveInDate) {
+
+        const today = new Date();
+
+        const localToday = [
+            today.getFullYear(),
+            String(today.getMonth() + 1).padStart(2, "0"),
+            String(today.getDate()).padStart(2, "0")
+        ].join("-");
+
+        moveInDate.min = localToday;
     }
 
 
@@ -79,34 +99,49 @@ document.addEventListener("DOMContentLoaded", function () {
     const idCardInput = document.getElementById("id_card_front");
 
     const idCardPreview = document.getElementById(
-        "id_card_preview"
+        "idCardPreview"
     );
 
     const previewContainer = document.getElementById(
-        "id_card_preview_container"
+        "idCardPreviewContainer"
     );
 
     const removeButton = document.getElementById(
-        "remove_id_card"
+        "removeIdCard"
     );
 
     const idCardError = document.getElementById(
-        "id_card_error"
+        "idCardError"
+    );
+
+    const idCardFileName = document.getElementById(
+        "idCardFileName"
     );
 
     if (idCardInput && idCardPreview && previewContainer) {
 
         let currentPreviewUrl = null;
 
-        // Supported image formats.
         const allowedTypes = [
             "image/jpeg",
             "image/png",
             "image/webp"
         ];
 
+        const allowedExtensions = [
+            "jpg",
+            "jpeg",
+            "png",
+            "webp"
+        ];
+
         // Maximum upload size: 5 MB.
         const maxSize = 5 * 1024 * 1024;
+
+
+        // =====================================
+        // CLEAR IMAGE PREVIEW
+        // =====================================
 
         function clearPreview() {
 
@@ -114,7 +149,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
             idCardPreview.removeAttribute("src");
 
-            previewContainer.style.display = "none";
+            previewContainer.classList.add("d-none");
+
+            if (idCardFileName) {
+                idCardFileName.textContent = "";
+            }
 
             if (currentPreviewUrl) {
                 URL.revokeObjectURL(currentPreviewUrl);
@@ -122,23 +161,38 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         }
 
+
+        // =====================================
+        // SHOW VALIDATION ERROR
+        // =====================================
+
         function showError(message) {
 
             if (idCardError) {
                 idCardError.textContent = message;
-                idCardError.style.display = "block";
+                idCardError.classList.remove("d-none");
             } else {
                 alert(message);
             }
         }
 
+
+        // =====================================
+        // CLEAR VALIDATION ERROR
+        // =====================================
+
         function clearError() {
 
             if (idCardError) {
                 idCardError.textContent = "";
-                idCardError.style.display = "none";
+                idCardError.classList.add("d-none");
             }
         }
+
+
+        // =====================================
+        // GET FILE EXTENSION
+        // =====================================
 
         function getFileExtension(filename) {
 
@@ -147,6 +201,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 .pop()
                 .toLowerCase();
         }
+
+
+        // =====================================
+        // IMAGE FILE SELECTION
+        // =====================================
 
         idCardInput.addEventListener("change", function () {
 
@@ -159,16 +218,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            const allowedExtensions = [
-                "jpg",
-                "jpeg",
-                "png",
-                "webp"
-            ];
-
             const extension = getFileExtension(file.name);
 
-            // Validate image extension and MIME type.
+            // Validate extension and MIME type.
             if (
                 !allowedExtensions.includes(extension) ||
                 !allowedTypes.includes(file.type)
@@ -201,14 +253,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 currentPreviewUrl = null;
             }
 
-            // Create new image preview.
+            // Create image preview.
             currentPreviewUrl = URL.createObjectURL(file);
 
-            idCardPreview.src = currentPreviewUrl;
-
-            previewContainer.style.display = "block";
-
-            // Handle invalid image preview.
             idCardPreview.onerror = function () {
 
                 clearPreview();
@@ -217,6 +264,15 @@ document.addEventListener("DOMContentLoaded", function () {
                     "Unable to preview this image. Please select another file."
                 );
             };
+
+            idCardPreview.src = currentPreviewUrl;
+
+            previewContainer.classList.remove("d-none");
+
+            // Display selected filename.
+            if (idCardFileName) {
+                idCardFileName.textContent = file.name;
+            }
         });
 
 
@@ -264,6 +320,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (currentPreviewUrl) {
                 URL.revokeObjectURL(currentPreviewUrl);
+                currentPreviewUrl = null;
             }
         });
 

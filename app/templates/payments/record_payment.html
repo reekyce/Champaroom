@@ -1,0 +1,305 @@
+
+{% extends "base.html" %}
+
+{% block title %}Record Payment{% endblock %}
+
+{% block content %}
+
+<div class="container py-4" style="max-width: 750px;">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="mb-1">Record Payment</h4>
+            <p class="text-secondary small mb-0">
+                Invoice: {{ payment.invoice_number }}
+            </p>
+        </div>
+
+        <a href="{{ url_for(
+            'payments.invoice_detail',
+            payment_id=payment.payment_id
+        ) }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <!-- INVOICE SUMMARY -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h6 class="fw-bold mb-3">Invoice Information</h6>
+
+            <div class="row g-3">
+
+                <div class="col-6">
+                    <small class="text-secondary">Tenant</small>
+                    <div class="fw-semibold">
+                        {{ payment.booking.tenant.full_name }}
+                    </div>
+                </div>
+
+                <div class="col-6">
+                    <small class="text-secondary">Room</small>
+                    <div class="fw-semibold">
+                        {{ payment.booking.room.room_number }}
+                    </div>
+                </div>
+
+                <div class="col-6">
+                    <small class="text-secondary">Invoice Total</small>
+                    <div class="fw-semibold">
+                        ${{ "%.2f"|format(payment.total_amount) }}
+                    </div>
+                </div>
+
+                <div class="col-6">
+                    <small class="text-secondary">Already Paid</small>
+                    <div class="fw-semibold text-success">
+                        ${{ "%.2f"|format(payment.amount_paid) }}
+                    </div>
+                </div>
+
+            </div>
+
+            <hr>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Remaining Balance</span>
+
+                <span class="fs-4 fw-bold text-danger">
+                    ${{ "%.2f"|format(payment.remaining_balance) }}
+                </span>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PAYMENT FORM -->
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <h6 class="fw-bold mb-3">Payment Details</h6>
+
+            <form method="POST"
+                  action="{{ url_for(
+                      'payments.record_transaction',
+                      payment_id=payment.payment_id
+                  ) }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <!-- CURRENCY -->
+                <div class="mb-3">
+
+                    <label for="paymentCurrency" class="form-label">
+                        Currency <span class="text-danger">*</span>
+                    </label>
+
+                    <select name="currency"
+                            id="paymentCurrency"
+                            class="form-select"
+                            required>
+
+                        <option value="USD">USD ($)</option>
+                        <option value="KHR">KHR (៛)</option>
+
+                    </select>
+
+                </div>
+
+                <!-- EXCHANGE RATE -->
+                <div class="mb-3"
+                     id="exchangeRateGroup"
+                     style="display:none;">
+
+                    <label for="exchangeRate" class="form-label">
+                        Exchange Rate (KHR per USD)
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <input type="number"
+                           name="exchange_rate_khr"
+                           id="exchangeRate"
+                           class="form-control"
+                           min="1"
+                           step="1"
+                           placeholder="Example: 4000">
+
+                    <small class="text-secondary">
+                        1 USD = entered KHR exchange rate.
+                    </small>
+
+                </div>
+
+                <!-- PAYMENT AMOUNT -->
+                <div class="mb-3">
+
+                    <label for="paymentAmount" class="form-label">
+                        Payment Amount <span class="text-danger">*</span>
+                    </label>
+
+                    <input type="number"
+                           name="amount"
+                           id="paymentAmount"
+                           class="form-control"
+                           min="0.01"
+                           step="0.01"
+                           value="{{ '%.2f'|format(suggested_usd) }}"
+                           required>
+
+                    <small class="text-secondary" id="amountHint">
+                        Enter the amount received in USD.
+                    </small>
+
+                </div>
+
+                <!-- PAYMENT METHOD -->
+                <div class="mb-3">
+
+                    <label for="paymentMethod" class="form-label">
+                        Payment Method <span class="text-danger">*</span>
+                    </label>
+
+                    <select name="payment_method"
+                            id="paymentMethod"
+                            class="form-select"
+                            required>
+
+                        <option value="">Select Payment Method</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="QR Payment">QR Payment</option>
+
+                    </select>
+
+                </div>
+
+                <!-- TRANSACTION REFERENCE -->
+                <div class="mb-3">
+
+                    <label for="transactionReference" class="form-label">
+                        Transaction Reference
+                        <span class="text-secondary">(Optional)</span>
+                    </label>
+
+                    <input type="text"
+                           name="transaction_reference"
+                           id="transactionReference"
+                           class="form-control"
+                           maxlength="255"
+                           placeholder="Enter transaction reference">
+
+                </div>
+
+                <!-- NOTES -->
+                <div class="mb-4">
+
+                    <label for="paymentNotes" class="form-label">
+                        Notes <span class="text-secondary">(Optional)</span>
+                    </label>
+
+                    <textarea name="notes"
+                              id="paymentNotes"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Additional payment information"></textarea>
+
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a href="{{ url_for(
+                        'payments.invoice_detail',
+                        payment_id=payment.payment_id
+                    ) }}"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Save Payment
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-3 small">
+        <i class="bi bi-info-circle me-1"></i>
+        Saving a payment creates a Pending transaction.
+        The invoice balance will update after the transaction is confirmed.
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const remainingBalanceUSD = Number(
+        "{{ '%.2f'|format(payment.remaining_balance) }}"
+    );
+
+    const currencySelect = document.getElementById("paymentCurrency");
+    const amountInput = document.getElementById("paymentAmount");
+    const exchangeRateInput = document.getElementById("exchangeRate");
+    const exchangeRateGroup = document.getElementById("exchangeRateGroup");
+    const amountHint = document.getElementById("amountHint");
+
+    function updatePaymentForm() {
+
+        const currency = currencySelect.value;
+
+        if (currency === "USD") {
+
+            exchangeRateGroup.style.display = "none";
+            exchangeRateInput.required = false;
+
+            amountInput.step = "0.01";
+            amountInput.value = remainingBalanceUSD.toFixed(2);
+
+            amountHint.textContent =
+                "Enter the amount received in USD.";
+
+        } else {
+
+            exchangeRateGroup.style.display = "block";
+            exchangeRateInput.required = true;
+
+            amountInput.step = "1";
+
+            const rate = Number(exchangeRateInput.value);
+
+            if (rate > 0) {
+
+                amountInput.value = Math.round(
+                    remainingBalanceUSD * rate
+                );
+
+            } else {
+
+                amountInput.value = "";
+
+            }
+
+            amountHint.textContent =
+                "Enter the amount received in KHR. You can reduce it for a partial payment.";
+        }
+    }
+
+    currencySelect.addEventListener("change", updatePaymentForm);
+
+    exchangeRateInput.addEventListener("input", updatePaymentForm);
+
+});
+</script>
+
+{% endblock %}

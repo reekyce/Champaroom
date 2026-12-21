@@ -1,490 +1,280 @@
-
 {% extends "base.html" %}
 
-{% block title %}Payment History{% endblock %}
+{% block title %}Payment Transaction History - Champaroom{% endblock %}
 
 {% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/payment_payment.css') }}">
 
 <div class="container-fluid py-4">
 
     <!-- Page Header -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-
+    <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h3 class="fw-bold mb-1">
                 <i class="bi bi-clock-history me-2"></i>
-                Payment History
+                Payment Transaction History
             </h3>
-
             <p class="text-muted mb-0">
-                View and track all payment transactions.
+                History of payments received for your invoices.
             </p>
         </div>
-
-        <a href="{{ url_for('payments.list_payments') }}"
-           class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i>
-            Back to Payments
-        </a>
-
     </div>
 
+    <!-- Payment Transaction History -->
+    <div class="card payment-transaction-card mt-4">
 
-    <!-- Payment History Card -->
-    <div class="card border-0 shadow-sm">
-
-        <!-- Card Header -->
-        <div class="card-header bg-white border-0 py-3">
-
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-
-                <h5 class="fw-bold mb-0">
-                    <i class="bi bi-receipt me-2 text-primary"></i>
-                    Payment Transactions
+        <!-- Header -->
+        <div class="card-header invoice-card-header">
+            <div>
+                <h5 class="fw-bold mb-1">
+                    <i class="bi bi-clock-history me-2"></i>
+                    Payment Transaction History
                 </h5>
 
-                <span class="badge bg-primary-subtle text-primary px-3 py-2">
-                    {{ transactions|length }} Records
-                </span>
-
+                <p class="text-muted small mb-0">
+                    History of payments received for your invoices.
+                </p>
             </div>
-
         </div>
-
-
-        <!-- Filters -->
-        <div class="card-body border-bottom">
-
-            <form method="GET"
-                  action="{{ url_for('payments.payment_history') }}"
-                  id="historyFilterForm">
-
-                <div class="row g-3 align-items-end">
-
-                    <!-- Status -->
-                    <div class="col-xl-2 col-md-4">
-
-                        <label for="status"
-                               class="form-label fw-semibold">
-                            Status
-                        </label>
-
-                        <select name="status"
-                                id="status"
-                                class="form-select">
-
-                            <option value=""
-                                {% if not status %}selected{% endif %}>
-                                All
-                            </option>
-
-                            <option value="Confirmed"
-                                {% if status == 'Confirmed' %}selected{% endif %}>
-                                Confirmed
-                            </option>
-
-                            <option value="Pending"
-                                {% if status == 'Pending' %}selected{% endif %}>
-                                Pending
-                            </option>
-
-                            <option value="Reversed"
-                                {% if status == 'Reversed' %}selected{% endif %}>
-                                Reversed
-                            </option>
-
-                        </select>
-
-                    </div>
-
-
-                    <!-- Date Range -->
-                    <div class="col-xl-4 col-md-8">
-
-                        <label for="date_range"
-                               class="form-label fw-semibold">
-                            Date Range
-                        </label>
-
-                        <div class="input-group">
-
-                            <span class="input-group-text bg-white">
-                                <i class="bi bi-calendar-range"></i>
-                            </span>
-
-                            <input type="text"
-                                   id="date_range"
-                                   class="form-control"
-                                   placeholder="Select start date and end date"
-                                   autocomplete="off"
-                                   readonly>
-
-                        </div>
-
-                        <input type="hidden"
-                               name="start_date"
-                               id="start_date"
-                               value="{{ start_date or '' }}">
-
-                        <input type="hidden"
-                               name="end_date"
-                               id="end_date"
-                               value="{{ end_date or '' }}">
-
-                    </div>
-
-
-                    <!-- Search -->
-                    <div class="col-xl-3 col-md-6">
-
-                        <label for="search"
-                               class="form-label fw-semibold">
-                            Search
-                        </label>
-
-                        <input type="text"
-                               name="search"
-                               id="search"
-                               class="form-control"
-                               placeholder="Payment code, invoice, tenant..."
-                               value="{{ search or '' }}">
-
-                    </div>
-
-
-                    <!-- Search Button -->
-                    <div class="col-xl-1 col-md-2">
-
-                        <button type="submit"
-                                class="btn btn-primary w-100"
-                                title="Search">
-
-                            <i class="bi bi-search"></i>
-
-                        </button>
-
-                    </div>
-
-
-                    <!-- Reset Button -->
-                    <div class="col-xl-1 col-md-2">
-
-                        <a href="{{ url_for('payments.payment_history') }}"
-                           class="btn btn-outline-secondary w-100"
-                           title="Reset">
-
-                            <i class="bi bi-arrow-counterclockwise"></i>
-
-                        </a>
-
-                    </div>
-
-
-                    <!-- Export Excel -->
-                    <div class="col-xl-1 col-md-2">
-
-                        <a href="{{ url_for(
-                            'payments.export_payment_history',
-                            status=status,
-                            search=search,
-                            start_date=start_date,
-                            end_date=end_date
-                        ) }}"
-                           class="btn btn-success w-100"
-                           title="Export Excel">
-
-                            <i class="bi bi-file-earmark-excel"></i>
-
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </form>
-
-        </div>
-
 
         <!-- Transaction Table -->
         <div class="card-body p-0">
-
             <div class="table-responsive">
 
-                <table class="table table-hover align-middle mb-0">
+                <table class="table invoice-table align-middle mb-0">
 
-                    <thead class="table-light">
-
+                    <thead>
                         <tr>
-                            <th class="ps-3">No.</th>
-                            <th>Payment Code</th>
+                            <th class="ps-4">Payment Code</th>
                             <th>Invoice</th>
-                            <th>Tenant</th>
                             <th>Room</th>
                             <th>Date</th>
-                            <th class="text-end">Amount</th>
                             <th>Method</th>
-                            <th>Reference</th>
+                            <th>Amount</th>
+                            <th>USD Value</th>
                             <th>Status</th>
+                            <th class="text-center pe-4">Actions</th>
                         </tr>
-
                     </thead>
-
 
                     <tbody>
 
-                        {% for transaction in transactions %}
+                        {% set transaction_count = namespace(value=0) %}
 
-                            {% set invoice = transaction.invoice %}
-                            {% set booking = invoice.booking if invoice else none %}
-                            {% set tenant = booking.tenant if booking else none %}
-                            {% set room = booking.room if booking else none %}
+                        {% for payment in payments %}
+
+                            {% for transaction in payment.transactions
+                                |sort(attribute='created_at', reverse=true) %}
+
+                                {% set transaction_count.value =
+                                    transaction_count.value + 1 %}
+
+                                <tr>
+
+                                    <!-- Payment Code -->
+                                    <td class="ps-4">
+                                        <span class="fw-bold">
+                                            {{ transaction.payment_code }}
+                                        </span>
+                                    </td>
+
+                                    <!-- Invoice -->
+                                    <td>
+                                        <span class="fw-semibold">
+                                            {{ payment.invoice_number }}
+                                        </span>
+                                    </td>
+
+                                    <!-- Room -->
+                                    <td>
+                                        <span class="room-label">
+                                            <i class="bi bi-door-closed me-1"></i>
+                                            {{ payment.booking.room.room_number }}
+                                        </span>
+                                    </td>
+
+                                    <!-- Date -->
+                                    <td>
+                                        {% set transaction_date =
+                                            transaction.received_at
+                                            or transaction.created_at %}
+
+                                        {% if transaction_date %}
+                                            {{ transaction_date.strftime('%d/%m/%Y %H:%M') }}
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Method -->
+                                    <td>
+                                        {{ transaction.payment_method or 'N/A' }}
+                                    </td>
+
+                                    <!-- Amount -->
+                                    <td>
+                                        <span class="fw-semibold">
+                                            {{ "%.2f"|format(transaction.amount or 0) }}
+                                            {{ transaction.currency or 'USD' }}
+                                        </span>
+                                    </td>
+
+                                    <!-- USD Value -->
+                                    <td>
+                                        <span class="fw-semibold">
+                                            ${{ "%.2f"|format(transaction.amount_usd or 0) }}
+                                        </span>
+                                    </td>
+
+                                    <!-- Status -->
+                                    <td>
+                                        {% if transaction.status == 'Confirmed' %}
+
+                                            <span class="status-label status-paid">
+                                                <i class="bi bi-check-circle-fill"></i>
+                                                CONFIRMED
+                                            </span>
+
+                                        {% elif transaction.status == 'Pending' %}
+
+                                            <span class="status-label status-partial">
+                                                <i class="bi bi-hourglass-split"></i>
+                                                PENDING
+                                            </span>
+
+                                        {% elif transaction.status == 'Reversed' %}
+
+                                            <span class="status-label status-unpaid">
+                                                <i class="bi bi-arrow-counterclockwise"></i>
+                                                REVERSED
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="status-label status-unpaid">
+                                                {{ transaction.status|upper }}
+                                            </span>
+
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Actions -->
+                                    <td class="text-center pe-4">
+
+                                        {% if transaction.status == 'Pending' %}
+
+                                            <!-- Confirm Payment -->
+                                            <form method="POST"
+                                                action="{{ url_for(
+                                                    'payments.confirm_transaction',
+                                                    transaction_id=transaction.transaction_id
+                                                ) }}"
+                                                class="d-inline"
+                                                onsubmit="return confirm('Are you sure you want to confirm this payment?');">
+
+                                                <input type="hidden"
+                                                    name="csrf_token"
+                                                    value="{{ csrf_token() }}">
+
+                                                <button type="submit"
+                                                        class="action-btn action-confirm"
+                                                        title="Confirm Payment"
+                                                        aria-label="Confirm Payment">
+                                                    <i class="bi bi-check-lg"></i>
+                                                </button>
+
+                                            </form>
+
+                                        {% elif transaction.status == 'Confirmed' %}
+
+                                            <!-- Reverse Transaction -->
+                                            <form method="POST"
+                                                action="{{ url_for(
+                                                    'payments.reverse_transaction',
+                                                    transaction_id=transaction.transaction_id
+                                                ) }}"
+                                                class="d-inline reverse-transaction-form">
+
+                                                <input type="hidden"
+                                                    name="csrf_token"
+                                                    value="{{ csrf_token() }}">
+
+                                                <input type="hidden"
+                                                    name="reason"
+                                                    value="Reversed by operator">
+
+                                                <button type="submit"
+                                                        class="action-btn action-delete"
+                                                        title="Reverse Transaction"
+                                                        aria-label="Reverse Transaction">
+                                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                                </button>
+
+                                            </form>
+
+                                        {% elif transaction.status == 'Reversed' %}
+
+                                            <button type="button"
+                                                    class="action-btn action-disabled"
+                                                    title="Already Reversed"
+                                                    disabled>
+                                                <i class="bi bi-check2-all"></i>
+                                            </button>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        {% endfor %}
+
+                        {% if transaction_count.value == 0 %}
 
                             <tr>
+                                <td colspan="9" class="text-center py-5">
 
-                                <td class="ps-3">
-                                    {{ loop.index }}
-                                </td>
+                                    <div class="empty-invoice">
+                                        <i class="bi bi-clock-history"></i>
+                                    </div>
 
-
-                                <!-- Payment Code -->
-                                <td class="fw-semibold text-nowrap">
-                                    {{ transaction.payment_code or '-' }}
-                                </td>
-
-
-                                <!-- Invoice -->
-                                <td>
-
-                                    {% if invoice %}
-                                        <a href="{{ url_for(
-                                            'payments.invoice_detail',
-                                            payment_id=invoice.payment_id
-                                        ) }}"
-                                           class="text-decoration-none fw-semibold">
-
-                                            {{ invoice.invoice_number }}
-
-                                        </a>
-                                    {% else %}
-                                        -
-                                    {% endif %}
-
-                                </td>
-
-
-                                <!-- Tenant -->
-                                <td>
-
-                                    {% if tenant %}
-                                        <a href="{{ url_for(
-                                            'tenants.tenant_detail',
-                                            tenant_id=tenant.tenant_id
-                                        ) }}"
-                                           class="text-decoration-none">
-
-                                            {{ tenant.full_name }}
-
-                                        </a>
-                                    {% else %}
-                                        -
-                                    {% endif %}
-
-                                </td>
-
-
-                                <!-- Room -->
-                                <td>
-                                    {{ room.room_number if room else '-' }}
-                                </td>
-
-
-                                <!-- Date -->
-                                <td class="text-nowrap">
-
-                                    {% if transaction.received_at %}
-                                        {{ transaction.received_at.strftime('%d/%m/%Y %I:%M %p') }}
-                                    {% else %}
-                                        -
-                                    {% endif %}
-
-                                </td>
-
-
-                                <!-- Amount -->
-                                <td class="text-end fw-semibold text-nowrap">
-
-                                    {{ "{:,.2f}".format(transaction.amount or 0) }}
-                                    {{ transaction.currency or 'USD' }}
-
-                                </td>
-
-
-                                <!-- Method -->
-                                <td>
-                                    {{ transaction.payment_method or '-' }}
-                                </td>
-
-
-                                <!-- Reference -->
-                                <td>
-                                    {{ transaction.transaction_reference or '-' }}
-                                </td>
-
-
-                                <!-- Status -->
-                                <td>
-
-                                    {% if transaction.status == 'Confirmed' %}
-
-                                        <span class="badge bg-success-subtle text-success">
-                                            Confirmed
-                                        </span>
-
-                                    {% elif transaction.status == 'Pending' %}
-
-                                        <span class="badge bg-warning-subtle text-warning-emphasis">
-                                            Pending
-                                        </span>
-
-                                    {% elif transaction.status == 'Reversed' %}
-
-                                        <span class="badge bg-danger-subtle text-danger">
-                                            Reversed
-                                        </span>
-
-                                    {% else %}
-
-                                        <span class="badge bg-secondary-subtle text-secondary">
-                                            {{ transaction.status or 'Unknown' }}
-                                        </span>
-
-                                    {% endif %}
-
-                                </td>
-
-                            </tr>
-
-                        {% else %}
-
-                            <tr>
-
-                                <td colspan="10" class="text-center py-5">
-
-                                    <i class="bi bi-receipt-cutoff display-5 text-muted"></i>
-
-                                    <h6 class="fw-semibold mt-3">
-                                        No Payment History Found
+                                    <h6 class="fw-bold mt-3">
+                                        No Payment Transactions Found
                                     </h6>
 
-                                    <p class="text-muted mb-0">
-                                        No transactions match your selected filters.
+                                    <p class="text-muted small mb-0">
+                                        Payment transactions will appear here
+                                        after they are recorded.
                                     </p>
 
                                 </td>
-
                             </tr>
 
-                        {% endfor %}
+                        {% endif %}
 
                     </tbody>
 
                 </table>
 
             </div>
-
         </div>
 
-
         <!-- Footer -->
-        <div class="card-footer bg-white border-0 py-3">
+        <div class="card-footer invoice-card-footer">
 
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-
-                <small class="text-muted">
-                    Showing {{ transactions|length }} transaction(s)
-                </small>
-
-                <small class="text-muted">
-                    Payment History
-                </small>
-
-            </div>
+            <small class="text-muted">
+                Showing {{ transaction_count.value }}
+                payment transaction(s).
+            </small>
 
         </div>
 
     </div>
 
 </div>
-
-
-<!-- Flatpickr Date Range -->
-<link rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-
-<script>
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    const dateRangeInput = document.getElementById("date_range");
-    const startDateInput = document.getElementById("start_date");
-    const endDateInput = document.getElementById("end_date");
-
-    if (!dateRangeInput || typeof flatpickr === "undefined") {
-        return;
-    }
-
-    const initialDates = [];
-
-    if (startDateInput.value) {
-        initialDates.push(startDateInput.value);
-    }
-
-    if (endDateInput.value) {
-        initialDates.push(endDateInput.value);
-    }
-
-    flatpickr(dateRangeInput, {
-
-        mode: "range",
-        dateFormat: "Y-m-d",
-        altInput: true,
-        altFormat: "d/m/Y",
-        allowInput: false,
-
-        defaultDate: initialDates,
-
-        onChange: function (selectedDates) {
-
-            function formatDate(date) {
-
-                const year = date.getFullYear();
-                const month = String(date.getMonth() + 1).padStart(2, "0");
-                const day = String(date.getDate()).padStart(2, "0");
-
-                return `${year}-${month}-${day}`;
-            }
-
-            if (selectedDates.length === 2) {
-
-                startDateInput.value = formatDate(selectedDates[0]);
-                endDateInput.value = formatDate(selectedDates[1]);
-
-            } else {
-
-                startDateInput.value = "";
-                endDateInput.value = "";
-
-            }
-
-        }
-
-    });
-
-});
-
-</script>
 
 {% endblock %}

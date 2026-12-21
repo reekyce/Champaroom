@@ -1,0 +1,10 @@
+.action-confirm {
+    color: #198754;
+    border: 1px solid #198754;
+    background: transparent;
+}
+
+.action-confirm:hover {
+    color: #fff;
+    background: #198754;
+}

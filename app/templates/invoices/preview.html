@@ -14,13 +14,43 @@
             <p>{{ payment.invoice_number }}</p>
         </div>
 
-        <div class="invoice-header-actions">
+        <div class=" d-flex jusify-content-between align-items-center flex-wrap gap-2 mt-3 invoice-header-actions">
 
             <a href="{{ url_for('payments.list_payments') }}"
                class="btn btn-outline-secondary btn-sm">
                 <i class="bi bi-arrow-left"></i>
                 <span class="desktop-label">Back</span>
             </a>
+            
+            
+            <!-- ISSUE INVOICE -->
+            {% if payment.invoice_status == 'Draft' 
+                and not payment.invoice_snapshot %}
+                <div class="d-flex align-items-center gap-2">
+
+                    <form method="POST"
+                        action="{{ url_for(
+                            'invoices.issue_invoice_route',
+                            payment_id=payment.payment_id
+                        ) }}"
+                        onsubmit="return confirm(
+                            'Are you sure you want to issue this invoice? Its original details and design will be saved permanently.'
+                        );">
+
+                        <input type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}">
+
+                        <button type="submit"
+                                class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-check-circle"></i>
+                            <span class="desktop-label">Issue Invoice</span>
+                        </button>
+
+                    </form>
+
+                </div>
+             {% endif %}
 
             <!-- RECORD PAYMENT -->
             {% if payment.invoice_status == 'Issued'
@@ -114,37 +144,6 @@
         </div>
 
     </div>
-
-    <!-- ISSUE INVOICE -->
-    {% if payment.invoice_status == 'Draft'
-          and not payment.invoice_snapshot %}
-
-        <div class="d-flex justify-content-end mt-3">
-
-            <form method="POST"
-                  action="{{ url_for(
-                      'invoices.issue_invoice_route',
-                      payment_id=payment.payment_id
-                  ) }}"
-                  onsubmit="return confirm(
-                      'Are you sure you want to issue this invoice? Its original details and design will be saved permanently.'
-                  );">
-
-                <input type="hidden"
-                       name="csrf_token"
-                       value="{{ csrf_token() }}">
-
-                <button type="submit"
-                        class="btn btn-success btn-sm">
-                    <i class="bi bi-check-circle me-1"></i>
-                    Issue Invoice
-                </button>
-
-            </form>
-
-        </div>
-
-    {% endif %}
 
 </div>
 

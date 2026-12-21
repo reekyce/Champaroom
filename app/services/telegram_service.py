@@ -214,3 +214,72 @@ def send_telegram_message(chat_id, message):
             "Failed to send Telegram message."
         )
         return False
+    
+def send_telegram_photo(chat_id, photo_bytes, caption=None):
+    """Send an invoice PNG image to Telegram."""
+
+    bot_token = current_app.config.get("TELEGRAM_BOT_TOKEN")
+
+    if not bot_token:
+        current_app.logger.error("Telegram bot token is missing.")
+        return False
+
+    if not photo_bytes:
+        current_app.logger.error("Telegram photo content is empty.")
+        return False
+
+    boundary = "----ChamparoomTelegramBoundary"
+
+    body = bytearray()
+
+    def add_field(name, value):
+        body.extend(f"--{boundary}\r\n".encode())
+        body.extend(
+            f'Content-Disposition: form-data; name="{name}"\r\n\r\n'.encode()
+        )
+        body.extend(str(value).encode("utf-8"))
+        body.extend(b"\r\n")
+
+    add_field("chat_id", chat_id)
+
+    if caption:
+        add_field("caption", caption)
+
+    body.extend(f"--{boundary}\r\n".encode())
+    body.extend(
+        b'Content-Disposition: form-data; name="photo"; '
+        b'filename="invoice.png"\r\n'
+    )
+    body.extend(b"Content-Type: image/png\r\n\r\n")
+    body.extend(photo_bytes)
+    body.extend(b"\r\n")
+    body.extend(f"--{boundary}--\r\n".encode())
+
+    url = f"https://api.telegram.org/bot{bot_token}/sendPhoto"
+
+    try:
+        req = Request(
+            url,
+            data=bytes(body),
+            headers={
+                "Content-Type": f"multipart/form-data; boundary={boundary}"
+            },
+            method="POST"
+        )
+
+        with urlopen(req, timeout=30) as response:
+            result = json.loads(response.read().decode("utf-8"))
+
+        if not result.get("ok", False):
+            current_app.logger.error(
+                "Telegram sendPhoto failed: %s",
+                result
+            )
+
+        return result.get("ok", False)
+
+    except (HTTPError, URLError, TimeoutError, ValueError):
+        current_app.logger.exception(
+            "Failed to send Telegram invoice photo."
+        )
+        return False

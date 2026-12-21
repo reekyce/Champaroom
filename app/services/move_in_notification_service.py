@@ -1,4 +1,3 @@
-
 from flask import current_app
 
 from app.models.user import User
@@ -7,16 +6,19 @@ from app.models.notification import Notification
 from app.services.notification_service import create_notification
 from app.services.telegram_service import (
     get_telegram_connection,
-    send_telegram_message
+    send_telegram_photo
+)
+from app.services.invoice_render_service import (
+    render_invoice_outputs
 )
 
 
 def notify_operator_move_in_completed(booking, booking_invoice):
     """
-    Notify the booking operator after successful move-in.
+    Notify the owning Operator after successful move-in.
 
-    Always create an in-app notification.
-    Send Telegram only when the operator has an active connection.
+    Always create one in-app notification.
+    Send the invoice PNG through Telegram when connected.
     """
 
     try:
@@ -25,7 +27,6 @@ def notify_operator_move_in_completed(booking, booking_invoice):
         if not operator_id:
             return False
 
-        # Only notify the owning Operator.
         operator = User.query.filter_by(
             user_id=operator_id,
             role="Operator"
@@ -36,14 +37,12 @@ def notify_operator_move_in_completed(booking, booking_invoice):
 
         room_number = (
             booking.room.room_number
-            if booking.room
-            else "Unknown"
+            if booking.room else "Unknown"
         )
 
         tenant_name = (
             booking.tenant.full_name
-            if booking.tenant
-            else "Unknown"
+            if booking.tenant else "Unknown"
         )
 
         invoice_number = booking_invoice.invoice_number
@@ -52,15 +51,19 @@ def notify_operator_move_in_completed(booking, booking_invoice):
             f"/payments/{booking_invoice.payment_id}/details"
         )
 
+        actual_move_in_date = (
+            booking.actual_move_in_date.strftime("%d %B %Y")
+            if booking.actual_move_in_date else "Unknown"
+        )
+
         message = (
-            f"Move-in has been completed successfully.\n\n"
+            "Move-in has been completed successfully.\n\n"
             f"Room: {room_number}\n"
             f"Tenant: {tenant_name}\n"
             f"Invoice: {invoice_number}\n"
-            f"Actual Move-in Date: "
-            f"{booking.actual_move_in_date.strftime('%d %B %Y')}\n\n"
-            f"The booking invoice has been updated "
-            f"using the actual move-in date."
+            f"Actual Move-in Date: {actual_move_in_date}\n\n"
+            "The booking invoice has been updated "
+            "using the actual move-in date."
         )
 
         deduplication_key = (
@@ -69,15 +72,7 @@ def notify_operator_move_in_completed(booking, booking_invoice):
             f"{booking_invoice.payment_id}"
         )
 
-        # Check whether this notification already exists.
-        existing_notification = Notification.query.filter_by(
-            deduplication_key=deduplication_key
-        ).first()
-
-        if existing_notification:
-            return True
-
-        # 1. CREATE IN-APP NOTIFICATION
+        # 1. CREATE OR REUSE IN-APP NOTIFICATION
         notification = create_notification(
             user_id=operator_id,
             title="Move-in Completed",
@@ -90,32 +85,53 @@ def notify_operator_move_in_completed(booking, booking_invoice):
         if not notification:
             return False
 
-        # 2. SEND TELEGRAM ONLY IF CONNECTED
+        # 2. SEND TELEGRAM ONLY TO THE CONNECTED OWNER
         connection = get_telegram_connection(operator_id)
 
-        if connection and connection.chat_id:
-            telegram_message = (
-                "Move-in Completed\n\n"
-                f"Room: {room_number}\n"
-                f"Tenant: {tenant_name}\n"
-                f"Invoice: {invoice_number}\n"
-                f"Actual Move-in Date: "
-                f"{booking.actual_move_in_date.strftime('%d %B %Y')}\n\n"
-                "The booking invoice has been updated "
-                "using the actual move-in date."
+        if not connection or not connection.chat_id:
+            return True
+
+        # Import here to avoid a circular import during app startup.
+        from app.routes.invoices_routes import (
+            build_payment_invoice_html
+        )
+
+        # Build the exact invoice HTML used by the preview.
+        html_content = build_payment_invoice_html(
+            booking_invoice
+        )
+
+        # Render the invoice into PNG.
+        outputs = render_invoice_outputs(html_content)
+
+        invoice_png = outputs["png"]
+
+        if not invoice_png:
+            raise RuntimeError(
+                "Invoice PNG generation returned empty data."
             )
 
-            telegram_sent = send_telegram_message(
-                connection.chat_id,
-                telegram_message
-            )
+        caption = (
+            "Move-in Completed\n\n"
+            f"Room: {room_number}\n"
+            f"Tenant: {tenant_name}\n"
+            f"Invoice: {invoice_number}\n"
+            f"Actual Move-in Date: {actual_move_in_date}\n\n"
+            "Your booking invoice has been updated."
+        )
 
-            if not telegram_sent:
-                current_app.logger.warning(
-                    "Move-in Telegram notification failed "
-                    "for booking %s.",
-                    booking.booking_id
-                )
+        telegram_sent = send_telegram_photo(
+            chat_id=connection.chat_id,
+            photo_bytes=invoice_png,
+            caption=caption
+        )
+
+        if not telegram_sent:
+            current_app.logger.warning(
+                "Move-in invoice Telegram delivery failed "
+                "for booking %s.",
+                booking.booking_id
+            )
 
         return True
 

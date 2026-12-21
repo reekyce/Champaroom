@@ -1,4 +1,5 @@
-﻿{% extends "base.html" %}
+﻿
+{% extends "base.html" %}
 
 {% block title %}Edit Invoice{% endblock %}
 
@@ -353,6 +354,7 @@
 
         <div class="table-responsive transaction-table-wrapper">
             <table class="table align-middle mb-0">
+
                 <thead>
                     <tr>
                         <th>Payment Code</th>
@@ -361,13 +363,13 @@
                         <th>Amount</th>
                         <th>USD Value</th>
                         <th>Status</th>
-                        <th class="text-center">Actions</th>
                     </tr>
                 </thead>
 
                 <tbody>
                     {% for transaction in payment.transactions
                         |sort(attribute='created_at', reverse=true) %}
+
                     <tr>
                         <td>
                             <span class="transaction-code">
@@ -397,55 +399,38 @@
 
                         <td>
                             {% if transaction.status == 'Confirmed' %}
-                                <span class="transaction-status confirmed">CONFIRMED</span>
+                                <span class="transaction-status confirmed">
+                                    CONFIRMED
+                                </span>
+
                             {% elif transaction.status == 'Pending' %}
-                                <span class="transaction-status pending">PENDING</span>
+                                <span class="transaction-status pending">
+                                    PENDING
+                                </span>
+
                             {% elif transaction.status == 'Reversed' %}
-                                <span class="transaction-status reversed">REVERSED</span>
-                            {% else %}
-                                <span class="transaction-status">{{ transaction.status|upper }}</span>
-                            {% endif %}
-                        </td>
+                                <span class="transaction-status reversed">
+                                    REVERSED
+                                </span>
 
-                        <td class="text-center">
-                            {% if transaction.status == 'Pending' %}
-                            <form method="POST"
-                                  action="{{ url_for('payments.confirm_transaction',
-                                      transaction_id=transaction.transaction_id) }}"
-                                  class="d-inline">
-                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <button type="submit" class="btn btn-sm btn-outline-success">
-                                    Confirm
-                                </button>
-                            </form>
-
-                            {% elif transaction.status == 'Confirmed' %}
-                            <form method="POST"
-                                  action="{{ url_for('payments.reverse_transaction',
-                                      transaction_id=transaction.transaction_id) }}"
-                                  class="d-inline"
-                                  onsubmit="return askReverseReason(this)">
-                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <input type="hidden" name="reason" class="reverse-reason">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">
-                                    Reverse
-                                </button>
-                            </form>
                             {% else %}
-                                <span class="text-muted">-</span>
+                                <span class="transaction-status">
+                                    {{ transaction.status|upper }}
+                                </span>
                             {% endif %}
                         </td>
                     </tr>
 
                     {% else %}
                     <tr>
-                        <td colspan="7" class="text-center py-4 text-muted">
+                        <td colspan="6" class="text-center py-4 text-muted">
                             <i class="bi bi-receipt fs-4 d-block mb-2"></i>
                             No payment transactions found.
                         </td>
                     </tr>
                     {% endfor %}
                 </tbody>
+
             </table>
         </div>
 
@@ -455,6 +440,7 @@
             <span>This invoice has been fully paid.</span>
         </div>
         {% endif %}
+
     </div>
 
 </div>
@@ -499,7 +485,7 @@
 
 .transaction-table-wrapper table {
     font-size: 11px;
-    min-width: 850px;
+    min-width: 700px;
 }
 
 .transaction-table-wrapper thead th {
@@ -545,12 +531,6 @@
 .transaction-status.reversed {
     background: #fee2e2;
     color: #b91c1c;
-}
-
-.transaction-table-wrapper .btn {
-    font-size: 10px;
-    padding: 4px 9px;
-    border-radius: 5px;
 }
 
 .payment-completed-message {
@@ -609,13 +589,27 @@ function money(value) {
 }
 
 function updateInvoiceCalculation() {
-    const waterUsage = numberValue("waterCurrent") - numberValue("waterPrevious");
-    const electricityUsage = numberValue("electricityCurrent") - numberValue("electricityPrevious");
+    const waterUsage =
+        numberValue("waterCurrent") - numberValue("waterPrevious");
 
-    const waterCharge = money(Math.max(0, waterUsage) * numberValue("waterRate"));
-    const electricityCharge = money(Math.max(0, electricityUsage) * numberValue("electricityRate"));
-    const garbageCharge = money(numberValue("garbageRate"));
-    const roomRent = money(numberValue("roomRent"));
+    const electricityUsage =
+        numberValue("electricityCurrent") - numberValue("electricityPrevious");
+
+    const waterCharge = money(
+        Math.max(0, waterUsage) * numberValue("waterRate")
+    );
+
+    const electricityCharge = money(
+        Math.max(0, electricityUsage) * numberValue("electricityRate")
+    );
+
+    const garbageCharge = money(
+        numberValue("garbageRate")
+    );
+
+    const roomRent = money(
+        numberValue("roomRent")
+    );
 
     const transferAdjustment = Number(
         {{ payment.room_transfer_adjustment or 0 }}
@@ -630,14 +624,26 @@ function updateInvoiceCalculation() {
     );
 
     const total = money(
-        roomRent + bookingDeposit + waterCharge + electricityCharge +
-        garbageCharge + transferAdjustment
+        roomRent +
+        bookingDeposit +
+        waterCharge +
+        electricityCharge +
+        garbageCharge +
+        transferAdjustment
     );
 
-    document.getElementById("waterCharge").value = waterCharge.toFixed(2);
-    document.getElementById("electricityCharge").value = electricityCharge.toFixed(2);
-    document.getElementById("garbageCharge").value = garbageCharge.toFixed(2);
-    document.getElementById("invoiceTotal").value = "$" + total.toFixed(2);
+    document.getElementById("waterCharge").value =
+        waterCharge.toFixed(2);
+
+    document.getElementById("electricityCharge").value =
+        electricityCharge.toFixed(2);
+
+    document.getElementById("garbageCharge").value =
+        garbageCharge.toFixed(2);
+
+    document.getElementById("invoiceTotal").value =
+        "$" + total.toFixed(2);
+
     document.getElementById("remainingBalance").value =
         "$" + Math.max(0, money(total - amountPaid)).toFixed(2);
 }
@@ -646,39 +652,27 @@ document.querySelectorAll(".invoice-input").forEach(input => {
     input.addEventListener("input", updateInvoiceCalculation);
 });
 
-document.getElementById("editInvoiceForm").addEventListener("submit", function(event) {
-    const waterPrevious = numberValue("waterPrevious");
-    const waterCurrent = numberValue("waterCurrent");
-    const electricityPrevious = numberValue("electricityPrevious");
-    const electricityCurrent = numberValue("electricityCurrent");
+document.getElementById("editInvoiceForm").addEventListener(
+    "submit",
+    function(event) {
+        const waterPrevious = numberValue("waterPrevious");
+        const waterCurrent = numberValue("waterCurrent");
 
-    if (waterCurrent < waterPrevious) {
-        event.preventDefault();
-        alert("Water current reading cannot be lower than previous reading.");
-        return;
+        const electricityPrevious = numberValue("electricityPrevious");
+        const electricityCurrent = numberValue("electricityCurrent");
+
+        if (waterCurrent < waterPrevious) {
+            event.preventDefault();
+            alert("Water current reading cannot be lower than previous reading.");
+            return;
+        }
+
+        if (electricityCurrent < electricityPrevious) {
+            event.preventDefault();
+            alert("Electricity current reading cannot be lower than previous reading.");
+        }
     }
-
-    if (electricityCurrent < electricityPrevious) {
-        event.preventDefault();
-        alert("Electricity current reading cannot be lower than previous reading.");
-    }
-});
-
-function askReverseReason(form) {
-    const reason = prompt(
-        "Please enter the reason for reversing this transaction:"
-    );
-
-    if (!reason || !reason.trim()) {
-        return false;
-    }
-
-    form.querySelector(".reverse-reason").value = reason.trim();
-
-    return confirm(
-        "Are you sure you want to reverse this transaction?"
-    );
-}
+);
 
 updateInvoiceCalculation();
 </script>

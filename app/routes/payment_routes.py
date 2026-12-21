@@ -1476,23 +1476,22 @@ def invoice_detail(payment_id):
         )
     )
 
+
 @payment_bp.route(
     "/<int:payment_id>/record",
     methods=["GET", "POST"]
 )
 @login_required
+
 def record_transaction(payment_id):
 
-    payment = get_accessible_payment(
-        payment_id
-    )
+    payment = get_accessible_payment(payment_id)
 
     if payment.remaining_balance <= 0:
         flash(
             "This invoice has no remaining balance.",
             "info"
         )
-
         return redirect(
             url_for(
                 "payments.invoice_detail",
@@ -1501,7 +1500,6 @@ def record_transaction(payment_id):
         )
 
     if request.method == "POST":
-
         try:
             currency = request.form.get(
                 "currency",
@@ -1509,16 +1507,13 @@ def record_transaction(payment_id):
             ).strip().upper()
 
             if currency not in {"USD", "KHR"}:
-                raise ValueError(
-                    "Invalid payment currency."
-                )
+                raise ValueError("Invalid payment currency.")
 
             amount = get_decimal("amount")
 
             exchange_rate = None
 
             if currency == "KHR":
-
                 exchange_rate = get_optional_decimal(
                     "exchange_rate_khr"
                 )
@@ -1536,7 +1531,7 @@ def record_transaction(payment_id):
             )
 
             transaction = PaymentTransaction(
-                payment_id=payment.payment_id,
+                invoice=payment,
                 amount=amount,
                 currency=currency,
                 exchange_rate_khr=exchange_rate,
@@ -1560,27 +1555,37 @@ def record_transaction(payment_id):
                 created_by=current_user.user_id
             )
 
+            # Add transaction before confirming it.
             db.session.add(transaction)
-            db.session.commit()
-            
-            # Send notification only when the invoice becomes fully Paid.
-            if getattr(
+
+            # Automatically confirm when Save Payment is submitted.
+            confirm_payment(
+                transaction=transaction,
+                confirmed_by=current_user.user_id
+            )
+
+            # Save transaction and invoice balance together.
+            invoice_became_paid = getattr(
                 transaction,
                 "_invoice_became_paid",
                 False
-            ):
+            )
 
+            db.session.commit()
+
+            # Notify only after successful payment commit.
+            if invoice_became_paid:
                 notify_operator_invoice_paid(payment_id)
 
             flash(
-                f"Payment {transaction.payment_code} recorded successfully. "
-                "It is waiting for confirmation.",
+                f"Payment {transaction.payment_code} "
+                "recorded and confirmed successfully.",
                 "success"
             )
 
             return redirect(
                 url_for(
-                    "payments.payment_history",
+                    "payments.invoice_detail",
                     payment_id=payment.payment_id
                 )
             )
@@ -1593,17 +1598,14 @@ def record_transaction(payment_id):
 
             db.session.rollback()
 
-            flash(
-                str(error),
-                "danger"
-            )
+            flash(str(error), "danger")
 
         except Exception:
 
             db.session.rollback()
 
             current_app.logger.exception(
-                "Error recording payment transaction."
+                "Error recording and confirming payment transaction."
             )
 
             flash(

@@ -412,7 +412,6 @@
                     <th>Amount</th>
                     <th>USD Value</th>
                     <th>Status</th>
-                    <th class="no-print">Actions</th>
                 </tr>
             </thead>
 
@@ -455,46 +454,43 @@
                         {% endif %}
                     </td>
 
-                    <td class="no-print">
 
-                        {% if transaction.status == 'Pending' %}
+                    {% if transaction.status == 'Pending' %}
 
-                        <form method="POST"
-                              action="{{ url_for('payments.confirm_transaction', transaction_id=transaction.transaction_id) }}"
-                              style="display:inline;">
+                    <form method="POST"
+                            action="{{ url_for('payments.confirm_transaction', transaction_id=transaction.transaction_id) }}"
+                            style="display:inline;">
 
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-                            <button type="submit"
-                                    class="payment-action-btn btn-confirm"
-                                    onclick="return confirm('Confirm this payment?')">
-                                Confirm
-                            </button>
+                        <button type="submit"
+                                class="payment-action-btn btn-confirm"
+                                onclick="return confirm('Confirm this payment?')">
+                            Confirm
+                        </button>
 
-                        </form>
+                    </form>
 
-                        {% elif transaction.status == 'Confirmed' %}
+                    {% elif transaction.status == 'Confirmed' %}
 
-                        <form method="POST"
-                              action="{{ url_for('payments.reverse_transaction', transaction_id=transaction.transaction_id) }}"
-                              style="display:inline;"
-                              onsubmit="return setReverseReason(this);">
+                    <form method="POST"
+                            action="{{ url_for('payments.reverse_transaction', transaction_id=transaction.transaction_id) }}"
+                            style="display:inline;"
+                            onsubmit="return setReverseReason(this);">
 
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <input type="hidden" name="reason" value="">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="reason" value="">
 
-                            <button type="submit"
-                                    class="payment-action-btn btn-reverse">
-                                Reverse
-                            </button>
+                        <button type="submit"
+                                class="payment-action-btn btn-reverse">
+                            Reverse
+                        </button>
 
-                        </form>
+                    </form>
 
-                        {% else %}
-                            -
-                        {% endif %}
-
-                    </td>
+                    {% else %}
+                        -
+                    {% endif %}
 
                 </tr>
 

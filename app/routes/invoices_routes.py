@@ -818,6 +818,12 @@ def build_payment_invoice_html(payment):
         charges.get("room_rent", 0)
     )
 
+    if payment.is_booking_invoice:
+        add_item(
+            "Booking Deposit",
+            charges.get("booking_deposit", 0)
+        )
+
     water_usage = float(charges.get("water_usage", 0) or 0)
     water_rate = float(charges.get("water_rate", 0) or 0)
 

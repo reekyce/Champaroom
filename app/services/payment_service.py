@@ -319,6 +319,9 @@ def confirm_payment(transaction, confirmed_by):
 
     if invoice is None:
         raise ValueError("Invoice not found.")
+    
+    # Capture the previous invoice status while holding the lock.
+    previous_invoice_status = invoice.payment_status
 
     if not transaction.operator_id:
         raise ValueError(
@@ -335,6 +338,12 @@ def confirm_payment(transaction, confirmed_by):
     db.session.flush()
 
     sync_invoice_payment_status(invoice)
+
+    # Notify only when the invoice changes to fully Paid.
+    transaction._invoice_became_paid = (
+        previous_invoice_status != "Paid"
+        and invoice.payment_status == "Paid"
+    )
 
     return transaction
 

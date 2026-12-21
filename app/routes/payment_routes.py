@@ -1580,7 +1580,7 @@ def record_transaction(payment_id):
 
             return redirect(
                 url_for(
-                    "payments.invoice_detail",
+                    "payments.payment_history",
                     payment_id=payment.payment_id
                 )
             )

@@ -970,7 +970,7 @@ def add_booking():
         "bookings/add.html",
         rooms=rooms,
         selected_room=selected_room
-    )
+    ), 400
 
 # =========================
 # EXPORT BOOKINGS

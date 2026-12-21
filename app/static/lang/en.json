@@ -85,13 +85,13 @@
         "current_water_meter": "Current Water Meter",
         "current_electricity_meter": "Current Electricity Meter",
         "description_label": "Description",
-        "delete_room": "Delete Room",
+        "delete_room": "Delete",
         "book_room": "Book Room",
         "edit_room": "Edit Room",
         "save": "Save",
         "add_title": "Add New Room",
         "add_subtitle": "Create a new rental room.",
-        "back_to_rooms": "Back to Rooms",
+        "back_to_rooms": "Back",
         "room_number_placeholder": "Example: R001",
         "room_name_placeholder": "Example: Standard Room",
         "floor_placeholder": "Example: 1",
@@ -141,7 +141,7 @@
         "current_reading_date": "Current Reading Date",
         "current_reading_date_help": "Date when the current meter values in Room Information were recorded.",
         "cancel": "Cancel",
-        "save_room": "Save Room"
+        "save_room": "Save"
     },
     
     "dashboard": {
@@ -239,7 +239,7 @@
     "booking_add": {
         "title": "Add Booking",
         "subtitle": "Enter room and tenant information.",
-        "back_to_rooms": "Back to Room Management",
+        "back_to_rooms": "Back",
         "room_information": "Room Information",
         "room_number": "Room Number",
         "select_room": "Select a room...",

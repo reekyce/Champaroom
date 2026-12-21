@@ -7,7 +7,8 @@ import base64
 import mimetypes
 
 from io import BytesIO
-from datetime import date
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from flask import (
     Blueprint,
@@ -1870,7 +1871,153 @@ def use_template(design_key):
             current_user.user_id
         )
         abort(404)
-        
+
+
+# ==========================================
+# INVOICE REPORT FILTERS
+# ==========================================
+
+def get_invoice_report_data():
+
+    today = datetime.now(
+        ZoneInfo("Asia/Phnom_Penh")
+    ).date()
+
+    range_key = request.args.get(
+        "range",
+        "this_month"
+    )
+
+    search = request.args.get(
+        "search",
+        ""
+    ).strip()
+
+    start_date = None
+    end_date = None
+
+    # TODAY
+    if range_key == "today":
+        start_date = today
+        end_date = today
+
+    # YESTERDAY
+    elif range_key == "yesterday":
+        start_date = today - timedelta(days=1)
+        end_date = start_date
+
+    # THIS WEEK (MONDAY - SUNDAY)
+    elif range_key == "this_week":
+        start_date = today - timedelta(days=today.weekday())
+        end_date = start_date + timedelta(days=6)
+
+    # LAST WEEK
+    elif range_key == "last_week":
+        this_week_start = today - timedelta(days=today.weekday())
+
+        end_date = this_week_start - timedelta(days=1)
+        start_date = end_date - timedelta(days=6)
+
+    # THIS MONTH
+    elif range_key == "this_month":
+        start_date = date(today.year, today.month, 1)
+        end_date = today
+
+    # LAST MONTH
+    elif range_key == "last_month":
+        this_month_start = date(today.year, today.month, 1)
+
+        end_date = this_month_start - timedelta(days=1)
+
+        start_date = date(
+            end_date.year,
+            end_date.month,
+            1
+        )
+
+    # THIS YEAR
+    elif range_key == "this_year":
+        start_date = date(today.year, 1, 1)
+        end_date = today
+
+    # CUSTOM DATE RANGE
+    elif range_key == "custom":
+
+        try:
+            start_date = date.fromisoformat(
+                request.args.get("start_date", "")
+            )
+
+            end_date = date.fromisoformat(
+                request.args.get("end_date", "")
+            )
+
+            if start_date > end_date:
+                start_date, end_date = end_date, start_date
+
+        except (ValueError, TypeError):
+            start_date = None
+            end_date = None
+
+    else:
+        range_key = "this_month"
+        start_date = date(today.year, today.month, 1)
+        end_date = today
+
+    # ==========================================
+    # INVOICE QUERY
+    # ==========================================
+
+    query = Payment.query.join(
+        Booking,
+        Payment.booking_id == Booking.booking_id
+    )
+
+    # ADMIN: ALL INVOICES
+    # OPERATOR: OWN INVOICES ONLY
+    if not current_user.is_admin():
+
+        query = query.filter(
+            Booking.created_by == current_user.user_id
+        )
+
+    # DATE FILTER
+    if start_date and end_date:
+
+        query = query.filter(
+            Payment.invoice_date >= start_date,
+            Payment.invoice_date <= end_date
+        )
+
+    # SEARCH FILTER
+    if search:
+
+        query = query.filter(
+            Payment.invoice_number.ilike(
+                f"%{search}%"
+            )
+        )
+
+    payments = query.order_by(
+        Payment.invoice_date.desc(),
+        Payment.payment_id.desc()
+    ).all()
+
+    return {
+        "payments": payments,
+        "search": search,
+        "range_key": range_key,
+        "start_date": (
+            start_date.isoformat()
+            if start_date else ""
+        ),
+        "end_date": (
+            end_date.isoformat()
+            if end_date else ""
+        )
+    }
+
+
 # ==========================================
 # INVOICE REPORTS
 # ==========================================
@@ -1879,6 +2026,130 @@ def use_template(design_key):
 @login_required
 def invoice_reports():
 
+    report_data = get_invoice_report_data()
+
     return render_template(
-        "invoices/reports.html"
+        "invoices/reports.html",
+        **report_data
+    )
+
+
+# ==========================================
+# EXPORT INVOICE REPORTS TO EXCEL
+# ==========================================
+
+@invoice_bp.route("/reports/export")
+@login_required
+def export_invoice_reports():
+
+    report_data = get_invoice_report_data()
+
+    payments = report_data["payments"]
+
+    workbook = Workbook()
+    worksheet = workbook.active
+    worksheet.title = "Invoice Reports"
+
+    headers = [
+        "Invoice Number",
+        "Tenant Name",
+        "Tenant Phone",
+        "Room Number",
+        "Invoice Date",
+        "Due Date",
+        "Total Amount (USD)",
+        "Payment Status",
+        "Invoice Status",
+        "Completed"
+    ]
+
+    worksheet.append(headers)
+
+    # HEADER STYLE
+    for cell in worksheet[1]:
+
+        cell.font = Font(
+            bold=True,
+            color="FFFFFF"
+        )
+
+        cell.fill = PatternFill(
+            fill_type="solid",
+            fgColor="800000"
+        )
+
+        cell.alignment = Alignment(
+            horizontal="center"
+        )
+
+    # INVOICE RECORDS
+    for payment in payments:
+
+        booking = payment.booking
+
+        tenant = booking.tenant if booking else None
+        room = booking.room if booking else None
+
+        worksheet.append([
+            payment.invoice_number,
+
+            tenant.full_name if tenant else "",
+
+            tenant.phone if tenant else "",
+
+            room.room_number if room else "",
+
+            payment.invoice_date,
+
+            payment.due_date,
+
+            float(payment.total_amount or 0),
+
+            payment.display_payment_status,
+
+            payment.invoice_status,
+
+            "Yes" if payment.is_completed else "No"
+        ])
+
+    # COLUMN WIDTHS
+    column_widths = {
+        "A": 24,
+        "B": 25,
+        "C": 20,
+        "D": 16,
+        "E": 18,
+        "F": 18,
+        "G": 22,
+        "H": 20,
+        "I": 18,
+        "J": 15
+    }
+
+    for column, width in column_widths.items():
+
+        worksheet.column_dimensions[column].width = width
+
+    worksheet.freeze_panes = "A2"
+    worksheet.auto_filter.ref = worksheet.dimensions
+
+    # EXCEL FILE
+    output = BytesIO()
+
+    workbook.save(output)
+    output.seek(0)
+
+    filename = (
+        f"invoice_report_"
+        f"{report_data['range_key']}.xlsx"
+    )
+
+    return send_file(
+        output,
+        as_attachment=True,
+        download_name=filename,
+        mimetype=(
+            "application/vnd.openxmlformats-officedocument."
+            "spreadsheetml.sheet"
+        )
     )

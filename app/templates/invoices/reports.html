@@ -5,9 +5,15 @@
 
 {% block content %}
 
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/payment.css') }}">
+
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
 <div class="container-fluid py-4">
 
-    <!-- Page Header -->
+    <!-- PAGE HEADER -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
 
         <div>
@@ -23,13 +29,16 @@
 
     </div>
 
+
     <!-- INVOICE RECORDS -->
     <div class="card invoice-card">
 
+        <!-- CARD HEADER -->
         <div class="card-header invoice-card-header">
 
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="d-flex flex-column gap-3">
 
+                <!-- TITLE -->
                 <div>
                     <h5 class="fw-bold mb-1">
                         Invoice Records
@@ -40,43 +49,151 @@
                     </p>
                 </div>
 
-                <!-- Search -->
-                <form method="GET"
-                      action="{{ url_for('invoices.invoice_reports') }}"
-                      class="invoice-search">
 
-                    <div class="input-group">
+                <!-- DATE RANGE + SEARCH + EXPORT -->
+                <div class="invoice-toolbar d-flex flex-wrap align-items-center justify-content-end gap-2 w-100">
 
-                        <span class="input-group-text">
-                            <i class="bi bi-search"></i>
-                        </span>
+                    <!-- DATE RANGE DROPDOWN -->
+                    <div class="dropdown invoice-date-dropdown">
 
-                        <input type="text"
-                               name="search"
-                               class="form-control"
-                               placeholder="Search invoice number..."
-                               value="{{ search|default('') }}">
+                        <button type="button"
+                                class="btn btn-outline-secondary dropdown-toggle text-nowrap"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false">
 
-                        <button class="btn btn-primary" type="submit">
-                            Search
+                            <i class="bi bi-calendar-range me-1"></i>
+                            Range
+
                         </button>
 
-                        {% if search %}
-                            <a href="{{ url_for('invoices.invoice_reports') }}"
-                               class="btn btn-outline-secondary"
-                               aria-label="Clear search"
-                               title="Clear search">
-                                <i class="bi bi-x-lg"></i>
-                            </a>
-                        {% endif %}
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+
+                            {% set date_options = [
+                                ('today', 'Today'),
+                                ('yesterday', 'Yesterday'),
+                                ('this_week', 'This Week'),
+                                ('last_week', 'Last Week'),
+                                ('this_month', 'This Month'),
+                                ('last_month', 'Last Month'),
+                                ('this_year', 'This Year')
+                            ] %}
+
+                            {% for value, label in date_options %}
+
+                                <li>
+                                    <a class="dropdown-item {% if range_key == value %}active{% endif %}"
+                                       href="{{ url_for(
+                                           'invoices.invoice_reports',
+                                           range=value,
+                                           search=search
+                                       ) }}">
+                                        {{ label }}
+                                    </a>
+                                </li>
+
+                            {% endfor %}
+
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+
+                            <!-- CUSTOM DATE RANGE -->
+                            <li class="px-3 py-2"
+                                style="min-width: 240px;">
+
+                                <label class="form-label small fw-semibold mb-2">
+                                    Custom Date Range
+                                </label>
+
+                                <input type="text"
+                                       id="invoiceDateRange"
+                                       class="form-control form-control-sm"
+                                       placeholder="Select start and end dates"
+                                       readonly>
+
+                            </li>
+
+                        </ul>
 
                     </div>
-                </form>
+
+
+                    <!-- AUTO SEARCH -->
+                    <form method="GET"
+                          action="{{ url_for('invoices.invoice_reports') }}"
+                          id="invoiceSearchForm"
+                          class="invoice-search">
+
+                        <input type="hidden"
+                               name="range"
+                               value="{{ range_key }}">
+
+                        <input type="hidden"
+                               name="start_date"
+                               value="{{ start_date }}">
+
+                        <input type="hidden"
+                               name="end_date"
+                               value="{{ end_date }}">
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+                                <i class="bi bi-search"></i>
+                            </span>
+
+                            <input type="text"
+                                   name="search"
+                                   id="invoiceSearch"
+                                   class="form-control"
+                                   placeholder="Search invoice number..."
+                                   value="{{ search|default('') }}">
+
+                            {% if search %}
+
+                                <a href="{{ url_for(
+                                    'invoices.invoice_reports',
+                                    range=range_key,
+                                    start_date=start_date,
+                                    end_date=end_date
+                                ) }}"
+                                   class="btn btn-outline-secondary"
+                                   title="Clear search">
+
+                                    <i class="bi bi-x-lg"></i>
+
+                                </a>
+
+                            {% endif %}
+
+                        </div>
+
+                    </form>
+
+
+                    <!-- EXPORT EXCEL -->
+                    <a href="{{ url_for(
+                        'invoices.export_invoice_reports',
+                        range=range_key,
+                        start_date=start_date,
+                        end_date=end_date,
+                        search=search
+                    ) }}"
+                       class="btn btn-success text-nowrap invoice-export-btn">
+
+                        <i class="bi bi-file-earmark-excel me-1"></i>
+                        Export
+
+                    </a>
+
+                </div>
 
             </div>
+
         </div>
 
-        <!-- Invoice Table -->
+
+        <!-- INVOICE TABLE -->
         <div class="card-body p-0">
 
             <div class="table-responsive">
@@ -101,7 +218,7 @@
 
                         <tr>
 
-                            <!-- Invoice -->
+                            <!-- INVOICE -->
                             <td class="ps-4">
 
                                 <div class="d-flex align-items-center gap-3">
@@ -124,8 +241,10 @@
 
                             </td>
 
-                            <!-- Tenant -->
+
+                            <!-- TENANT -->
                             <td>
+
                                 <div class="fw-semibold">
                                     {{ payment.booking.tenant.full_name }}
                                 </div>
@@ -133,33 +252,48 @@
                                 <small class="text-muted">
                                     {{ payment.booking.tenant.phone }}
                                 </small>
+
                             </td>
 
-                            <!-- Room -->
+
+                            <!-- ROOM -->
                             <td>
+
                                 <span class="room-label">
                                     <i class="bi bi-door-closed me-1"></i>
                                     {{ payment.booking.room.room_number }}
                                 </span>
+
                             </td>
 
-                            <!-- Invoice Date -->
+
+                            <!-- INVOICE DATE -->
                             <td>
+
                                 {% if payment.invoice_date %}
+
                                     {{ payment.invoice_date.strftime('%d %b %Y') }}
+
                                 {% else %}
+
                                     <span class="text-muted">N/A</span>
+
                                 {% endif %}
+
                             </td>
 
-                            <!-- Total -->
+
+                            <!-- TOTAL -->
                             <td>
+
                                 <span class="amount-text">
                                     ${{ "%.2f"|format(payment.total_amount or 0) }}
                                 </span>
+
                             </td>
 
-                            <!-- Payment Status -->
+
+                            <!-- PAYMENT STATUS -->
                             <td>
 
                                 {% if payment.payment_status == 'Paid' %}
@@ -187,51 +321,75 @@
 
                             </td>
 
-                            <!-- Actions -->
+
+                            <!-- ACTIONS -->
                             <td class="text-center pe-4">
 
                                 <div class="action-group">
 
-                                    <!-- View Invoice -->
-                                    <a href="{{ url_for('payments.invoice_detail', payment_id=payment.payment_id) }}"
+                                    <!-- VIEW INVOICE -->
+                                    <a href="{{ url_for(
+                                        'payments.invoice_detail',
+                                        payment_id=payment.payment_id
+                                    ) }}"
                                        class="action-btn action-view"
                                        title="View Invoice Detail"
                                        aria-label="View Invoice Detail">
+
                                         <i class="bi bi-eye"></i>
+
                                     </a>
 
-                                    <!-- Edit Invoice -->
-                                    <a href="{{ url_for('payments.edit_payment', payment_id=payment.payment_id) }}"
+
+                                    <!-- EDIT INVOICE -->
+                                    <a href="{{ url_for(
+                                        'payments.edit_payment',
+                                        payment_id=payment.payment_id
+                                    ) }}"
                                        class="action-btn action-edit"
                                        title="Edit Invoice"
                                        aria-label="Edit Invoice">
+
                                         <i class="bi bi-pencil-square"></i>
+
                                     </a>
 
-                                    <!-- Print Invoice -->
-                                    <a href="{{ url_for('payments.invoice_detail', payment_id=payment.payment_id) }}"
+
+                                    <!-- PRINT INVOICE -->
+                                    <a href="{{ url_for(
+                                        'payments.invoice_detail',
+                                        payment_id=payment.payment_id
+                                    ) }}"
                                        target="_blank"
                                        rel="noopener"
                                        class="action-btn action-print"
                                        title="Print Invoice"
                                        aria-label="Print Invoice">
+
                                         <i class="bi bi-printer"></i>
+
                                     </a>
 
-                                    <!-- Complete Invoice -->
+
+                                    <!-- COMPLETE INVOICE -->
                                     {% if payment.payment_status == 'Paid' %}
 
                                         {% if payment.is_completed %}
 
                                             <span class="action-btn action-completed"
                                                   title="Invoice Completed">
+
                                                 <i class="bi bi-check-all"></i>
+
                                             </span>
 
                                         {% else %}
 
                                             <form method="POST"
-                                                  action="{{ url_for('payments.complete_booking', payment_id=payment.payment_id) }}"
+                                                  action="{{ url_for(
+                                                      'payments.complete_booking',
+                                                      payment_id=payment.payment_id
+                                                  ) }}"
                                                   class="d-inline complete-booking-form">
 
                                                 <input type="hidden"
@@ -242,7 +400,9 @@
                                                         class="action-btn action-complete"
                                                         title="Complete This Invoice"
                                                         aria-label="Complete This Invoice">
+
                                                     <i class="bi bi-check-lg"></i>
+
                                                 </button>
 
                                             </form>
@@ -257,9 +417,11 @@
 
                         </tr>
 
+
                         {% else %}
 
                         <tr>
+
                             <td colspan="7" class="text-center py-5">
 
                                 <div class="empty-invoice">
@@ -271,14 +433,17 @@
                                 </h6>
 
                                 <p class="text-muted small mb-0">
+
                                     {% if search %}
                                         No invoices match your search.
                                     {% else %}
-                                        Create your first invoice to see it here.
+                                        No invoices found for this date range.
                                     {% endif %}
+
                                 </p>
 
                             </td>
+
                         </tr>
 
                         {% endfor %}
@@ -288,9 +453,11 @@
                 </table>
 
             </div>
+
         </div>
 
-        <!-- Footer -->
+
+        <!-- FOOTER -->
         <div class="card-footer invoice-card-footer">
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -314,5 +481,93 @@
     </div>
 
 </div>
+
+
+<!-- FLATPICKR -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // CUSTOM DATE RANGE
+    const dateInput = document.getElementById("invoiceDateRange");
+
+    if (dateInput && typeof flatpickr !== "undefined") {
+
+        const startDate = {{ start_date|tojson }};
+        const endDate = {{ end_date|tojson }};
+        const rangeKey = {{ range_key|tojson }};
+
+        const datePicker = flatpickr(dateInput, {
+
+            mode: "range",
+            dateFormat: "Y-m-d",
+            showMonths: 1,
+            allowInput: false,
+            clickOpens: true,
+
+            defaultDate:
+                rangeKey === "custom" && startDate && endDate
+                    ? [startDate, endDate]
+                    : [],
+
+            onChange: function (selectedDates, dateString, instance) {
+
+                if (selectedDates.length !== 2) {
+                    return;
+                }
+
+                const start = instance.formatDate(
+                    selectedDates[0],
+                    "Y-m-d"
+                );
+
+                const end = instance.formatDate(
+                    selectedDates[1],
+                    "Y-m-d"
+                );
+
+                const params = new URLSearchParams(
+                    window.location.search
+                );
+
+                params.set("range", "custom");
+                params.set("start_date", start);
+                params.set("end_date", end);
+
+                window.location.href =
+                    window.location.pathname + "?" + params.toString();
+
+            }
+
+        });
+
+    }
+
+
+    // AUTOMATIC INVOICE SEARCH
+    const searchInput = document.getElementById("invoiceSearch");
+    const searchForm = document.getElementById("invoiceSearchForm");
+
+    let searchTimer;
+
+    if (searchInput && searchForm) {
+
+        searchInput.addEventListener("input", function () {
+
+            clearTimeout(searchTimer);
+
+            searchTimer = setTimeout(function () {
+                searchForm.requestSubmit();
+            }, 500);
+
+        });
+
+    }
+
+});
+
+</script>
 
 {% endblock %}

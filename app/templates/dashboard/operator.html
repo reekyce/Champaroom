@@ -45,48 +45,6 @@
                 </select>
             </div>
 
-            <!-- Custom Date Range -->
-            <div id="customDateFields"
-                 class="d-flex flex-wrap align-items-end gap-2"
-                 {% if date_filter.date_range != 'custom' %}style="display: none !important;"{% endif %}>
-
-                <div>
-                    <label for="start_date" class="form-label small fw-semibold mb-1"
-                           data-i18n="dashboard.start_date">
-                        Start Date
-                    </label>
-                    <input type="date"
-                           name="start_date"
-                           id="start_date"
-                           class="form-control"
-                           value="{{ date_filter.start_date.isoformat() if date_filter.start_date else '' }}">
-                </div>
-
-                <div>
-                    <label for="end_date" class="form-label small fw-semibold mb-1"
-                           data-i18n="dashboard.end_date">
-                        End Date
-                    </label>
-                    <input type="date"
-                           name="end_date"
-                           id="end_date"
-                           class="form-control"
-                           value="{{ date_filter.end_date.isoformat() if date_filter.end_date else '' }}">
-                </div>
-
-            </div>
-
-            <button type="submit" class="btn btn-primary">
-                <i class="bi bi-funnel me-1"></i>
-                <span data-i18n="dashboard.apply">Apply</span>
-            </button>
-
-            <a href="{{ url_for('dashboard.index') }}"
-               class="btn btn-outline-secondary"
-               title="Reset date filter">
-                <i class="bi bi-arrow-counterclockwise"></i>
-            </a>
-
         </form>
     </div>
 

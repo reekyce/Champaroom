@@ -1,0 +1,43 @@
+.booking-action-buttons {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+}
+
+.booking-action-buttons .btn {
+    height: 32px;
+    min-height: 32px;
+    padding: 5px 10px;
+    font-size: 13px;
+    line-height: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border-radius: 5px;
+}
+
+.booking-action-buttons .btn i {
+    font-size: 13px;
+}
+
+.booking-action-buttons form {
+    flex-shrink: 0;
+}
+
+/* Information fields: two columns on all screen sizes */
+.booking-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+}
+
+.booking-info-item {
+    min-width: 0;
+}
+
+/* Prevent long text from overflowing */
+.booking-info-item strong,
+.booking-info-item p {
+    overflow-wrap: anywhere;
+}

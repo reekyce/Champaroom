@@ -478,3 +478,21 @@
     background: #431407;
     border-color: #9a3412;
 }
+
+.modal-footer .btn-sm {
+    font-size: 12px;
+    padding: 5px 9px;
+    white-space: nowrap;
+}
+
+.modal-footer {
+    padding: 10px;
+    gap: 5px;
+}
+
+@media (max-width: 400px) {
+    .modal-footer .btn-sm {
+        font-size: 11px;
+        padding: 5px 6px;
+    }
+}

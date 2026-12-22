@@ -3,6 +3,10 @@
 
 {% block content %}
 
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/details_booking.css') }}">
+
+
 <div class="container-fluid py-3">
 
     <!-- PAGE HEADER -->
@@ -14,7 +18,9 @@
             </p>
         </div>
 
-        <div class="d-flex gap-2 flex-wrap">
+
+        <!-- BUTTON -->
+        <div class="booking-action-buttons d-flex flex-nowrap align-items-center gap-2">
 
             {% if booking.booking_status == "Confirmed"
                   and not booking.is_move_in_completed
@@ -81,14 +87,14 @@
                 </div>
 
                 <div class="card-body">
-                    <div class="row g-4">
+                    <div class="booking-info-grid">
 
-                        <div class="col-md-6">
+                        <div class="booking-info-item">
                             <small class="text-muted">Booking Code</small>
                             <div class="fw-semibold mt-1">{{ booking.booking_code }}</div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="booking-info-item">
                             <small class="text-muted">Booking Status</small>
                             <div class="mt-1">
                                 {% if booking.booking_status == "Pending" %}
@@ -103,21 +109,21 @@
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="booking-info-item">
                             <small class="text-muted">Booking Date</small>
                             <div class="fw-semibold mt-1">
                                 {{ booking.start_date.strftime('%d %B %Y') if booking.start_date else '-' }}
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="booking-info-item">
                             <small class="text-muted">Planned Move-in Date</small>
                             <div class="fw-semibold mt-1">
                                 {{ booking.move_in_date.strftime('%d %B %Y') if booking.move_in_date else '-' }}
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="booking-info-item">
                             <small class="text-muted">Actual Move-in Date</small>
                             <div class="fw-semibold mt-1">
                                 {% if booking.actual_move_in_date %}
@@ -128,35 +134,35 @@
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="booking-info-item">
                             <small class="text-muted">Checkout Date</small>
                             <div class="fw-semibold mt-1">
                                 {{ booking.move_out_date.strftime('%d %B %Y') if booking.move_out_date else 'Not checked out' }}
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="booking-info-item">
                             <small class="text-muted">Monthly Rent</small>
                             <div class="fw-semibold mt-1">
                                 ${{ "%.2f"|format(booking.monthly_rent or 0) }}
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="booking-info-item">
                             <small class="text-muted">Deposit Amount</small>
                             <div class="fw-semibold mt-1">
                                 ${{ "%.2f"|format(booking.deposit_amount or 0) }}
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="booking-info-item">
                             <small class="text-muted">Total Amount</small>
                             <div class="fw-bold text-primary fs-5 mt-1">
                                 ${{ "%.2f"|format(booking.total_amount or 0) }}
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="booking-info-item">
                             <small class="text-muted">Move-in Progress</small>
                             <div class="mt-1">
                                 {% if booking.is_move_in_completed %}
@@ -171,7 +177,7 @@
                             </div>
                         </div>
 
-                        <div class="col-12">
+                        <div class="booking-info-item">
                             <small class="text-muted">Notes</small>
                             <div class="mt-1">{{ booking.notes or 'No additional notes.' }}</div>
                         </div>
@@ -190,29 +196,29 @@
                 </div>
 
                 <div class="card-body">
-                    <div class="row g-3">
+                    <div class="row row-cols-2 g-3">
 
-                        <div class="col-md-6">
+                        <div class="col">
                             <small class="text-muted">Tenant Code</small>
                             <div class="fw-semibold mt-1">{{ booking.tenant.tenant_code }}</div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col">
                             <small class="text-muted">Full Name</small>
                             <div class="fw-semibold mt-1">{{ booking.tenant.full_name }}</div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col">
                             <small class="text-muted">Phone</small>
                             <div class="fw-semibold mt-1">{{ booking.tenant.phone }}</div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col">
                             <small class="text-muted">Email</small>
                             <div class="fw-semibold mt-1">{{ booking.tenant.email or '-' }}</div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col">
                             <small class="text-muted">Tenant Status</small>
                             <div class="mt-1">
                                 {% if booking.tenant.status == "Active" %}
@@ -323,24 +329,24 @@
                 </div>
 
                 <div class="card-body">
-                    <div class="row g-3">
+                    <div class="row row-cols-2 g-3">
 
-                        <div class="col-md-6">
+                        <div class="col">
                             <small class="text-muted">Room Number</small>
                             <div class="fw-semibold mt-1">{{ booking.room.room_number }}</div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col">
                             <small class="text-muted">Room Name</small>
                             <div class="fw-semibold mt-1">{{ booking.room.room_name or '-' }}</div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col">
                             <small class="text-muted">Floor</small>
                             <div class="fw-semibold mt-1">{{ booking.room.floor }}</div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col">
                             <small class="text-muted">Current Room Status</small>
                             <div class="mt-1">
                                 {% if booking.room.status == "Occupied" %}
@@ -461,16 +467,16 @@
                 </div>
 
                 <div class="card-body">
-                    <div class="row g-3">
+                    <div class="row row-cols-2 g-3">
 
-                        <div class="col-md-6">
+                        <div class="col">
                             <small class="text-muted">Actual Move-in Date</small>
                             <div class="fw-semibold mt-1">
                                 {{ booking.actual_move_in_date.strftime('%d %B %Y') if booking.actual_move_in_date else '-' }}
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col">
                             <small class="text-muted">Move-in Status</small>
                             <div class="mt-1">
                                 {% if booking.move_out_date %}
@@ -481,14 +487,14 @@
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col">
                             <small class="text-muted">Initial Water Meter Reading</small>
                             <div class="fw-semibold mt-1">
                                 {{ booking.move_in_water_reading if booking.move_in_water_reading is not none else '-' }} m³
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col">
                             <small class="text-muted">Initial Electricity Meter Reading</small>
                             <div class="fw-semibold mt-1">
                                 {{ booking.move_in_electricity_reading if booking.move_in_electricity_reading is not none else '-' }} kWh

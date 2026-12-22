@@ -2,6 +2,7 @@
 import csv
 import io
 import os
+import boto3
 
 from io import BytesIO
 from PIL import Image
@@ -39,7 +40,6 @@ from app.models.utility_rate import UtilityRate
 
 from app.services.r2_storage_service import (
     upload_r2_image,
-    delete_r2_image,
     get_r2_image_url
 )
 
@@ -50,11 +50,17 @@ from app.services.automatic_invoice_service import (
 )
 
 from app.services.move_in_notification_service import (
-    notify_operator_move_in_completed
+    notify_operator_move_in_completed,
+)
+
+from app.services.payment_notification_service import (
+    notify_operator_room_transfer_invoice_updated
 )
 
 from app.services.invoice_service import generate_invoice_number
 from app.services.payment_service import sync_invoice_payment_status
+
+
 booking_bp = Blueprint(
     "bookings",
     __name__,
@@ -1352,18 +1358,25 @@ def change_room(booking_id):
                     "A room transfer already exists for this booking on this date."
                 )
 
-            # Do not allow a backdated transfer to change
-            # a period that already has an invoice.
-            overlapping_payment = Payment.query.filter(
-                Payment.booking_id == booking.booking_id,
-                Payment.period_end >= transfer_date
-            ).first()
+            # Find the existing invoice covering the transfer date.
+            # Billing periods are end-exclusive:
+            # period_start <= transfer_date < period_end.
 
-            if overlapping_payment:
-                raise ValueError(
-                    "A room transfer cannot be made on or before an existing "
-                    "invoice period. Please review the existing invoices first."
+            existing_invoice = (
+                Payment.query
+                .filter(
+                    Payment.booking_id == booking.booking_id,
+                    Payment.period_start <= transfer_date,
+                    Payment.period_end > transfer_date,
+                    Payment.invoice_status.in_(["Draft", "Issued"])
                 )
+                .order_by(
+                    Payment.created_at.desc(),
+                    Payment.payment_id.desc()
+                )
+                .with_for_update()
+                .first()
+            )
 
             # The Operator enters only the old room's final readings.
             closing_water = parse_meter_reading(
@@ -1569,6 +1582,7 @@ def change_room(booking_id):
                 # waiting to be applied by invoice creation.
                 apply_prorated_adjustment=(
                     rent_adjustment > Decimal("0.00")
+                    and existing_invoice is None
                 ),
 
                 # This is not a prorated calculation.
@@ -1584,7 +1598,77 @@ def change_room(booking_id):
 
             db.session.add(transfer)
             db.session.flush()
+            
+            if existing_invoice:
+                
+                transfer.invoice_payment_id = existing_invoice.payment_id
+                transfer.apply_prorated_adjustment = False
+                
+                if rent_adjustment > Decimal("0.00"):
+                    
+                    snapshot = existing_invoice.invoice_snapshot
+                    
+                    # We must preserve the original invoice details.
+                    # Do not update an invoice without its saved snapshot.
+                    if snapshot is None:
+                        raise ValueError(
+                        "The existing invoice has no saved snapshot. "
+                        "Please review or issue the invoice before "
+                        "transferring this tenant."
+                    )
+                        
+                    current_adjustment = Decimal(
+                        str(existing_invoice.room_transfer_adjustment or 0)
+                    )
+                    
+                    update_adjustment = (
+                        current_adjustment + rent_adjustment
+                    ).quantize(
+                        Decimal("0.01"),
+                        rounding=ROUND_HALF_UP
+                    )
+                    
+                    update_total = (
+                        Decimal(str(existing_invoice.total_amount or 0))
+                        + rent_adjustment
+                    ).quantize(
+                        Decimal("0.01"),
+                        rounding=ROUND_HALF_UP
+                    )
+                    
+                    existing_invoice.room_transfer_adjustment = ( 
+                        update_adjustment
+                    )
+                    existing_invoice.total_amount = update_total
+                
+                    
+                    # Update only the charges in the saved snapshot.
+                    # Preserve the original invoice and room details.
+                    invoice_data = dict(
+                        snapshot.invoice_data or {}
+                    )
 
+                    charges = dict(
+                        invoice_data.get("charges") or {}
+                    )
+
+                    charges["room_transfer_adjustment"] = str(
+                        update_adjustment
+                    )
+
+                    charges["total_amount"] = str(
+                        update_total
+                    )
+
+                    invoice_data["charges"] = charges
+
+                    # Assign a new dictionary for SQLAlchemy JSON tracking.
+                    snapshot.invoice_data = invoice_data
+
+                    # Recalculate status using existing confirmed transactions.
+                    sync_invoice_payment_status(existing_invoice)
+                        
+                        
             # Save old room closing meter history.
             db.session.add(
                 MeterReading(
@@ -1633,6 +1717,22 @@ def change_room(booking_id):
             # - Existing billing schedule
 
             db.session.commit()
+            
+            # SEND NOTIFICATION ONLY AFTER A SUCCESSFUL COMMIT.
+            if (
+                existing_invoice
+                and rent_adjustment > Decimal("0.00")
+            ):
+                try:
+                    notify_operator_room_transfer_invoice_updated(
+                        transfer.transfer_id
+                    )
+                except Exception:
+                    current_app.log_exception(
+                        "Room transfer invoice notification failed"
+                        "For transfer %s.",
+                        transfer.transfer_id
+                    )
 
             flash(
                 f"Tenant successfully transferred from Room "
@@ -1641,18 +1741,30 @@ def change_room(booking_id):
             )
 
             if rent_adjustment > Decimal("0.00"):
-                flash(
-                    f"A one-time rent adjustment of ${rent_adjustment:.2f} "
-                    "has been recorded for the first invoice after transfer.",
-                    "info"
-                )
+                
+                if existing_invoice:
+                    flash(
+                        f"Invoice {existing_invoice.invoice_number}"
+                        f"was updated with a one-time rent adjustment.",
+                        f"of ${rent_adjustment:.2f}. "
+                        f"The original invoice details have been preserved"
+                        "info"
+                    )
+                    
+                else:
+                    flash(
+                        f"A one-time rent adjustment of "
+                        f"${rent_adjustment:.2f} has been saved "
+                        "for the next invoice.",
+                        "info"
+                    )
 
-            return redirect(
-                url_for(
-                    "bookings.booking_detail",
-                    booking_id=booking.booking_id
+                return redirect(
+                    url_for(
+                        "bookings.booking_detail",
+                        booking_id=booking.booking_id
+                    )
                 )
-            )
 
         except (ValueError, TypeError, IntegrityError) as error:
 

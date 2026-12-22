@@ -73,6 +73,9 @@ document.addEventListener("DOMContentLoaded", function () {
     ===================================== */
 
     const deleteRoomForm = document.getElementById("deleteRoomForm");
+    const deleteRoomButton = deleteRoomForm
+    ? deleteRoomForm.querySelector('button[type="submit"]')
+    : null;
     const editRoomForm = document.getElementById("editRoomForm");
 
     const openEditButton = document.getElementById("openEditRoom");
@@ -233,6 +236,20 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    /* =====================================
+    DELETE BUTTON VISIBILITY
+    ===================================== */
+
+    function updateDeleteButton(room) {
+
+        if (!deleteRoomForm) return;
+
+        // Hide Delete when room is occupied
+        const canDelete = room.status !== "Occupied";
+
+        deleteRoomForm.style.display = canDelete ? "" : "none";
+
+    }
 
     /* =====================================
        OPEN VIEW ROOM MODAL
@@ -295,6 +312,9 @@ document.addEventListener("DOMContentLoaded", function () {
             deleteRoomForm.action =
                 "/rooms/delete/" + encodeURIComponent(selectedRoom.id);
         }
+
+        // Update Delete button visibility
+        updateDeleteButton(selectedRoom);
 
         // Update booking action
         updateBookingButton(selectedRoom);

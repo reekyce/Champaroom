@@ -1,6 +1,6 @@
 
 import calendar
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from flask import current_app
@@ -12,8 +12,12 @@ from app.models.telegram_connection import TelegramConnection
 from app.models.notification import Notification
 
 from app.services.notification_service import create_notification
-from app.services.telegram_service import send_telegram_message
+from app.services.telegram_service import (
+    send_telegram_message,
+    send_telegram_message_result
 
+)
+from app.models.telegram_utility_session import TelegramUtilitySession
 
 CAMBODIA_TZ = ZoneInfo("Asia/Phnom_Penh")
 
@@ -25,6 +29,125 @@ CAMBODIA_TZ = ZoneInfo("Asia/Phnom_Penh")
 def cambodia_today():
     return datetime.now(CAMBODIA_TZ).date()
 
+def send_utility_telegram_reminder(booking, due_date, message):
+    """Send a utility reminder with an Enter Utility Now button."""
+
+    connection = TelegramConnection.query.filter_by(
+        user_id=booking.created_by,
+        is_active=True
+    ).first()
+
+    if not connection or not connection.chat_id:
+        return False
+
+    today = cambodia_today()
+
+    # Get the latest previous reading.
+    previous = (
+        MeterReading.query
+        .filter_by(
+            booking_id=booking.booking_id,
+            room_id=booking.room_id
+        )
+        .order_by(
+            MeterReading.reading_date.desc(),
+            MeterReading.reading_id.desc()
+        )
+        .first()
+    )
+
+    if previous:
+        previous_water = previous.water_reading
+        previous_electricity = previous.electricity_reading
+    else:
+        room = booking.room
+
+        previous_water = (
+            booking.move_in_water_reading
+            if booking.move_in_water_reading is not None
+            else (
+                room.water_meter_reading
+                if room and room.water_meter_reading is not None
+                else 0
+            )
+        )
+
+        previous_electricity = (
+            booking.move_in_electricity_reading
+            if booking.move_in_electricity_reading is not None
+            else (
+                room.electricity_meter_reading
+                if room and room.electricity_meter_reading is not None
+                else 0
+            )
+        )
+
+    # Reuse an existing unfinished session if one exists.
+    session = (
+        TelegramUtilitySession.query
+        .filter_by(
+            user_id=booking.created_by,
+            booking_id=booking.booking_id,
+            status="reminder_sent"
+        )
+        .filter(
+            TelegramUtilitySession.expires_at >
+            datetime.now(timezone.utc)
+        )
+        .order_by(TelegramUtilitySession.session_id.desc())
+        .first()
+    )
+
+    if not session:
+        expires_at = datetime.combine(
+            due_date + timedelta(days=1),
+            datetime.min.time(),
+            tzinfo=CAMBODIA_TZ
+        )
+
+        session = TelegramUtilitySession(
+            user_id=booking.created_by,
+            telegram_connection_id=connection.telegram_connection_id,
+            chat_id=connection.chat_id,
+            booking_id=booking.booking_id,
+            room_id=booking.room_id,
+            reading_date=today,
+            status="reminder_sent",
+            expires_at=expires_at
+        )
+
+        db.session.add(session)
+        db.session.commit()
+
+    telegram_message = (
+        f"{message}\n\n"
+        f"Previous water reading: "
+        f"{format_meter_reading(previous_water)}\n"
+        f"Previous electricity reading: "
+        f"{format_meter_reading(previous_electricity)}\n\n"
+        f"Please enter your latest meter readings."
+    )
+
+    result = send_telegram_message_result(
+        connection.chat_id,
+        telegram_message,
+        reply_markup={
+            "inline_keyboard": [[
+                {
+                    "text": "Enter Utility Now",
+                    "callback_data": f"utility:start:{session.session_id}"
+                }
+            ]]
+        }
+    )
+
+    if not result:
+        return False
+
+    session.reminder_message_id = result.get("message_id")
+    db.session.commit()
+
+    return True
 
 def add_months(original_date, months=1):
     """Preserve the original move-in day when adding months."""
@@ -68,25 +191,10 @@ def has_meter_reading(booking, previous_due_date, due_date):
         MeterReading.reading_date <= due_date
     ).first() is not None
 
+def format_meter_reading(value):
+    """Format a meter reading without unnecessary trailing zeros."""
 
-# ==========================================================
-# TELEGRAM NOTIFICATION
-# ==========================================================
-
-def send_utility_telegram_reminder(user_id, message):
-
-    connection = TelegramConnection.query.filter_by(
-        user_id=user_id,
-        is_active=True
-    ).first()
-
-    if not connection or not connection.chat_id:
-        return False
-
-    return send_telegram_message(
-        connection.chat_id,
-        message
-    )
+    return f"{float(value or 0):.3f}".rstrip("0").rstrip(".")
 
 
 # ==========================================================
@@ -210,7 +318,8 @@ def generate_utility_reminders(today=None):
             # ------------------------------------------
 
             telegram_sent = send_utility_telegram_reminder(
-                booking.created_by,
+                booking,
+                due_date,
                 message
             )
 

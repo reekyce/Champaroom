@@ -1,5 +1,5 @@
 
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from app.extensions import db
 from app.models.booking import Booking
@@ -21,6 +21,31 @@ def money(value):
         rounding=ROUND_HALF_UP
     )
 
+def validate_meter_reading(value, previous_reading):
+    """Validate a meter reading using the website's existing rules."""
+
+    try:
+        reading = Decimal(str(value).strip())
+    except (InvalidOperation, ValueError, TypeError):
+        raise ValueError("Invalid meter reading.")
+
+    if not reading.is_finite():
+        raise ValueError("Invalid meter reading.")
+
+    if reading < 0:
+        raise ValueError("Meter reading cannot be negative.")
+
+    if reading.as_tuple().exponent < -3:
+        raise ValueError(
+            "Meter reading can have up to 3 decimal places."
+        )
+
+    if reading < decimal_value(previous_reading):
+        raise ValueError(
+            "Current reading cannot be lower than previous reading."
+        )
+
+    return reading
 
 # ==========================================================
 # GET UTILITY RATE
@@ -90,18 +115,22 @@ def calculate_utility_charge(consumption, rate):
 # RECORD METER READING
 # ==========================================================
 
+
 def record_meter_reading(
     booking_id,
     reading_date,
     water_reading,
     electricity_reading,
     recorded_by,
-    reading_type="Monthly"
+    reading_type="Monthly",
+    commit=True
 ):
     """
     Record water and electricity readings together.
 
-    One record contains both meter readings.
+    commit=True commits immediately.
+    commit=False allows the caller to include the reading
+    in a larger database transaction.
     """
 
     booking = Booking.query.filter_by(
@@ -116,11 +145,15 @@ def record_meter_reading(
             "Booking not found or move-in is not completed."
         )
 
-    if reading_date < booking.actual_move_in_date:
+    if (
+        not booking.actual_move_in_date
+        or reading_date < booking.actual_move_in_date
+    ):
         raise ValueError(
             "Reading date cannot be before the actual move-in date."
         )
 
+    # Prevent duplicate readings for the same booking and date.
     existing = MeterReading.query.filter_by(
         booking_id=booking_id,
         reading_date=reading_date
@@ -131,6 +164,7 @@ def record_meter_reading(
             "A meter reading already exists for this date."
         )
 
+    # Get the latest previous reading.
     previous = get_previous_meter_reading(
         booking_id,
         reading_date
@@ -139,19 +173,43 @@ def record_meter_reading(
     if previous:
         previous_water = previous.water_reading
         previous_electricity = previous.electricity_reading
+
     else:
+        # Match the website's starting meter reading logic.
+        room = booking.room
+
         previous_water = (
             booking.move_in_water_reading
             if booking.move_in_water_reading is not None
-            else 0
+            else (
+                room.water_meter_reading
+                if room and room.water_meter_reading is not None
+                else 0
+            )
         )
 
         previous_electricity = (
             booking.move_in_electricity_reading
             if booking.move_in_electricity_reading is not None
-            else 0
+            else (
+                room.electricity_meter_reading
+                if room and room.electricity_meter_reading is not None
+                else 0
+            )
         )
 
+    # Apply the shared website and Telegram validation rules.
+    water_reading = validate_meter_reading(
+        water_reading,
+        previous_water
+    )
+
+    electricity_reading = validate_meter_reading(
+        electricity_reading,
+        previous_electricity
+    )
+
+    # Calculate consumption.
     water_consumption = calculate_consumption(
         previous_water,
         water_reading
@@ -166,18 +224,23 @@ def record_meter_reading(
         booking_id=booking.booking_id,
         room_id=booking.room_id,
         reading_date=reading_date,
-        water_reading=decimal_value(water_reading),
-        electricity_reading=decimal_value(electricity_reading),
+        water_reading=water_reading,
+        electricity_reading=electricity_reading,
         reading_type=reading_type,
-        recorded_by=recorded_by
+        recorded_by=recorded_by,
+        invoice_payment_id=None
     )
 
     try:
         db.session.add(reading)
-        db.session.commit()
+        db.session.flush()
+
+        if commit:
+            db.session.commit()
 
     except Exception:
-        db.session.rollback()
+        if commit:
+            db.session.rollback()
         raise
 
     return {

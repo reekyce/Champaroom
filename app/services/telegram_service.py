@@ -178,8 +178,66 @@ def get_telegram_start_link(code):
 
     return f"https://t.me/{bot_username}?start={code}"
 
-def send_telegram_message(chat_id, message):
-    """Send a Telegram message to a connected chat."""
+
+def send_telegram_message_result(chat_id, message, reply_markup=None):
+    """Send a Telegram message and return Telegram's response data."""
+
+    bot_token = current_app.config.get("TELEGRAM_BOT_TOKEN")
+
+    if not bot_token:
+        current_app.logger.error("Telegram bot token is missing.")
+        return None
+
+    url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+
+    payload = {
+        "chat_id": chat_id,
+        "text": message
+    }
+
+    if reply_markup:
+        payload["reply_markup"] = reply_markup
+
+    try:
+        data = json.dumps(payload).encode("utf-8")
+
+        req = Request(
+            url,
+            data=data,
+            headers={"Content-Type": "application/json"},
+            method="POST"
+        )
+
+        with urlopen(req, timeout=15) as response:
+            result = json.loads(response.read().decode("utf-8"))
+
+        if not result.get("ok", False):
+            current_app.logger.error(
+                "Telegram sendMessage failed: %s", result
+            )
+            return None
+
+        return result.get("result")
+
+    except (HTTPError, URLError, TimeoutError, ValueError):
+        current_app.logger.exception(
+            "Failed to send Telegram message."
+        )
+        return None
+
+
+def send_telegram_message(chat_id, message, reply_markup=None):
+    """Send a Telegram message. Returns True when successful."""
+
+    return send_telegram_message_result(
+        chat_id,
+        message,
+        reply_markup=reply_markup
+    ) is not None
+
+
+def delete_telegram_message(chat_id, message_id):
+    """Delete a Telegram message."""
 
     bot_token = current_app.config.get("TELEGRAM_BOT_TOKEN")
 
@@ -187,11 +245,11 @@ def send_telegram_message(chat_id, message):
         current_app.logger.error("Telegram bot token is missing.")
         return False
 
-    url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+    url = f"https://api.telegram.org/bot{bot_token}/deleteMessage"
 
     payload = {
         "chat_id": chat_id,
-        "text": message
+        "message_id": message_id
     }
 
     try:
@@ -207,13 +265,69 @@ def send_telegram_message(chat_id, message):
         with urlopen(req, timeout=15) as response:
             result = json.loads(response.read().decode("utf-8"))
 
+        if not result.get("ok", False):
+            current_app.logger.error(
+                "Telegram deleteMessage failed: %s", result
+            )
+
         return result.get("ok", False)
 
     except (HTTPError, URLError, TimeoutError, ValueError):
         current_app.logger.exception(
-            "Failed to send Telegram message."
+            "Failed to delete Telegram message."
         )
         return False
+
+
+def answer_telegram_callback_query(
+    callback_query_id,
+    text=None,
+    show_alert=False
+):
+    """Answer a Telegram inline keyboard callback."""
+
+    bot_token = current_app.config.get("TELEGRAM_BOT_TOKEN")
+
+    if not bot_token:
+        current_app.logger.error("Telegram bot token is missing.")
+        return False
+
+    url = f"https://api.telegram.org/bot{bot_token}/answerCallbackQuery"
+
+    payload = {
+        "callback_query_id": callback_query_id,
+        "show_alert": show_alert
+    }
+
+    if text:
+        payload["text"] = text
+
+    try:
+        data = json.dumps(payload).encode("utf-8")
+
+        req = Request(
+            url,
+            data=data,
+            headers={"Content-Type": "application/json"},
+            method="POST"
+        )
+
+        with urlopen(req, timeout=15) as response:
+            result = json.loads(response.read().decode("utf-8"))
+
+        if not result.get("ok", False):
+            current_app.logger.error(
+                "Telegram callback response failed: %s", result
+            )
+
+        return result.get("ok", False)
+
+    except (HTTPError, URLError, TimeoutError, ValueError):
+        current_app.logger.exception(
+            "Failed to answer Telegram callback query."
+        )
+        return False
+
     
 def send_telegram_photo(chat_id, photo_bytes, caption=None):
     """Send an invoice PNG image to Telegram."""

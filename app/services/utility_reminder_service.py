@@ -3,6 +3,7 @@ import calendar
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+from app.extensions import db
 from flask import current_app
 
 from app.models.user import User
@@ -12,11 +13,7 @@ from app.models.telegram_connection import TelegramConnection
 from app.models.notification import Notification
 
 from app.services.notification_service import create_notification
-from app.services.telegram_service import (
-    send_telegram_message,
-    send_telegram_message_result
-
-)
+from app.services.telegram_service import send_telegram_message_result
 from app.models.telegram_utility_session import TelegramUtilitySession
 
 CAMBODIA_TZ = ZoneInfo("Asia/Phnom_Penh")
@@ -82,11 +79,13 @@ def send_utility_telegram_reminder(booking, due_date, message):
             )
         )
 
-    # Reuse an existing unfinished session if one exists.
+    # Reuse an unfinished session for the current Telegram connection.
     session = (
         TelegramUtilitySession.query
         .filter_by(
             user_id=booking.created_by,
+            telegram_connection_id=connection.telegram_connection_id,
+            chat_id=connection.chat_id,
             booking_id=booking.booking_id,
             status="reminder_sent"
         )
@@ -97,6 +96,10 @@ def send_utility_telegram_reminder(booking, due_date, message):
         .order_by(TelegramUtilitySession.session_id.desc())
         .first()
     )
+
+    # A reminder was already delivered for this session.
+    if session and session.reminder_message_id:
+        return True
 
     if not session:
         expires_at = datetime.combine(
@@ -292,26 +295,19 @@ def generate_utility_reminders(today=None):
                 deduplication_key=deduplication_key
             ).first()
 
-            if existing_notification:
-                continue
+            # Create the in-app notification only once.
+            if not existing_notification:
+                notification = create_notification(
+                    user_id=booking.created_by,
+                    title="Monthly Meter Reading Reminder",
+                    message=message,
+                    notification_type="utility_meter_reminder",
+                    related_url="/utilities/",
+                    deduplication_key=deduplication_key
+                )
 
-            # ------------------------------------------
-            # CREATE IN-APP NOTIFICATION
-            # ------------------------------------------
-
-            notification = create_notification(
-                user_id=booking.created_by,
-                title="Monthly Meter Reading Reminder",
-                message=message,
-                notification_type="utility_meter_reminder",
-                related_url="/utilities/",
-                deduplication_key=deduplication_key
-            )
-
-            if not notification:
-                continue
-
-            created_count += 1
+                if notification:
+                    created_count += 1
 
             # ------------------------------------------
             # SEND TELEGRAM NOTIFICATION

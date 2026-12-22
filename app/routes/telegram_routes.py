@@ -288,7 +288,7 @@ def build_rooms_message(user):
         "",
         f"Total Rooms: {len(rooms)}"
     ])
-
+    
     return "\n".join(lines)
 
 
@@ -892,6 +892,50 @@ def handle_telegram_utility_text(message, connection):
 
     if not text:
         return True
+    
+    if (
+        session.status == "awaiting_electricity"
+        and text.lower() == "retry"
+    ):
+        
+        _, previous_electricity = get_telegram_previous_readings(
+            booking,
+            session.reading_date
+        )
+        
+        message_id = send_telegram_form(
+            chat_id,
+            (
+                f"Water reading received: "
+                f"{format_telegram_reading(session.water_reading)}\n\n"
+                f"Previous electricity reading: "
+                f"{format_telegram_reading(previous_electricity)}\n\n"
+                "Please enter the current electricity reading:"
+            )
+        )
+        
+        if message_id:
+            session.form_message_id = message_id
+            db.session.commit()
+        else:
+            send_telegram_message(
+                chat_id,
+                "Unable to send the electricity prompt. Please try again."
+            )
+        return True
+    
+    if (
+        session.status == "awaiting_electricity"
+        and session.electricity_reading is not None
+    ):
+        
+        if not show_telegram_reading_review(session):
+            send_telegram_message(
+                chat_id,
+                "Your electricity reading is saved. "
+                "Please send any message to retry the review."
+            )
+        return True
 
     try:
         previous_water, previous_electricity = (
@@ -927,6 +971,13 @@ def handle_telegram_utility_text(message, connection):
             if message_id:
                 session.form_message_id = message_id
                 db.session.commit()
+            else:
+                send_telegram_message(
+                    chat_id,
+                    "Your water reading was saved, but I couldn't send "
+                    "the electricity prompt. Send 'retry' to receive it again."
+                    "to receive the prompt again."
+                )
 
             return True
 

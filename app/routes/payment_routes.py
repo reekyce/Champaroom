@@ -878,6 +878,7 @@ def validate_invoice_booking(booking):
 # ==================================================
 
 
+
 @payment_bp.route("/")
 @login_required
 def list_payments():
@@ -977,6 +978,30 @@ def list_payments():
             "booking": booking,
             "payment": payment
         })
+
+    # ==========================================
+    # SORT: LATEST INVOICE FIRST
+    # ==========================================
+
+    room_rows.sort(
+        key=lambda row: (
+            row["payment"] is not None,
+            row["payment"].created_at
+                if row["payment"] and row["payment"].created_at
+                else datetime.min,
+            row["payment"].payment_id
+                if row["payment"]
+                else 0
+        ),
+        reverse=True
+    )
+    
+    for row in room_rows:
+        print(
+            f"ROOM: {row['room'].room_number} | "
+            f"INVOICE: {['payment'].invoice_number if row['payment'] else 'None'} | "
+            f"CREATED: {row['payment'].created_at if row['payment'] else 'None'}" 
+        )
 
     return render_template(
         "payments/index.html",

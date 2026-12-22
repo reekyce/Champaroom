@@ -15,6 +15,17 @@ CENT = Decimal("0.01")
 def utc_now():
     return datetime.now(timezone.utc)
 
+def normalize_utc_datetime(value):
+    """Normalize database timestamps to timezone-aware UTC."""
+
+    if value is None:
+        return datetime.min.replace(tzinfo=timezone.utc)
+
+    if value.tzinfo is None:
+        # Existing naive database timestamps are stored as UTC.
+        return value.replace(tzinfo=timezone.utc)
+
+    return value.astimezone(timezone.utc)
 
 def money(value):
     """Convert a value to Decimal with two decimal places."""
@@ -390,7 +401,7 @@ def sync_invoice_payment_status(invoice):
 
         latest_transaction = max(
             confirmed_transactions,
-            key=lambda transaction: (
+            key=lambda transaction: normalize_utc_datetime(
                 transaction.confirmed_at
                 or transaction.received_at
                 or transaction.created_at

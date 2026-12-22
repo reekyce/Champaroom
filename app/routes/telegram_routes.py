@@ -3,6 +3,11 @@ import hmac
 import json
 import re
 
+from app.extensions import csrf, db
+from datetime import datetime, timezone
+from decimal import Decimal
+from zoneinfo import ZoneInfo
+
 from sqlalchemy import func
 from urllib.request import Request, urlopen
 from urllib.error import URLError, HTTPError
@@ -18,12 +23,15 @@ from flask import (
     flash
 )
 
+from app.extensions import db
 from flask_login import login_required, current_user
 
-from app.extensions import csrf
 from app.models.room import Room
 from app.models.telegram_connection import TelegramConnection
 from app.models.booking import Booking
+from app.models.notification import Notification
+from app.models.meter_reading import MeterReading
+from app.models.telegram_utility_session import TelegramUtilitySession
 
 from app.services.telegram_service import (
     connect_telegram_chat,
@@ -31,12 +39,115 @@ from app.services.telegram_service import (
     disconnect_telegram_chat,
     get_telegram_connection,
     get_telegram_start_link,
-    send_telegram_message
+    send_telegram_message,
+    send_telegram_message_result,
+    delete_telegram_message,
+    answer_telegram_callback_query
 )
 
+from app.services.utility_service import (
+    validate_meter_reading,
+    record_meter_reading,
+    get_previous_meter_reading
+)
 
 telegram_bp = Blueprint("telegram", __name__)
 
+CAMBODIA_TZ = ZoneInfo("Asia/Phnom_Penh")
+
+
+def get_telegram_booking(session):
+    """Verify that the booking is still eligible for meter readings."""
+
+    return Booking.query.filter_by(
+        booking_id=session.booking_id,
+        created_by=session.user_id,
+        is_active=True,
+        is_move_in_completed=True,
+        booking_status="Confirmed"
+    ).filter(
+        Booking.actual_move_in_date.isnot(None),
+        Booking.move_out_date.is_(None)
+    ).first()
+
+
+def get_telegram_previous_readings(booking, reading_date):
+    """Get previous readings using the shared utility logic."""
+
+    previous = get_previous_meter_reading(
+        booking.booking_id,
+        reading_date
+    )
+
+    if previous:
+        return (
+            Decimal(str(previous.water_reading)),
+            Decimal(str(previous.electricity_reading))
+        )
+
+    room = booking.room
+
+    water = (
+        booking.move_in_water_reading
+        if booking.move_in_water_reading is not None
+        else (
+            room.water_meter_reading
+            if room and room.water_meter_reading is not None
+            else 0
+        )
+    )
+
+    electricity = (
+        booking.move_in_electricity_reading
+        if booking.move_in_electricity_reading is not None
+        else (
+            room.electricity_meter_reading
+            if room and room.electricity_meter_reading is not None
+            else 0
+        )
+    )
+
+    return Decimal(str(water)), Decimal(str(electricity))
+
+
+def format_telegram_reading(value):
+    return f"{Decimal(str(value)):.3f}".rstrip("0").rstrip(".")
+
+
+def get_active_telegram_session(chat_id, user_id):
+    """Find the latest unfinished reading session."""
+
+    return (
+        TelegramUtilitySession.query
+        .filter(
+            TelegramUtilitySession.chat_id == chat_id,
+            TelegramUtilitySession.user_id == user_id,
+            TelegramUtilitySession.status.in_([
+                "awaiting_water",
+                "awaiting_electricity"
+            ]),
+            TelegramUtilitySession.expires_at >
+            datetime.now(timezone.utc)
+        )
+        .order_by(
+            TelegramUtilitySession.session_id.desc()
+        )
+        .first()
+    )
+
+
+def send_telegram_form(chat_id, message):
+    """Send a Telegram form message and return its message ID."""
+
+    result = send_telegram_message_result(
+        chat_id,
+        message
+    )
+
+    if not result:
+        return None
+
+    return result.get("message_id")
 
 # ==========================================
 # SEND TELEGRAM MESSAGE
@@ -177,7 +288,7 @@ def build_rooms_message(user):
         "",
         f"Total Rooms: {len(rooms)}"
     ])
-
+    
     return "\n".join(lines)
 
 
@@ -410,7 +521,50 @@ def telegram_webhook():
         }), 403
 
     update = request.get_json(silent=True) or {}
+    
+    # ======================================
+    # CALLBACK QUERIES 
+    # ======================================
 
+    callback_query = update.get("callback_query")
+    
+    if callback_query:
+
+        callback_message = callback_query.get("message", {})
+        callback_chat = callback_message.get("chat", {})
+        callback_chat_id = callback_chat.get("id")
+
+        if not callback_chat_id or callback_chat.get("type") != "private":
+            return jsonify({"ok": True})
+        
+        connection = TelegramConnection.query.filter_by(
+            chat_id=callback_chat_id,
+            is_active=True
+        ).first()
+        
+        if (
+            not connection
+            or not connection.user
+            or not connection.user.is_active
+            or connection.user.role != "Operator"
+        ):
+            answer_telegram_callback_query(
+                callback_query.get("id"),
+                "Your active operator account is not connected"
+            )
+            return jsonify({"ok": True})
+        
+        handle_telegram_utility_callback(
+            callback_query,
+            connection
+        )
+        
+        return jsonify({"ok": True})
+    
+    # ======================================
+    # NORMAL TELEGRAM MESSAGES
+    # ======================================
+            
     message = update.get("message", {})
 
     chat = message.get("chat", {})
@@ -421,6 +575,32 @@ def telegram_webhook():
         return jsonify({"ok": True})
 
     text = (message.get("text") or "").strip()
+    
+    # ======================================
+    # UTILITY READING TEXT INPUT
+    # ======================================
+
+    if text and not text.startswith("/"):
+        
+        connection = TelegramConnection.query.filter_by(
+            chat_id=chat_id, 
+            is_active=True
+        ).first()
+        
+        if (
+            connection
+            and connection.user
+            and connection.user.is_active
+            and connection.user.role == "Operator"
+        ):
+            
+            handled = handle_telegram_utility_text(
+                message,
+                connection
+            )
+            
+            if handled:
+                return jsonify({"ok": True})
 
     # ======================================
     # ROOM STATUS COMMANDS
@@ -601,6 +781,486 @@ def telegram_webhook():
 
     return jsonify({"ok": True})
 
+
+# ==========================================
+# TELEGRAM UTILITY READING FLOW
+# ==========================================
+
+def start_telegram_utility_session(session):
+    """Start a separate reading form and then delete the reminder."""
+
+    chat_id = session.chat_id
+
+    message_id = send_telegram_form(
+        chat_id,
+        (
+            f"Enter the water meter reading for "
+            f"Room {session.room.room_number}.\n\n"
+            "Please enter the current water reading:"
+        )
+    )
+
+    if not message_id:
+        return False
+
+    reminder_message_id = session.reminder_message_id
+
+    session.status = "awaiting_water"
+    session.form_message_id = message_id
+    db.session.commit()
+
+    if reminder_message_id:
+        delete_telegram_message(
+            chat_id,
+            reminder_message_id
+        )
+
+    return True
+
+
+def show_telegram_reading_review(session):
+    """Show both readings and the confirmation buttons."""
+
+    message = (
+        f"Utility Reading Review\n\n"
+        f"Room: {session.room.room_number}\n"
+        f"Tenant: {session.booking.tenant.full_name if session.booking.tenant else 'Tenant'}\n"
+        f"Date: {session.reading_date.strftime('%d %B %Y')}\n\n"
+        f"Water reading: "
+        f"{format_telegram_reading(session.water_reading)}\n"
+        f"Electricity reading: "
+        f"{format_telegram_reading(session.electricity_reading)}\n\n"
+        "Please review your readings."
+    )
+
+    result = send_telegram_message_result(
+        session.chat_id,
+        message,
+        reply_markup={
+            "inline_keyboard": [[
+                {
+                    "text": "Confirm",
+                    "callback_data": f"utility:confirm:{session.session_id}"
+                },
+                {
+                    "text": "Restart",
+                    "callback_data": f"utility:restart:{session.session_id}"
+                }
+            ]]
+        }
+    )
+
+    if not result:
+        return False
+
+    session.status = "awaiting_confirmation"
+    session.form_message_id = result.get("message_id")
+
+    db.session.commit()
+
+    return True
+
+
+def handle_telegram_utility_text(message, connection):
+    """Process water and electricity readings sent by the operator."""
+
+    chat_id = message["chat"]["id"]
+    user = connection.user
+
+    session = get_active_telegram_session(
+        chat_id,
+        user.user_id
+    )
+
+    if not session:
+        return False
+
+    booking = get_telegram_booking(session)
+
+    if not booking:
+        session.status = "expired"
+        db.session.commit()
+
+        send_telegram_message(
+            chat_id,
+            "This booking is no longer eligible for utility readings."
+        )
+
+        return True
+
+    text = (message.get("text") or "").strip()
+
+    if not text:
+        return True
+    
+    if (
+        session.status == "awaiting_electricity"
+        and text.lower() == "retry"
+    ):
+        
+        _, previous_electricity = get_telegram_previous_readings(
+            booking,
+            session.reading_date
+        )
+        
+        message_id = send_telegram_form(
+            chat_id,
+            (
+                f"Water reading received: "
+                f"{format_telegram_reading(session.water_reading)}\n\n"
+                f"Previous electricity reading: "
+                f"{format_telegram_reading(previous_electricity)}\n\n"
+                "Please enter the current electricity reading:"
+            )
+        )
+        
+        if message_id:
+            session.form_message_id = message_id
+            db.session.commit()
+        else:
+            send_telegram_message(
+                chat_id,
+                "Unable to send the electricity prompt. Please try again."
+            )
+        return True
+    
+    if (
+        session.status == "awaiting_electricity"
+        and session.electricity_reading is not None
+    ):
+        
+        if not show_telegram_reading_review(session):
+            send_telegram_message(
+                chat_id,
+                "Your electricity reading is saved. "
+                "Please send any message to retry the review."
+            )
+        return True
+
+    try:
+        previous_water, previous_electricity = (
+            get_telegram_previous_readings(
+                booking,
+                session.reading_date
+            )
+        )
+
+        if session.status == "awaiting_water":
+
+            reading = validate_meter_reading(
+                text,
+                previous_water
+            )
+
+            session.water_reading = reading
+            session.status = "awaiting_electricity"
+
+            db.session.commit()
+
+            message_id = send_telegram_form(
+                chat_id,
+                (
+                    f"Water reading received: "
+                    f"{format_telegram_reading(reading)}\n\n"
+                    f"Previous electricity reading: "
+                    f"{format_telegram_reading(previous_electricity)}\n\n"
+                    "Please enter the current electricity reading:"
+                )
+            )
+
+            if message_id:
+                session.form_message_id = message_id
+                db.session.commit()
+            else:
+                send_telegram_message(
+                    chat_id,
+                    "Your water reading was saved, but I couldn't send "
+                    "the electricity prompt. Send 'retry' to receive it again."
+                    "to receive the prompt again."
+                )
+
+            return True
+
+        if session.status == "awaiting_electricity":
+
+            reading = validate_meter_reading(
+                text,
+                previous_electricity
+            )
+
+            session.electricity_reading = reading
+            db.session.commit()
+
+            if not show_telegram_reading_review(session):
+                send_telegram_message(
+                    chat_id,
+                    "Unable to display the review. Please try again."
+                )
+
+            return True
+
+    except (ValueError, ArithmeticError) as error:
+
+        send_telegram_message(
+            chat_id,
+            f"{error}\n\nPlease enter the reading again."
+        )
+
+        return True
+
+    except Exception:
+
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "Telegram utility reading input failed."
+        )
+
+        send_telegram_message(
+            chat_id,
+            "Unable to process your reading. Please try again."
+        )
+
+        return True
+
+    return False
+
+
+def handle_telegram_utility_callback(callback_query, connection):
+    """Handle Enter Utility Now, Confirm, and Restart buttons."""
+
+    callback_id = callback_query.get("id")
+    callback_data = callback_query.get("data", "")
+    chat_id = callback_query.get("message", {}).get("chat", {}).get("id")
+
+    match = re.fullmatch(
+        r"utility:(start|confirm|restart):(\d+)",
+        callback_data
+    )
+
+    if not match:
+        answer_telegram_callback_query(
+            callback_id,
+            "Invalid utility request.",
+            True
+        )
+        return
+
+    action = match.group(1)
+    session_id = int(match.group(2))
+
+    try:
+        session = (
+            TelegramUtilitySession.query
+            .filter_by(
+                session_id=session_id,
+                user_id=connection.user_id,
+                telegram_connection_id=connection.telegram_connection_id,
+                chat_id=chat_id
+            )
+            .with_for_update()
+            .first()
+        )
+
+        if not session:
+            answer_telegram_callback_query(
+                callback_id,
+                "This utility session was not found.",
+                True
+            )
+            return
+
+        if session.expires_at <= datetime.now(timezone.utc):
+            session.status = "expired"
+            db.session.commit()
+
+            answer_telegram_callback_query(
+                callback_id,
+                "This utility session has expired.",
+                True
+            )
+            return
+
+        if action == "start":
+
+            if session.status != "reminder_sent":
+                answer_telegram_callback_query(
+                    callback_id,
+                    "This form has already been opened.",
+                    True
+                )
+                return
+
+            answer_telegram_callback_query(
+                callback_id,
+                "Opening utility form..."
+            )
+
+            if not start_telegram_utility_session(session):
+                send_telegram_message(
+                    chat_id,
+                    "Unable to open the utility form. Please try again."
+                )
+
+            return
+
+        if action == "restart":
+
+            if session.status != "awaiting_confirmation":
+                answer_telegram_callback_query(
+                    callback_id,
+                    "This form is no longer available.",
+                    True
+                )
+                return
+            
+            old_form_message_id = session.form_message_id
+            
+            session.water_reading = None
+            session.electricity_reading = None
+            
+            message_id = send_telegram_form(
+                chat_id,
+                (
+                    f"Restarting utility entry for "
+                    f"Room {session.room.room_number}.\n\n"
+                    "Please enter the current water reading:"
+                )
+            )
+            
+            if not message_id:
+                db.session.rollback()
+                
+                answer_telegram_callback_query(
+                    callback_id,
+                    "Unable to restart. Please try again.",
+                    True
+                )
+                return
+            
+            session.status = "awaiting_water"
+            session.form_message_id = message_id
+            db.session.commit()
+            
+            if old_form_message_id:
+                delete_telegram_message(
+                    chat_id,
+                    old_form_message_id
+                )
+                
+            answer_telegram_callback_query(
+                callback_id,
+                "Form restarted"
+            )
+            
+            return
+
+        if action == "confirm":
+
+            if session.status != "awaiting_confirmation":
+                answer_telegram_callback_query(
+                    callback_id,
+                    "This reading has already been processed.",
+                    True
+                )
+                return
+
+            booking = get_telegram_booking(session)
+
+            if not booking:
+                answer_telegram_callback_query(
+                    callback_id,
+                    "This booking is no longer eligible.",
+                    True
+                )
+                return
+
+            # Save the reading and notification in one transaction.
+            result = record_meter_reading(
+                booking_id=session.booking_id,
+                reading_date=session.reading_date,
+                water_reading=session.water_reading,
+                electricity_reading=session.electricity_reading,
+                recorded_by=session.user_id,
+                reading_type="Monthly",
+                commit=False
+            )
+
+            reading = result["reading"]
+
+            existing_notification = Notification.query.filter_by(
+                deduplication_key=f"utility-reading-{reading.reading_id}"
+            ).first()
+
+            if not existing_notification:
+                db.session.add(
+                    Notification(
+                        user_id=session.user_id,
+                        title="Utility Reading Saved",
+                        message=(
+                            f"Water and electricity readings have been "
+                            f"recorded for Room {session.room.room_number}."
+                        ),
+                        notification_type="utility",
+                        related_url="/utilities/",
+                        deduplication_key=(
+                            f"utility-reading-{reading.reading_id}"
+                        )
+                    )
+                )
+
+            session.completed_reading_id = reading.reading_id
+            session.status = "completed"
+
+            db.session.commit()
+
+            answer_telegram_callback_query(
+                callback_id,
+                "Utility readings saved successfully."
+            )
+
+            if session.form_message_id:
+                delete_telegram_message(
+                    chat_id,
+                    session.form_message_id
+                )
+
+            send_telegram_message(
+                chat_id,
+                (
+                    "Utility readings updated successfully!\n\n"
+                    f"Room: {session.room.room_number}\n"
+                    f"Water: {format_telegram_reading(reading.water_reading)}\n"
+                    f"Electricity: "
+                    f"{format_telegram_reading(reading.electricity_reading)}"
+                )
+            )
+
+            return
+
+    except ValueError as error:
+
+        db.session.rollback()
+
+        answer_telegram_callback_query(
+            callback_id,
+            str(error),
+            True
+        )
+
+    except Exception:
+
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "Telegram utility callback failed."
+        )
+
+        answer_telegram_callback_query(
+            callback_id,
+            "Unable to process this request. Please try again.",
+            True
+        )
 
 # ==========================================
 # TELEGRAM SETTINGS PAGE

@@ -21,7 +21,7 @@ from app.models.deposit_transaction import DepositTransaction
 from app.models.user_preference import UserPreference
 from app.models.trusted_device import TrustedDevice
 from app.models.telegram_connection import TelegramConnection
-
+from app.models.telegram_utility_session import TelegramUtilitySession
 
 __all__ = [
     "User",
@@ -47,4 +47,5 @@ __all__ = [
     "UserPreference",
     "TrustedDevice",
     "TelegramConnection",
+    "TelegramUtilitySession"
 ]

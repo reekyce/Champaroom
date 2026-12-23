@@ -786,6 +786,30 @@
         "actions": "Actions",
         "not_checked_out": "Not checked out",
         "no_bookings_found": "No bookings found."
+    },
+
+    "invoice_reports": {
+        "title": "Invoice Reports",
+        "subtitle": "View and manage all tenant invoice records.",
+        "invoice_records": "Invoice Records",
+        "records_description": "View and manage all tenant invoices.",
+        "range": "Range",
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "this_week": "This Week",
+        "last_week": "Last Week",
+        "this_month": "This Month",
+        "last_month": "Last Month",
+        "this_year": "This Year",
+        "custom_date_range": "Custom Date Range",
+        "select_dates": "Select start and end dates",
+        "search_placeholder": "Search invoice number...",
+        "export": "Export",
+        "no_records": "No Invoice Records Found",
+        "no_search_results": "No invoices match your search.",
+        "no_date_results": "No invoices found for this date range.",
+        "showing": "Showing",
+        "invoice_count": "invoice record(s)"
     }
 
 }

@@ -999,7 +999,7 @@ def list_payments():
     for row in room_rows:
         print(
             f"ROOM: {row['room'].room_number} | "
-            f"INVOICE: {['payment'].invoice_number if row['payment'] else 'None'} | "
+            f"INVOICE: {row['payment'].invoice_number if row['payment'] else 'None'} | "
             f"CREATED: {row['payment'].created_at if row['payment'] else 'None'}" 
         )
 

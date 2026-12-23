@@ -64,6 +64,13 @@
             <span data-i18n="sidebar.invoice_reports">Invoice Reports</span>
         </a>
 
+        <!-- INVOICE TEMPLATE -->
+        <a href="{{ url_for('invoices.invoice_templates') }}"
+        class="sidebar-link {% if request.endpoint == 'invoices.invoice_templates' %}active{% endif %}">
+            <i class="bi bi-file-earmark-text"></i>
+            <span data-i18n="sidebar.Invoice Template">Invoice Template</span>
+        </a>
+
         <!-- UTILITIES -->
         <a href="{{ url_for('utilities.utility_management') }}"
            class="sidebar-link {% if request.endpoint in ['utilities.utility_management'] %}active{% endif %}">

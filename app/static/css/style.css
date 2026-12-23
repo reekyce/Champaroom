@@ -3,34 +3,40 @@
    LANGUAGE FONTS
 ======================================== */
 
-/* Khmer OS Battambang */
-@font-face {
-    font-family: "Khmer OS Battambang";
-    src: url("/static/fonts/KhmerOSBattambang.ttf") format("truetype");
-    font-weight: 100 900;
-    font-style: normal;
-    font-display: swap;
-}
+/* Kantumruy Pro */
+@import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@100..700&display=swap');
 
 /* English font */
 html[lang="en"] body {
-    font-family: Arial, sans-serif;
+    font-family: "Kantumruy Pro", sans-serif;
 }
 
 /* Khmer font */
 html[lang="km"] body {
-    font-family: "Khmer OS Battambang", sans-serif;
+    font-family: "Kantumruy Pro", sans-serif;
 }
 
-/* Make form controls use the selected language font */
+/* Form controls */
+html[lang="en"] button,
+html[lang="en"] input,
+html[lang="en"] select,
+html[lang="en"] textarea,
 html[lang="km"] button,
 html[lang="km"] input,
 html[lang="km"] select,
 html[lang="km"] textarea {
-    font-family: "Khmer OS Battambang", sans-serif;
+    font-family: "Kantumruy Pro", sans-serif;
 }
 
+/* Khmer font for floor dropdown */
+html[lang="km"] .dropdown-menu,
+html[lang="km"] .dropdown-item {
+    font-family: "Kantumruy Pro", sans-serif !important;
+}
 
+:root {
+    --bs-body-font-family: "Kantumruy Pro", sans-serif;
+}
 
 /* =========================================
    GLOBAL THEME VARIABLES

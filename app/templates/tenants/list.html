@@ -1,7 +1,9 @@
-
 {% extends "base.html" %}
 
 {% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/tenants.css') }}">
 
 <div class="container-fluid py-4">
 
@@ -9,10 +11,12 @@
     <div class="row g-3 mb-4">
 
         <!-- Total Tenants -->
-        <div class="col-6 col-lg-4 ">
+        <div class="col-6 col-lg-4">
             <div class="card border-0 shadow-sm tenant-stat-card total-card">
                 <div class="card-body">
-                    <div class="text-muted small">Total Tenants</div>
+                    <div class="text-muted small" data-i18n="tenants.total_tenants">
+                        Total Tenants
+                    </div>
                     <h3 class="fw-bold mb-0">{{ total_tenants }}</h3>
                 </div>
             </div>
@@ -22,7 +26,9 @@
         <div class="col-6 col-lg-4">
             <div class="card border-0 shadow-sm tenant-stat-card active-card">
                 <div class="card-body">
-                    <div class="text-muted small">Active Tenants</div>
+                    <div class="text-muted small" data-i18n="tenants.active_tenants">
+                        Active Tenants
+                    </div>
                     <h3 class="fw-bold text-success mb-0">
                         {{ active_tenants }}
                     </h3>
@@ -34,7 +40,9 @@
         <div class="col-6 col-lg-4">
             <div class="card border-0 shadow-sm tenant-stat-card inactive-card">
                 <div class="card-body">
-                    <div class="text-muted small">Inactive Tenants</div>
+                    <div class="text-muted small" data-i18n="tenants.inactive_tenants">
+                        Inactive Tenants
+                    </div>
                     <h3 class="fw-bold text-secondary mb-0">
                         {{ inactive_tenants }}
                     </h3>
@@ -49,20 +57,23 @@
 
         <div class="card-header bg-white border-0 py-3">
 
-            <h5 class="fw-bold mb-3">Tenant List</h5>
+            <h5 class="fw-bold mb-3" data-i18n="tenants.tenant_list">
+                Tenant List
+            </h5>
 
             <!-- Search and Filter -->
             <form method="GET"
-                action="{{ url_for('tenants.list_tenants') }}"
-                class="row g-2 align-items-center flex-nowrap">
+                  action="{{ url_for('tenants.list_tenants') }}"
+                  class="row g-2 align-items-center flex-nowrap">
 
                 <!-- Search -->
                 <div class="col">
                     <input type="text"
-                        name="search"
-                        class="form-control"
-                        placeholder="Search tenant code, name, or phone..."
-                        value="{{ search }}">
+                           name="search"
+                           class="form-control"
+                           data-i18n-placeholder="tenants.search_placeholder"
+                           placeholder="Search tenant code, name, or phone..."
+                           value="{{ search }}">
                 </div>
 
                 <!-- Status Filter -->
@@ -71,9 +82,19 @@
                     <!-- Desktop: Normal dropdown -->
                     <div class="d-none d-sm-block">
                         <select name="status" class="form-select">
-                            <option value="">All Status</option>
-                            <option value="Active" {% if selected_status == 'Active' %}selected{% endif %}>Active</option>
-                            <option value="Inactive" {% if selected_status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                            <option value="" data-i18n="tenants.all_status">
+                                All Status
+                            </option>
+                            <option value="Active"
+                                {% if selected_status == 'Active' %}selected{% endif %}
+                                data-i18n="tenants.active">
+                                Active
+                            </option>
+                            <option value="Inactive"
+                                {% if selected_status == 'Inactive' %}selected{% endif %}
+                                data-i18n="tenants.inactive">
+                                Inactive
+                            </option>
                         </select>
                     </div>
 
@@ -82,23 +103,27 @@
                         <button class="btn btn-outline-secondary d-flex align-items-center justify-content-center"
                                 type="button"
                                 data-bs-toggle="dropdown"
-                                aria-expanded="false">
+                                aria-expanded="false"
+                                title="Filter by status">
                             <i class="bi bi-chevron-down"></i>
                         </button>
 
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li>
-                                <button class="dropdown-item" type="submit" name="status" value="">
+                                <button class="dropdown-item" type="submit" name="status" value=""
+                                        data-i18n="tenants.all_status">
                                     All Status
                                 </button>
                             </li>
                             <li>
-                                <button class="dropdown-item" type="submit" name="status" value="Active">
+                                <button class="dropdown-item" type="submit" name="status" value="Active"
+                                        data-i18n="tenants.active">
                                     Active
                                 </button>
                             </li>
                             <li>
-                                <button class="dropdown-item" type="submit" name="status" value="Inactive">
+                                <button class="dropdown-item" type="submit" name="status" value="Inactive"
+                                        data-i18n="tenants.inactive">
                                     Inactive
                                 </button>
                             </li>
@@ -119,8 +144,8 @@
                 <!-- Reset Button -->
                 <div class="col-auto">
                     <a href="{{ url_for('tenants.list_tenants') }}"
-                    class="btn btn-outline-secondary"
-                    title="Reset">
+                       class="btn btn-outline-secondary"
+                       title="Reset">
                         <i class="bi bi-arrow-counterclockwise"></i>
                     </a>
                 </div>
@@ -138,13 +163,13 @@
 
                     <thead class="table-light">
                         <tr>
-                            <th class="ps-4">Tenant Code</th>
-                            <th>Full Name</th>
-                            <th>Phone Number</th>
-                            <th>Monthly Rent</th>
-                            <th>Check-in Date</th>
-                            <th>Status</th>
-                            <th class="text-center">Actions</th>
+                            <th class="ps-4" data-i18n="tenants.tenant_code">Tenant Code</th>
+                            <th data-i18n="tenants.full_name">Full Name</th>
+                            <th data-i18n="tenants.phone_number">Phone Number</th>
+                            <th data-i18n="tenants.monthly_rent">Monthly Rent</th>
+                            <th data-i18n="tenants.check_in_date">Check-in Date</th>
+                            <th data-i18n="tenants.status">Status</th>
+                            <th class="text-center" data-i18n="tenants.actions">Actions</th>
                         </tr>
                     </thead>
 
@@ -195,13 +220,15 @@
                             <td>
                                 {% if tenant.status == 'Active' %}
 
-                                    <span class="badge bg-success-subtle text-success">
+                                    <span class="badge bg-success-subtle text-success"
+                                          data-i18n="tenants.active">
                                         Active
                                     </span>
 
                                 {% else %}
 
-                                    <span class="badge bg-secondary-subtle text-secondary">
+                                    <span class="badge bg-secondary-subtle text-secondary"
+                                          data-i18n="tenants.inactive">
                                         Inactive
                                     </span>
 
@@ -230,7 +257,7 @@
                                     <!-- Delete -->
                                     <form method="POST"
                                           action="{{ url_for('tenants.delete_tenant', tenant_id=tenant.tenant_id) }}"
-                                          onsubmit="return confirm('Are you sure you want to delete this tenant?');">
+                                          onsubmit="return confirm(document.getElementById('tenant-delete-confirm').textContent);">
 
                                         <input type="hidden"
                                                name="csrf_token"
@@ -258,11 +285,13 @@
 
                                 <i class="bi bi-people fs-1 text-muted"></i>
 
-                                <h6 class="fw-bold mt-3">
+                                <h6 class="fw-bold mt-3"
+                                    data-i18n="tenants.no_tenants_found">
                                     No tenants found
                                 </h6>
 
-                                <p class="text-muted mb-0">
+                                <p class="text-muted mb-0"
+                                   data-i18n="tenants.add_first_tenant">
                                     Add your first tenant to get started.
                                 </p>
 
@@ -280,99 +309,13 @@
         </div>
 
     </div>
-<style>
-@media (max-width: 420px) {
-    .status-filter-select {
-        width: 38px;
-        height: 38px;
-        padding: 0 8px;
-        font-size: 0;
-        background-position: center;
-    }
-}
-/* =================================
-   TENANT STATISTICS CARDS
-================================= */
 
-.tenant-stat-card {
-    border-radius: 12px;
-    transition: all 0.25s ease;
-}
-
-/* TOTAL - BLUE */
-.tenant-stat-card.total-card {
-    background-color: #eff6ff !important;
-    border: 1px solid #bfdbfe !important;
-}
-
-.tenant-stat-card.total-card:hover {
-    background-color: #dbeafe !important;
-    border-color: #3b82f6 !important;
-    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.18) !important;
-    transform: translateY(-4px);
-}
-
-/* ACTIVE - GREEN */
-.tenant-stat-card.active-card {
-    background-color: #f0fdf4 !important;
-    border: 1px solid #bbf7d0 !important;
-}
-
-.tenant-stat-card.active-card:hover {
-    background-color: #dcfce7 !important;
-    border-color: #22c55e !important;
-    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.18) !important;
-    transform: translateY(-4px);
-}
-
-/* INACTIVE - ORANGE */
-.tenant-stat-card.inactive-card {
-    background-color: #fff7ed !important;
-    border: 1px solid #fed7aa !important;
-}
-
-.tenant-stat-card.inactive-card:hover {
-    background-color: #ffedd5 !important;
-    border-color: #f97316 !important;
-    box-shadow: 0 8px 20px rgba(234, 88, 12, 0.18) !important;
-    transform: translateY(-4px);
-}
-
-/* DARK THEME */
-
-/* Total - Blue */
-[data-theme="dark"] .tenant-stat-card.total-card {
-    background-color: #172554 !important;
-    border-color: #1e40af !important;
-}
-
-[data-theme="dark"] .tenant-stat-card.total-card:hover {
-    background-color: #19264a !important;
-    border-color: #60a5fa !important;
-}
-
-/* Active - Green */
-[data-theme="dark"] .tenant-stat-card.active-card {
-    background-color: #052e16 !important;
-    border-color: #166534 !important;
-}
-
-[data-theme="dark"] .tenant-stat-card.active-card:hover {
-    background-color: #14532d !important;
-    border-color: #4ade80 !important;
-}
-
-/* Inactive - Orange */
-[data-theme="dark"] .tenant-stat-card.inactive-card {
-    background-color: #34140c !important;
-    border-color: #6d321f !important;
-}
-
-[data-theme="dark"] .tenant-stat-card.inactive-card:hover {
-    background-color: #763c29 !important;
-    border-color: #f2a769 !important;
-}
-</style>
+    <!-- Hidden translated confirmation message -->
+    <span id="tenant-delete-confirm"
+          class="d-none"
+          data-i18n="tenants.delete_confirmation">
+        Are you sure you want to delete this tenant?
+    </span>
 
 </div>
 

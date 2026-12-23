@@ -64,20 +64,22 @@
             <span data-i18n="sidebar.invoice_reports">Invoice Reports</span>
         </a>
 
+        
         <!-- UTILITIES -->
         <a href="{{ url_for('utilities.utility_management') }}"
-           class="sidebar-link {% if request.endpoint in ['utilities.utility_management'] %}active{% endif %}">
+            class="sidebar-link {% if request.endpoint in ['utilities.utility_management'] %}active{% endif %}">
             <i class="bi bi-lightning"></i>
             <span data-i18n="sidebar.utilities">Utility Management</span>
         </a>
-
+    
         <!-- NOTIFICATIONS -->
         <a href="{{ url_for('notification.index') }}"
-           class="sidebar-link {% if request.endpoint == 'notification.index' %}active{% endif %}">
+            class="sidebar-link {% if request.endpoint == 'notification.index' %}active{% endif %}">
             <i class="bi bi-bell"></i>
             <span data-i18n="sidebar.notifications">Notifications</span>
         </a>
 
+        <!-- UTILITY EXPENSE REPORTS -->
         <a href="{{ url_for('utility_report.index') }}"
             class="sidebar-link {% if request.endpoint == 'utility_report.index' %}active{% endif %}">
             <i class="bi bi-bar-chart-line"></i>
@@ -85,8 +87,14 @@
                 Utility Expense Report
             </span>
         </a>
+        <!-- INVOICE TEMPLATE -->
+        <a href="{{ url_for('invoices.invoice_templates') }}"
+            class="sidebar-link {% if request.endpoint == 'invoices.invoice_templates' %}active{% endif %}">
+            <i class="bi bi-file-earmark-text"></i>
+            <span data-i18n="sidebar.invoice_templates">Invoice Template</span>
+        </a>
 
-        <!-- ADMIN ONLY -->
+<!-- ADMIN ONLY -->
         {% if current_user.is_admin() %}
 
             <div class="sidebar-heading"

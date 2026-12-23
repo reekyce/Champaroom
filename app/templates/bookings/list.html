@@ -5,52 +5,49 @@
 
 <div class="container-fluid py-3">
 
-        <div>
-            <a href="{{ url_for('bookings.booking_history') }}"
-               class="btn btn-outline-secondary">
-                <i class="bi bi-clock-history"></i> History
-            </a>
-        </div>
+    <!-- PAGE ACTIONS -->
+    <div class="d-flex justify-content-end align-items-center mb-4">
+        <a href="{{ url_for('bookings.booking_history') }}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-clock-history"></i>
+            <span data-i18n="bookings.history">History</span>
+        </a>
     </div>
 
     <!-- STATISTICS -->
     <div class="row g-3 mb-4">
 
-        <!-- Total Bookings - Blue -->
         <div class="col-6 col-lg-3">
             <div class="card border-0 shadow-sm h-100 booking-stat-card total-booking-card">
                 <div class="card-body">
-                    <div class="text-muted small">Total Bookings</div>
+                    <div class="text-muted small" data-i18n="bookings.total_bookings">Total Bookings</div>
                     <h3 class="fw-bold mb-0">{{ total_bookings }}</h3>
                 </div>
             </div>
         </div>
 
-        <!-- Pending - Green -->
         <div class="col-6 col-lg-3">
             <div class="card border-0 shadow-sm h-100 booking-stat-card pending-booking-card">
                 <div class="card-body">
-                    <div class="text-muted small">Pending</div>
+                    <div class="text-muted small" data-i18n="bookings.pending">Pending</div>
                     <h3 class="fw-bold mb-0">{{ pending_bookings }}</h3>
                 </div>
             </div>
         </div>
 
-        <!-- Confirmed - Red -->
         <div class="col-6 col-lg-3">
             <div class="card border-0 shadow-sm h-100 booking-stat-card confirmed-booking-card">
                 <div class="card-body">
-                    <div class="text-muted small">Confirmed</div>
+                    <div class="text-muted small" data-i18n="bookings.confirmed">Confirmed</div>
                     <h3 class="fw-bold mb-0">{{ confirmed_bookings }}</h3>
                 </div>
             </div>
         </div>
 
-        <!-- Completed - Purple -->
         <div class="col-6 col-lg-3">
             <div class="card border-0 shadow-sm h-100 booking-stat-card completed-booking-card">
                 <div class="card-body">
-                    <div class="text-muted small">Completed</div>
+                    <div class="text-muted small" data-i18n="bookings.completed">Completed</div>
                     <h3 class="fw-bold mb-0">{{ completed_bookings }}</h3>
                 </div>
             </div>
@@ -59,32 +56,37 @@
     </div>
 
     <!-- SEARCH AND FILTER -->
-
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-body">
 
             <form method="GET"
-                action="{{ url_for('bookings.list_bookings') }}"
-                class="booking-filter-row">
+                  action="{{ url_for('bookings.list_bookings') }}"
+                  class="booking-filter-row">
 
-                <!-- SEARCH BOOKING -->
                 <div class="booking-filter-item booking-search">
-                    <label class="form-label">Search Booking</label>
+                    <label class="form-label" data-i18n="bookings.search_booking">
+                        Search Booking
+                    </label>
                     <input type="text"
-                        name="search"
-                        class="form-control"
-                        placeholder="Booking code, tenant or room..."
-                        value="{{ search }}">
+                           name="search"
+                           class="form-control"
+                           placeholder="Booking code, tenant or room..."
+                           data-i18n-placeholder="bookings.search_placeholder"
+                           value="{{ search }}">
                 </div>
 
-                <!-- BOOKING STATUS -->
                 <div class="booking-filter-item booking-status">
-                    <label class="form-label">Booking Status</label>
+                    <label class="form-label" data-i18n="bookings.booking_status">
+                        Booking Status
+                    </label>
                     <select name="status" class="form-select">
-                        <option value="">All Statuses</option>
+                        <option value="" data-i18n="bookings.all_statuses">
+                            All Statuses
+                        </option>
 
                         {% for item in ["Pending", "Confirmed", "Cancelled", "Completed"] %}
                             <option value="{{ item }}"
+                                data-i18n="bookings.status_{{ item|lower }}"
                                 {% if selected_status == item %}selected{% endif %}>
                                 {{ item }}
                             </option>
@@ -92,59 +94,71 @@
                     </select>
                 </div>
 
-                <!-- FROM DATE -->
                 <div class="booking-filter-item booking-date">
-                    <label class="form-label">From Date</label>
+                    <label class="form-label" data-i18n="bookings.from_date">
+                        From Date
+                    </label>
                     <input type="date"
-                        name="from_date"
-                        class="form-control"
-                        value="{{ from_date }}">
+                           name="from_date"
+                           class="form-control"
+                           value="{{ from_date }}">
                 </div>
 
-                <!-- TO DATE -->
                 <div class="booking-filter-item booking-date">
-                    <label class="form-label">To Date</label>
+                    <label class="form-label" data-i18n="bookings.to_date">
+                        To Date
+                    </label>
                     <input type="date"
-                        name="to_date"
-                        class="form-control"
-                        value="{{ to_date }}">
+                           name="to_date"
+                           class="form-control"
+                           value="{{ to_date }}">
                 </div>
 
-                <!-- SEARCH BUTTON -->
                 <div class="booking-filter-action">
-                    <label class="form-label invisible">Search</label>
+                    <label class="form-label invisible" data-i18n="bookings.search">
+                        Search
+                    </label>
                     <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-search"></i> Search
+                        <i class="bi bi-search"></i>
+                        <span data-i18n="bookings.search">Search</span>
                     </button>
                 </div>
 
-                <!-- CLEAR BUTTON -->
                 <div class="booking-filter-action">
-                    <label class="form-label invisible">Clear</label>
+                    <label class="form-label invisible" data-i18n="bookings.clear">
+                        Clear
+                    </label>
                     <a href="{{ url_for('bookings.list_bookings') }}"
-                    class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-counterclockwise"></i> Clear
+                       class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        <span data-i18n="bookings.clear">Clear</span>
                     </a>
                 </div>
+
             </form>
 
-            <small class="text-muted d-block mt-3">
+            <small class="text-muted d-block mt-3"
+                   data-i18n="bookings.date_filter_note">
                 Date filters apply to the booking start date.
             </small>
 
         </div>
     </div>
 
-
     <!-- BOOKING TABLE -->
     <div class="card border-0 shadow-sm">
+
         <div class="card-header bg-white py-3">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <h5 class="fw-bold mb-0">Booking Records</h5>
 
-                <!-- EXPORT EXCEL -->
+                <h5 class="fw-bold mb-0" data-i18n="bookings.booking_records">
+                    Booking Records
+                </h5>
+
                 <div class="booking-filter-action">
-                    <label class="form-label invisible">Export</label>
+                    <label class="form-label invisible" data-i18n="bookings.export">
+                        Export
+                    </label>
                     <a href="{{ url_for(
                         'bookings.export_bookings',
                         search=search,
@@ -154,9 +168,10 @@
                     ) }}"
                     class="btn btn-success">
                         <i class="bi bi-file-earmark-excel"></i>
-                        Export Excel
+                        <span data-i18n="bookings.export_excel">Export Excel</span>
                     </a>
                 </div>
+
             </div>
         </div>
 
@@ -167,14 +182,14 @@
 
                     <thead class="table-light">
                         <tr>
-                            <th>Booking Code</th>
-                            <th>Tenant</th>
-                            <th>Room</th>
-                            <th>Start Date</th>
-                            <th>End Date</th>
-                            <th>Total Amount</th>
-                            <th>Status</th>
-                            <th class="text-center">Actions</th>
+                            <th data-i18n="bookings.booking_code">Booking Code</th>
+                            <th data-i18n="bookings.tenant">Tenant</th>
+                            <th data-i18n="bookings.room">Room</th>
+                            <th data-i18n="bookings.start_date">Start Date</th>
+                            <th data-i18n="bookings.end_date">End Date</th>
+                            <th data-i18n="bookings.total_amount">Total Amount</th>
+                            <th data-i18n="bookings.status">Status</th>
+                            <th class="text-center" data-i18n="bookings.actions">Actions</th>
                         </tr>
                     </thead>
 
@@ -195,7 +210,11 @@
                             </td>
 
                             <td>
-                                {{ booking.move_out_date.strftime('%d %B %Y') if booking.move_out_date else 'Not checked out' }}
+                                {% if booking.move_out_date %}
+                                    {{ booking.move_out_date.strftime('%d %B %Y') }}
+                                {% else %}
+                                    <span data-i18n="bookings.not_checked_out">Not checked out</span>
+                                {% endif %}
                             </td>
 
                             <td class="fw-semibold">
@@ -204,18 +223,21 @@
 
                             <td>
                                 {% if booking.booking_status == "Pending" %}
-                                    <span class="badge bg-warning text-dark">Pending</span>
+                                    <span class="badge bg-warning text-dark"
+                                          data-i18n="bookings.status_pending">Pending</span>
                                 {% elif booking.booking_status == "Confirmed" %}
-                                    <span class="badge bg-success">Confirmed</span>
+                                    <span class="badge bg-success"
+                                          data-i18n="bookings.status_confirmed">Confirmed</span>
                                 {% elif booking.booking_status == "Cancelled" %}
-                                    <span class="badge bg-danger">Cancelled</span>
+                                    <span class="badge bg-danger"
+                                          data-i18n="bookings.status_cancelled">Cancelled</span>
                                 {% else %}
-                                    <span class="badge bg-secondary">Completed</span>
+                                    <span class="badge bg-secondary"
+                                          data-i18n="bookings.status_completed">Completed</span>
                                 {% endif %}
                             </td>
 
                             <td>
-                                <!-- ACTIONS -->
                                 <div class="d-flex justify-content-center gap-2">
 
                                     <a href="{{ url_for('bookings.booking_detail', booking_id=booking.booking_id) }}"
@@ -253,7 +275,9 @@
                         <tr>
                             <td colspan="8" class="text-center py-5 text-muted">
                                 <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
-                                No bookings found.
+                                <span data-i18n="bookings.no_bookings_found">
+                                    No bookings found.
+                                </span>
                             </td>
                         </tr>
                         {% endfor %}

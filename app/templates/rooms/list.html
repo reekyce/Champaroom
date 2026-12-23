@@ -131,7 +131,8 @@
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li>
                         <button type="button" class="dropdown-item"
-                                data-filter="floor" data-value="">
+                                data-filter="floor" data-value=""
+                                data-i18n="rooms.all_floors">
                             All Floors
                         </button>
                     </li>
@@ -185,20 +186,23 @@
                     Room Status
                 </label>
 
-                <select class="form-select" id="desktopStatus">
+                <select class="form-select" data-i18n="rooms.all_statuses id="desktopStatus>
                     <option value="">All Statuses</option>
 
                     <option value="Available"
+                        data-i18n="rooms.available"
                         {% if selected_status == 'Available' %}selected{% endif %}>
                         Available
                     </option>
 
                     <option value="Occupied"
+                        data-i18n="rooms.occupied"
                         {% if selected_status == 'Occupied' %}selected{% endif %}>
                         Occupied
                     </option>
 
                     <option value="Maintenance"
+                        data-i18n="rooms.maintenance"
                         {% if selected_status == 'Maintenance' %}selected{% endif %}>
                         Maintenance
                     </option>
@@ -218,28 +222,32 @@
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li>
                         <button type="button" class="dropdown-item"
-                                data-filter="status" data-value="">
+                                data-filter="status" data-value=""
+                                data-i18n="rooms.all_statuses">
                             All Statuses
                         </button>
                     </li>
 
                     <li>
                         <button type="button" class="dropdown-item"
-                                data-filter="status" data-value="Available">
+                                data-filter="status" data-value="Available"
+                                data-i18n="rooms.available">
                             Available
                         </button>
                     </li>
 
                     <li>
                         <button type="button" class="dropdown-item"
-                                data-filter="status" data-value="Occupied">
+                                data-filter="status" data-value="Occupied"
+                                data-i18n="rooms.occupied">
                             Occupied
                         </button>
                     </li>
 
                     <li>
                         <button type="button" class="dropdown-item"
-                                data-filter="status" data-value="Maintenance">
+                                data-filter="status" data-value="Maintenance"
+                                data-i18n="rooms.maintenance">
                             Maintenance
                         </button>
                     </li>

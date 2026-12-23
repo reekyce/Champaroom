@@ -1,8 +1,7 @@
 
 {% extends "base.html" %}
 
-{% block title %}Payment Management | Room Rental
-{% endblock %}
+{% block title %}Payment Management | Room Rental{% endblock %}
 
 {% block content %}
 
@@ -14,7 +13,6 @@
     <!-- Statistics -->
     <div class="row g-3 mb-4">
 
-        <!-- Total Invoices - Blue -->
         <div class="col-6 col-xl-3">
             <div class="card stat-card payment-stat-card payment-blue h-100">
                 <div class="card-body p-4">
@@ -28,7 +26,6 @@
             </div>
         </div>
 
-        <!-- Paid Invoices - Green -->
         <div class="col-6 col-xl-3">
             <div class="card stat-card payment-stat-card payment-green h-100">
                 <div class="card-body p-4">
@@ -44,7 +41,6 @@
             </div>
         </div>
 
-        <!-- Unpaid Invoices - Red -->
         <div class="col-6 col-xl-3">
             <div class="card stat-card payment-stat-card payment-red h-100">
                 <div class="card-body p-4">
@@ -60,7 +56,6 @@
             </div>
         </div>
 
-        <!-- Total Invoiced - Purple -->
         <div class="col-6 col-xl-3">
             <div class="card stat-card payment-stat-card payment-purple h-100">
                 <div class="card-body p-4">
@@ -78,15 +73,16 @@
 
     </div>
 
-        <!-- All Rooms -->
+    <!-- All Rooms -->
     <div class="card invoice-card mb-4">
 
         <div class="card-header invoice-card-header">
             <h5 class="fw-bold mb-1">
                 <i class="bi bi-door-closed me-2"></i>
-                All Rooms
+                <span data-i18n="payment.all_rooms">All Rooms</span>
             </h5>
-            <p class="text-muted small mb-0">
+            <p class="text-muted small mb-0"
+               data-i18n="payment.all_rooms_description">
                 View every room and its current invoice status.
             </p>
         </div>
@@ -97,12 +93,12 @@
                 <table class="table invoice-table align-middle mb-0">
                     <thead>
                         <tr>
-                            <th class="ps-4">Room</th>
-                            <th>Tenant</th>
-                            <th>Room Status</th>
-                            <th>Invoice</th>
-                            <th>Payment Status</th>
-                            <th class="text-center pe-4">Actions</th>
+                            <th class="ps-4" data-i18n="payment.room">Room</th>
+                            <th data-i18n="payment.tenant">Tenant</th>
+                            <th data-i18n="payment.room_status">Room Status</th>
+                            <th data-i18n="payment.invoice">Invoice</th>
+                            <th data-i18n="payment.payment_status">Payment Status</th>
+                            <th class="text-center pe-4" data-i18n="payment.actions">Actions</th>
                         </tr>
                     </thead>
 
@@ -113,7 +109,8 @@
                                 <strong>{{ row.room.room_number }}</strong>
                                 <br>
                                 <small class="text-muted">
-                                    Floor {{ row.room.floor }}
+                                    <span data-i18n="payment.floor">Floor</span>
+                                    {{ row.room.floor }}
                                 </small>
                             </td>
 
@@ -121,7 +118,7 @@
                                 {% if row.booking %}
                                     {{ row.booking.tenant.full_name }}
                                 {% else %}
-                                    <span class="text-muted">No tenant</span>
+                                    <span class="text-muted" data-i18n="payment.no_tenant">No tenant</span>
                                 {% endif %}
                             </td>
 
@@ -133,7 +130,7 @@
                                 {% if row.payment %}
                                     {{ row.payment.invoice_number }}
                                 {% else %}
-                                    <span class="text-muted">No invoice</span>
+                                    <span class="text-muted" data-i18n="payment.no_invoice">No invoice</span>
                                 {% endif %}
                             </td>
 
@@ -141,7 +138,7 @@
                                 {% if row.payment %}
                                     {{ row.payment.display_payment_status }}
                                 {% else %}
-                                    <span class="text-muted">Not created</span>
+                                    <span class="text-muted" data-i18n="payment.not_created">Not created</span>
                                 {% endif %}
                             </td>
 
@@ -151,24 +148,30 @@
                                         'payments.invoice_detail',
                                         payment_id=row.payment.payment_id
                                     ) }}"
-                                       class="btn btn-sm btn-outline-primary">
+                                       class="btn btn-sm btn-outline-primary"
+                                       data-i18n="payment.view_invoice">
                                         View Invoice
                                     </a>
+
                                 {% elif row.booking
                                     and row.booking.is_move_in_completed
                                     and row.booking.actual_move_in_date %}
                                     <a href="{{ url_for('payments.create_payment') }}"
-                                       class="btn btn-sm btn-primary">
+                                       class="btn btn-sm btn-primary"
+                                       data-i18n="payment.create_invoice">
                                         Create Invoice
                                     </a>
                                 {% else %}
-                                    <span class="text-muted">Not eligible</span>
+                                    <span class="text-muted" data-i18n="payment.not_eligible">
+                                        Not eligible
+                                    </span>
                                 {% endif %}
                             </td>
                         </tr>
                         {% else %}
                         <tr>
-                            <td colspan="6" class="text-center py-4">
+                            <td colspan="6" class="text-center py-4"
+                                data-i18n="payment.no_rooms_found">
                                 No rooms found.
                             </td>
                         </tr>
@@ -181,7 +184,9 @@
 
         <div class="card-footer invoice-card-footer">
             <small class="text-muted">
-                Showing {{ room_rows|length }} room(s).
+                <span data-i18n="payment.showing">Showing</span>
+                {{ room_rows|length }}
+                <span data-i18n="payment.rooms_count">room(s).</span>
             </small>
         </div>
 

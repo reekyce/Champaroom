@@ -28,6 +28,12 @@ html[lang="km"] textarea {
     font-family: "Kantumruy Pro", sans-serif;
 }
 
+/* Khmer font for floor dropdown */
+html[lang="km"] .dropdown-menu,
+html[lang="km"] .dropdown-item {
+    font-family: "Kantumruy Pro", sans-serif !important;
+}
+
 :root {
     --bs-body-font-family: "Kantumruy Pro", sans-serif;
 }

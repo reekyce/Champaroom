@@ -36,7 +36,8 @@
         "subtitle": "គ្រប់គ្រង និងតាមដានបន្ទប់ជួលទាំងអស់",
         "add_room": "បន្ថែមបន្ទប់",
         "search": "ស្វែងរកលេខបន្ទប់ ឬឈ្មោះបន្ទប់...",
-        "all_status": "ស្ថានភាពទាំងអស់",
+        "all_statuses": "គ្រប់ស្ថានភាព",
+        "room_status": "ស្ថានភាពបន្ទប់",
         "available": "ទំនេរ",
         "occupied": "មានអ្នកជួល",
         "maintenance": "កំពុងជួសជុល",
@@ -64,8 +65,6 @@
         "search_placeholder": "លេខបន្ទប់ ឬឈ្មោះបន្ទប់...",
         "minimum_rent": "តម្លៃជួលអប្បបរមា",
         "maximum_rent": "តម្លៃជួលអតិបរមា",
-        "room_status": "ស្ថានភាពបន្ទប់",
-        "all_statuses": "ស្ថានភាពទាំងអស់",
         "search_button": "ស្វែងរក",
         "export": "នាំចេញ",
         "total_rooms": "ចំនួនបន្ទប់សរុប",
@@ -411,7 +410,6 @@
         "inactive_operators": "ប្រតិបត្តិករមិនសកម្ម",
         "operator_list": "បញ្ជីប្រតិបត្តិករ",
         "search_placeholder": "ស្វែងរកអ្នកប្រើប្រាស់...",
-        "all_status": "ស្ថានភាពទាំងអស់",
         "active": "សកម្ម",
         "inactive": "មិនសកម្ម",
         "reset": "កំណត់ឡើងវិញ",
@@ -659,6 +657,27 @@
         "invalid_timezone": "តំបន់ម៉ោងមិនត្រឹមត្រូវ",
         "reset": "កំណត់ឡើងវិញ",
         "save_settings": "រក្សាទុកការកំណត់"
+    },
+
+    "tenants": {
+        "total_tenants": "ចំនួនអ្នកជួលសរុប",
+        "active_tenants": "អ្នកជួលសកម្ម",
+        "inactive_tenants": "អ្នកជួលអសកម្ម",
+        "tenant_list": "បញ្ជីអ្នកជួល",
+        "search_placeholder": "ស្វែងរកតាមលេខកូដ ឈ្មោះ ឬលេខទូរស័ព្ទ...",
+        "all_status": "ស្ថានភាពទាំងអស់",
+        "active": "សកម្ម",
+        "inactive": "អសកម្ម",
+        "tenant_code": "លេខកូដអ្នកជួល",
+        "full_name": "ឈ្មោះពេញ",
+        "phone_number": "លេខទូរស័ព្ទ",
+        "monthly_rent": "ថ្លៃជួលប្រចាំខែ",
+        "check_in_date": "កាលបរិច្ឆេទចូលស្នាក់នៅ",
+        "status": "ស្ថានភាព",
+        "actions": "សកម្មភាព",
+        "no_tenants_found": "រកមិនឃើញអ្នកជួលទេ",
+        "add_first_tenant": "បន្ថែមអ្នកជួលដំបូងរបស់អ្នក ដើម្បីចាប់ផ្តើម។",
+        "delete_confirmation": "តើអ្នកប្រាកដថាចង់លុបអ្នកជួលនេះមែនទេ?"
     }
 
 

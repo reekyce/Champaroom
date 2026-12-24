@@ -7,18 +7,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const pictureForm = document.getElementById("profilePictureForm");
     const imageInput = document.getElementById("profileImageInput");
-    const chooseButton = document.getElementById("chooseProfileImage");
     const imagePreview = document.getElementById("profileImagePreview");
     const imageInitial = document.getElementById("profileImageInitial");
     const imageMessage = document.getElementById("profileImageMessage");
 
-    if (pictureForm && imageInput && chooseButton) {
+    if (pictureForm && imageInput && imagePreview) {
 
-        chooseButton.addEventListener("click", function () {
-            if (!chooseButton.disabled) {
-                imageInput.click();
-            }
-        });
+        let savedImageSrc = imagePreview.getAttribute("src") || "";
+        let savedImageHidden = imagePreview.hidden;
+        let savedInitialHidden = imageInitial
+            ? imageInitial.hidden
+            : true;
 
         imageInput.addEventListener("change", async function () {
 
@@ -33,15 +32,23 @@ document.addEventListener("DOMContentLoaded", function () {
             ];
 
             if (!allowedTypes.includes(file.type)) {
-                imageMessage.textContent = "Please select a JPG, PNG, or WEBP image.";
-                imageMessage.className = "profile-image-message text-danger";
+                imageMessage.textContent =
+                    "Please select a JPG, PNG, or WEBP image.";
+
+                imageMessage.className =
+                    "profile-image-message text-danger";
+
                 imageInput.value = "";
                 return;
             }
 
             if (file.size > 5 * 1024 * 1024) {
-                imageMessage.textContent = "Image size must not exceed 5 MB.";
-                imageMessage.className = "profile-image-message text-danger";
+                imageMessage.textContent =
+                    "Image size must not exceed 5 MB.";
+
+                imageMessage.className =
+                    "profile-image-message text-danger";
+
                 imageInput.value = "";
                 return;
             }
@@ -57,12 +64,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const formData = new FormData(pictureForm);
 
-            chooseButton.disabled = true;
-            chooseButton.innerHTML =
-                '<span class="spinner-border spinner-border-sm me-2"></span>Uploading...';
+            imageInput.disabled = true;
 
-            imageMessage.textContent = "Uploading your profile picture...";
-            imageMessage.className = "profile-image-message";
+            imageMessage.textContent =
+                "Uploading your profile picture...";
+
+            imageMessage.className =
+                "profile-image-message";
 
             try {
 
@@ -77,35 +85,59 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 const data = await response.json();
 
-                if (!response.ok || !data.success) {
-                    throw new Error(data.message || "Unable to upload image.");
+                if (!response.ok || !data.success || !data.image_url) {
+                    throw new Error(
+                        data.message || "Unable to upload image."
+                    );
                 }
 
-                imagePreview.src = data.image_url + "?t=" + Date.now();
+                // Save the new image as the current original image.
+                savedImageSrc = data.image_url;
+                savedImageHidden = false;
+                savedInitialHidden = true;
 
-                imageMessage.textContent = "Profile picture updated successfully.";
-                imageMessage.className = "profile-image-message text-success";
+                imagePreview.src = data.image_url;
+                imagePreview.hidden = false;
+
+                if (imageInitial) {
+                    imageInitial.hidden = true;
+                }
+
+                imageMessage.textContent =
+                    "Profile picture updated successfully.";
+
+                imageMessage.className =
+                    "profile-image-message text-success";
 
                 imageInput.value = "";
 
             } catch (error) {
 
-                imageMessage.textContent = error.message || "Upload failed. Please try again.";
-                imageMessage.className = "profile-image-message text-danger";
+                // Restore the last successfully saved image.
+                imagePreview.src = savedImageSrc;
+                imagePreview.hidden = savedImageHidden;
 
-                // Restore the previous saved picture on failure.
-                window.location.reload();
+                if (imageInitial) {
+                    imageInitial.hidden = savedInitialHidden;
+                }
+
+                imageMessage.textContent =
+                    error.message || "Upload failed. Please try again.";
+
+                imageMessage.className =
+                    "profile-image-message text-danger";
+
+                imageInput.value = "";
 
             } finally {
 
-                chooseButton.disabled = false;
-                chooseButton.innerHTML =
-                    '<i class="bi bi-camera me-1"></i> Choose Picture';
-
+                imageInput.disabled = false;
                 URL.revokeObjectURL(previewUrl);
+
             }
         });
     }
+
 
     /* ==========================================
        PASSWORD SHOW / HIDE
@@ -137,6 +169,7 @@ document.addEventListener("DOMContentLoaded", function () {
             );
         });
     });
+
 
     /* ==========================================
        PASSWORD MATCH VALIDATION

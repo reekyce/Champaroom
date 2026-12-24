@@ -11,8 +11,11 @@
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
         <div>
-            <h2 class="fw-bold mb-1">Edit Permission</h2>
-            <p class="text-muted mb-0">
+            <h2 class="fw-bold mb-1" data-i18n="permissions.edit_title">
+                Edit Permission
+            </h2>
+            <p class="text-muted mb-0"
+               data-i18n="permissions.edit_subtitle">
                 Update the permission information.
             </p>
         </div>
@@ -20,7 +23,7 @@
         <a href="{{ url_for('permissions.index') }}"
            class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left me-1"></i>
-            Back to Permissions
+            <span data-i18n="permissions.back_to_permissions">Back</span>
         </a>
 
     </div>
@@ -36,7 +39,8 @@
 
                     <div class="d-flex align-items-center gap-2">
                         <i class="bi bi-pencil-square text-primary fs-5"></i>
-                        <h5 class="mb-0 fw-semibold">
+                        <h5 class="mb-0 fw-semibold"
+                            data-i18n="permissions.update_information">
                             Update Permission Information
                         </h5>
                     </div>
@@ -58,7 +62,8 @@
                         <!-- Permission ID -->
                         <div class="mb-3">
 
-                            <label class="form-label fw-semibold">
+                            <label class="form-label fw-semibold"
+                                   data-i18n="permissions.permission_id">
                                 Permission ID
                             </label>
 
@@ -74,7 +79,7 @@
 
                             <label for="permission_name"
                                    class="form-label fw-semibold">
-                                Permission Name
+                                <span data-i18n="permissions.permission_name">Permission Name</span>
                                 <span class="text-danger">*</span>
                             </label>
 
@@ -89,8 +94,11 @@
                                    autofocus>
 
                             <div class="form-text">
-                                Use a consistent permission key, such as
-                                <code>room_view</code> or
+                                <span data-i18n="permissions.edit_naming_help">
+                                    Use a consistent permission key, such as
+                                </span>
+                                <code>room_view</code>
+                                <span data-i18n="permissions.or">or</span>
                                 <code>tenant_edit</code>.
                             </div>
 
@@ -100,7 +108,8 @@
                         <div class="mb-4">
 
                             <label for="description"
-                                   class="form-label fw-semibold">
+                                   class="form-label fw-semibold"
+                                   data-i18n="permissions.description">
                                 Description
                             </label>
 
@@ -109,10 +118,12 @@
                                       name="description"
                                       rows="4"
                                       maxlength="255"
-                                      placeholder="Describe what this permission allows users to do...">{{ request.form.get('description', permission.description or '') }}</textarea>
+                                      placeholder="Describe what this permission allows users to do..."
+                                      data-i18n-placeholder="permissions.description_placeholder">{{ request.form.get('description', permission.description or '') }}</textarea>
 
                             <div class="d-flex justify-content-between mt-1">
-                                <small class="text-muted">
+                                <small class="text-muted"
+                                       data-i18n="permissions.description_help">
                                     Optional. Maximum 255 characters.
                                 </small>
 
@@ -128,8 +139,11 @@
                             <div class="d-flex gap-2">
                                 <i class="bi bi-exclamation-triangle fs-5"></i>
                                 <div>
-                                    <strong>Changing permission names</strong>
-                                    <p class="mb-0 small">
+                                    <strong data-i18n="permissions.edit_warning_title">
+                                        Changing permission names
+                                    </strong>
+                                    <p class="mb-0 small"
+                                       data-i18n="permissions.edit_warning">
                                         If you change this name, update any
                                         permission checks in your application
                                         that use the old name. Existing
@@ -144,14 +158,15 @@
                         <div class="d-flex justify-content-end gap-2 pt-3">
 
                             <a href="{{ url_for('permissions.index') }}"
-                               class="btn btn-outline-secondary">
+                               class="btn btn-outline-secondary"
+                               data-i18n="permissions.cancel">
                                 Cancel
                             </a>
 
                             <button type="submit"
                                     class="btn btn-primary">
                                 <i class="bi bi-save me-1"></i>
-                                Save Changes
+                                <span data-i18n="permissions.save_changes">Save Changes</span>
                             </button>
 
                         </div>
@@ -166,20 +181,6 @@
 
 </div>
 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    const description = document.getElementById("description");
-    const counter = document.getElementById("descriptionCount");
-
-    function updateCounter() {
-        counter.textContent = description.value.length;
-    }
-
-    description.addEventListener("input", updateCounter);
-    updateCounter();
-
-});
-</script>
+<script src="{{ url_for('static', filename='js/edit_permission.js') }}"></script>
 
 {% endblock %}

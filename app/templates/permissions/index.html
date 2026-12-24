@@ -10,8 +10,12 @@
     <!-- Page Header -->
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
-            <h2 class="fw-bold mb-1">Permission Management</h2>
-            <p class="text-muted mb-0">
+            <h2 class="fw-bold mb-1"
+                data-i18n="permissions.management_title">
+                Permission Management
+            </h2>
+            <p class="text-muted mb-0"
+               data-i18n="permissions.management_subtitle">
                 Create, edit, and manage system permissions.
             </p>
         </div>
@@ -19,7 +23,7 @@
         <a href="{{ url_for('permissions.add') }}"
            class="btn btn-primary">
             <i class="bi bi-plus-lg me-1"></i>
-            Add Permission
+            <span data-i18n="permissions.add_permission">Add Permission</span>
         </a>
     </div>
 
@@ -33,7 +37,8 @@
                             <i class="bi bi-shield-lock fs-4 text-primary"></i>
                         </div>
                         <div>
-                            <p class="text-muted mb-1 small">
+                            <p class="text-muted mb-1 small"
+                               data-i18n="permissions.total_permissions">
                                 Total Permissions
                             </p>
                             <h3 class="fw-bold mb-0">
@@ -53,7 +58,9 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <h5 class="mb-0 fw-semibold">
                     <i class="bi bi-list-check me-2"></i>
-                    Available Permissions
+                    <span data-i18n="permissions.available_permissions">
+                        Available Permissions
+                    </span>
                 </h5>
 
                 <div class="input-group" style="max-width: 280px;">
@@ -63,6 +70,7 @@
                     <input type="text"
                            class="form-control"
                            id="permissionSearch"
+                           data-i18n-placeholder="permissions.search_placeholder"
                            placeholder="Search permissions...">
                 </div>
             </div>
@@ -79,9 +87,12 @@
                     <thead class="table-light">
                         <tr>
                             <th class="ps-4">#</th>
-                            <th>Permission Name</th>
-                            <th>Description</th>
-                            <th class="text-end pe-4">Actions</th>
+                            <th data-i18n="permissions.permission_name">Permission Name</th>
+                            <th data-i18n="permissions.description">Description</th>
+                            <th class="text-end pe-4"
+                                data-i18n="permissions.actions">
+                                Actions
+                            </th>
                         </tr>
                     </thead>
 
@@ -102,7 +113,13 @@
 
                             <td>
                                 <span class="text-muted">
-                                    {{ permission.description or 'No description' }}
+                                    {% if permission.description %}
+                                        {{ permission.description }}
+                                    {% else %}
+                                        <span data-i18n="permissions.no_description">
+                                            No description
+                                        </span>
+                                    {% endif %}
                                 </span>
                             </td>
 
@@ -115,7 +132,8 @@
                                         permission_id=permission.permission_id
                                     ) }}"
                                        class="btn btn-sm btn-outline-primary"
-                                       title="Edit Permission">
+                                       title="Edit Permission"
+                                       aria-label="Edit Permission">
                                         <i class="bi bi-pencil-square"></i>
                                     </a>
 
@@ -123,7 +141,8 @@
                                             class="btn btn-sm btn-outline-danger"
                                             data-bs-toggle="modal"
                                             data-bs-target="#deleteModal{{ permission.permission_id }}"
-                                            title="Delete Permission">
+                                            title="Delete Permission"
+                                            aria-label="Delete Permission">
                                         <i class="bi bi-trash"></i>
                                     </button>
 
@@ -143,7 +162,8 @@
                                 <div class="modal-content border-0 shadow">
 
                                     <div class="modal-header">
-                                        <h5 class="modal-title">
+                                        <h5 class="modal-title"
+                                            data-i18n="permissions.delete_title">
                                             Delete Permission
                                         </h5>
                                         <button type="button"
@@ -159,7 +179,8 @@
                                                style="font-size: 3rem;"></i>
                                         </div>
 
-                                        <p class="text-center mb-2">
+                                        <p class="text-center mb-2"
+                                           data-i18n="permissions.delete_confirmation">
                                             Are you sure you want to delete:
                                         </p>
 
@@ -167,7 +188,8 @@
                                             {{ permission.permission_name }}
                                         </h6>
 
-                                        <p class="text-muted small text-center mb-0">
+                                        <p class="text-muted small text-center mb-0"
+                                           data-i18n="permissions.delete_warning">
                                             This will also remove this permission
                                             from all assigned operators.
                                         </p>
@@ -178,7 +200,8 @@
 
                                         <button type="button"
                                                 class="btn btn-outline-secondary"
-                                                data-bs-dismiss="modal">
+                                                data-bs-dismiss="modal"
+                                                data-i18n="permissions.cancel">
                                             Cancel
                                         </button>
 
@@ -195,7 +218,9 @@
                                             <button type="submit"
                                                     class="btn btn-danger">
                                                 <i class="bi bi-trash me-1"></i>
-                                                Delete
+                                                <span data-i18n="permissions.delete">
+                                                    Delete
+                                                </span>
                                             </button>
 
                                         </form>
@@ -221,16 +246,20 @@
                 <i class="bi bi-shield-lock text-muted"
                    style="font-size: 3rem;"></i>
 
-                <h5 class="mt-3">No Permissions Found</h5>
+                <h5 class="mt-3"
+                    data-i18n="permissions.no_permissions">
+                    No Permissions Found
+                </h5>
 
-                <p class="text-muted">
+                <p class="text-muted"
+                   data-i18n="permissions.create_first">
                     Start by creating your first system permission.
                 </p>
 
                 <a href="{{ url_for('permissions.add') }}"
                    class="btn btn-primary">
                     <i class="bi bi-plus-lg me-1"></i>
-                    Add Permission
+                    <span data-i18n="permissions.add_permission">Add Permission</span>
                 </a>
 
             </div>

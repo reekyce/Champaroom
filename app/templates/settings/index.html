@@ -41,7 +41,7 @@
                         </h5>
                         <p class="text-muted mb-0"
                            data-i18n="system_settings.appearance_description">
-                            Customize how Chomparoom looks and feels. 
+                            Customize how Champaroom looks and feels.
                             Adjust text size to make the system more comfortable to use.
                         </p>
                     </div>
@@ -51,7 +51,6 @@
 
             </a>
         </div>
-
 
         <!-- TELEGRAM -->
         <div class="col-12 col-md-6">
@@ -70,7 +69,7 @@
                         </h5>
                         <p class="text-muted mb-0"
                            data-i18n="system_settings.telegram_description">
-                            Connect your Telegram account to receive room rental updates, 
+                            Connect your Telegram account to receive room rental updates,
                             payment reminders, and important system notifications.
                         </p>
                     </div>
@@ -80,8 +79,6 @@
 
             </a>
         </div>
-
-
 
         <!-- DIRECTORY PROFILE: OPERATOR ONLY -->
         {% if current_user.is_operator() %}
@@ -95,11 +92,13 @@
                     </div>
 
                     <div>
-                        <h5 class="fw-bold mb-2">
+                        <h5 class="fw-bold mb-2"
+                            data-i18n="system_settings.directory_profile_title">
                             Directory Profile
                         </h5>
 
-                        <p class="text-muted mb-0">
+                        <p class="text-muted mb-0"
+                           data-i18n="system_settings.directory_profile_description">
                             Manage your public business listing,
                             contact visibility, and business description
                             on Champarentalroom.
@@ -113,43 +112,41 @@
         </div>
         {% endif %}
 
-
-
         <!-- DATE & TIME SETTINGS: ADMIN ONLY -->
-         {% if current_user.is_admin() %}
-            <div class="col-12 col-md-6">
-                <a href="{{ url_for('settings.date_time') }}"
-                class="settings-card-link">
+        {% if current_user.is_admin() %}
+        <div class="col-12 col-md-6">
+            <a href="{{ url_for('settings.date_time') }}"
+               class="settings-card-link">
 
-                    <div class="settings-card">
-                        <div class="settings-icon">
-                            <i class="bi bi-calendar2-week"></i>
-                        </div>
-
-                        <div>
-                            <h5 class="fw-bold mb-2"
-                                data-i18n="system_settings.date_time_title">
-                                Date &amp; Time Settings
-                            </h5>
-                            <p class="text-muted mb-0"
-                            data-i18n="system_settings.date_time_description">
-                                Configure the system timezone, date format,
-                                time format, and calendar preferences.
-                            </p>
-                        </div>
-
-                        <i class="bi bi-arrow-up-right settings-arrow"></i>
+                <div class="settings-card">
+                    <div class="settings-icon">
+                        <i class="bi bi-calendar2-week"></i>
                     </div>
 
-                </a>
-            </div>
+                    <div>
+                        <h5 class="fw-bold mb-2"
+                            data-i18n="system_settings.date_time_title">
+                            Date &amp; Time Settings
+                        </h5>
+                        <p class="text-muted mb-0"
+                           data-i18n="system_settings.date_time_description">
+                            Configure the system timezone, date format,
+                            time format, and calendar preferences.
+                        </p>
+                    </div>
+
+                    <i class="bi bi-arrow-up-right settings-arrow"></i>
+                </div>
+
+            </a>
+        </div>
         {% endif %}
 
         <!-- DIRECTORY APPROVALS: ADMIN ONLY -->
         {% if current_user.is_admin() %}
         <div class="col-12 col-md-6">
             <a href="{{ url_for('settings.directory_approvals') }}"
-            class="settings-card-link">
+               class="settings-card-link">
 
                 <div class="settings-card">
                     <div class="settings-icon">
@@ -157,11 +154,13 @@
                     </div>
 
                     <div>
-                        <h5 class="fw-bold mb-2">
+                        <h5 class="fw-bold mb-2"
+                            data-i18n="system_settings.directory_approvals_title">
                             Directory Approvals
                         </h5>
 
-                        <p class="text-muted mb-0">
+                        <p class="text-muted mb-0"
+                           data-i18n="system_settings.directory_approvals_description">
                             Review, approve, or reject operator applications
                             submitted to Champarentalroom.
                         </p>
@@ -174,43 +173,40 @@
         </div>
         {% endif %}
 
+        <!-- TRUSTED DEVICE: ADMIN ONLY -->
+        {% if current_user.is_admin() %}
+        <div class="col-12 col-md-6">
+            <a href="{{ url_for('auth.trusted_devices') }}"
+               class="settings-card-link">
 
-
-        <!-- TRUSTED DEVICE ADMIN ONLY -->
-         {% if current_user.is_admin() %}
-            <div class="col-12 col-md-6">
-                <a href="{{ url_for('auth.trusted_devices') }}"
-                class="settings-card-link">
-
-                    <div class="settings-card">
-                        <div class="settings-icon">
-                            <i class="bi bi-shield-lock me-2"></i>
-                        </div>
-
-                        <div>
-                            <h5 class="fw-bold mb-2"
-                                data-i18n="trusted_devices.trusted_devicestitle">
-                                Trusted Device
-                            </h5>
-                            <p class="text-muted mb-0"
-                            data-i18n="trusted_devices.trusted_devices_description">
-                                Trust devices for login system 30day
-                            </p>
-                        </div>
-
-                        <i class="bi bi-arrow-up-right settings-arrow"></i>
+                <div class="settings-card">
+                    <div class="settings-icon">
+                        <i class="bi bi-shield-lock me-2"></i>
                     </div>
 
-                </a>
-            </div>
-        {% endif %}
+                    <div>
+                        <h5 class="fw-bold mb-2"
+                            data-i18n="trusted_devices.trusted_devices_title">
+                            Trusted Devices
+                        </h5>
+                        <p class="text-muted mb-0"
+                           data-i18n="trusted_devices.trusted_devices_description">
+                            Manage trusted devices and the 30-day login trust period.
+                        </p>
+                    </div>
 
+                    <i class="bi bi-arrow-up-right settings-arrow"></i>
+                </div>
+
+            </a>
+        </div>
+        {% endif %}
 
         <!-- BACKUP & RESTORE: ADMIN ONLY -->
         {% if current_user.is_admin() %}
         <div class="col-12 col-md-6">
             <a href="{{ url_for('settings.backup') }}"
-            class="settings-card-link">
+               class="settings-card-link">
 
                 <div class="settings-card">
                     <div class="settings-icon">
@@ -224,7 +220,7 @@
                         </h5>
 
                         <p class="text-muted mb-0"
-                        data-i18n="system_settings.backup_description">
+                           data-i18n="system_settings.backup_description">
                             Create database backups and restore your
                             system data when needed.
                         </p>
@@ -236,7 +232,6 @@
             </a>
         </div>
         {% endif %}
-
 
         <!-- ABOUT SYSTEM -->
         <div class="col-12 col-md-6">

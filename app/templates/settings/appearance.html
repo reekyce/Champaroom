@@ -9,8 +9,12 @@
 
     <!-- Page Header -->
     <div class="mb-4">
-        <h2 class="fw-bold mb-1">Appearance Settings</h2>
-        <p class="text-muted mb-0">
+        <h2 class="fw-bold mb-1"
+            data-i18n="appearance.title">
+            Appearance Settings
+        </h2>
+        <p class="text-muted mb-0"
+           data-i18n="appearance.description">
             Customize how text appears throughout your website.
         </p>
     </div>
@@ -22,8 +26,13 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-body p-4">
 
-                    <h5 class="fw-bold mb-1">Text Size</h5>
-                    <p class="text-muted small mb-4">
+                    <h5 class="fw-bold mb-1"
+                        data-i18n="appearance.text_size">
+                        Text Size
+                    </h5>
+
+                    <p class="text-muted small mb-4"
+                       data-i18n="appearance.text_size_description">
                         Choose your preferred text size.
                         This setting applies to your account.
                     </p>
@@ -51,9 +60,15 @@
                                 >
 
                                 <div class="flex-grow-1">
-                                    <div class="fw-semibold">Small</div>
+                                    <div class="fw-semibold"
+                                         data-i18n="appearance.small">
+                                        Small
+                                    </div>
                                     <div class="text-muted small">
-                                        14px text size
+                                        14px
+                                        <span data-i18n="appearance.text_size_label">
+                                            text size
+                                        </span>
                                     </div>
                                 </div>
 
@@ -72,9 +87,15 @@
                                 >
 
                                 <div class="flex-grow-1">
-                                    <div class="fw-semibold">Medium</div>
+                                    <div class="fw-semibold"
+                                         data-i18n="appearance.medium">
+                                        Medium
+                                    </div>
                                     <div class="text-muted small">
-                                        16px text size (Default)
+                                        16px
+                                        <span data-i18n="appearance.text_size_default">
+                                            text size (Default)
+                                        </span>
                                     </div>
                                 </div>
 
@@ -93,9 +114,15 @@
                                 >
 
                                 <div class="flex-grow-1">
-                                    <div class="fw-semibold">Large</div>
+                                    <div class="fw-semibold"
+                                         data-i18n="appearance.large">
+                                        Large
+                                    </div>
                                     <div class="text-muted small">
-                                        18px text size
+                                        18px
+                                        <span data-i18n="appearance.text_size_label">
+                                            text size
+                                        </span>
                                     </div>
                                 </div>
 
@@ -106,21 +133,27 @@
 
                         <!-- Live Preview -->
                         <div class="mt-4">
-                            <h6 class="fw-bold mb-3">Preview</h6>
+                            <h6 class="fw-bold mb-3"
+                                data-i18n="appearance.preview">
+                                Preview
+                            </h6>
 
                             <div class="border rounded-3 p-4"
                                  id="fontPreview">
 
-                                <h5 class="fw-bold mb-2">
+                                <h5 class="fw-bold mb-2"
+                                    data-i18n="appearance.preview_title">
                                     Room Rental Management
                                 </h5>
 
-                                <p class="mb-2">
+                                <p class="mb-2"
+                                   data-i18n="appearance.preview_description">
                                     This is how text will appear throughout
                                     your website.
                                 </p>
 
-                                <div class="text-muted">
+                                <div class="text-muted"
+                                     data-i18n="appearance.preview_navigation">
                                     Dashboard · Tenants · Rooms · Payments
                                 </div>
 
@@ -133,12 +166,15 @@
                             <button type="submit"
                                     class="btn btn-primary">
                                 <i class="bi bi-check-circle me-1"></i>
-                                Save Changes
+                                <span data-i18n="appearance.save_changes">
+                                    Save Changes
+                                </span>
                             </button>
 
                             <button type="button"
                                     class="btn btn-outline-secondary"
-                                    onclick="resetFontSize()">
+                                    onclick="resetFontSize()"
+                                    data-i18n="appearance.reset_default">
                                 Reset to Default
                             </button>
 
@@ -157,10 +193,13 @@
 
                     <h5 class="fw-bold mb-3">
                         <i class="bi bi-info-circle me-2"></i>
-                        About Text Size
+                        <span data-i18n="appearance.about_text_size">
+                            About Text Size
+                        </span>
                     </h5>
 
-                    <p class="text-muted">
+                    <p class="text-muted"
+                       data-i18n="appearance.about_description">
                         Your selected text size will be saved to your
                         account and applied whenever you use the system.
                     </p>
@@ -168,22 +207,34 @@
                     <hr>
 
                     <div class="mb-3">
-                        <div class="fw-semibold">Small</div>
-                        <p class="text-muted small mb-0">
+                        <div class="fw-semibold"
+                             data-i18n="appearance.small">
+                            Small
+                        </div>
+                        <p class="text-muted small mb-0"
+                           data-i18n="appearance.small_description">
                             Suitable for users who prefer compact text.
                         </p>
                     </div>
 
                     <div class="mb-3">
-                        <div class="fw-semibold">Medium</div>
-                        <p class="text-muted small mb-0">
+                        <div class="fw-semibold"
+                             data-i18n="appearance.medium">
+                            Medium
+                        </div>
+                        <p class="text-muted small mb-0"
+                           data-i18n="appearance.medium_description">
                             The default text size for everyday use.
                         </p>
                     </div>
 
                     <div>
-                        <div class="fw-semibold">Large</div>
-                        <p class="text-muted small mb-0">
+                        <div class="fw-semibold"
+                             data-i18n="appearance.large">
+                            Large
+                        </div>
+                        <p class="text-muted small mb-0"
+                           data-i18n="appearance.large_description">
                             Suitable for users who prefer larger text.
                         </p>
                     </div>

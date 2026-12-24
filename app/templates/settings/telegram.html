@@ -16,17 +16,18 @@ href="{{ url_for('static', filename='css/telegram.css') }}">
         <div>
             <h4 class="fw-bold mb-1">
                 <i class="bi bi-telegram me-2"></i>
-                Telegram Integration
+                <span data-i18n="telegram.title">Telegram Integration</span>
             </h4>
-            <p class="text-muted mb-0">
-                Connect your Telegram account to receive Chomparoom notifications.
+            <p class="text-muted mb-0"
+               data-i18n="telegram.subtitle">
+                Connect your Telegram account to receive Champaroom notifications.
             </p>
         </div>
 
         <a href="{{ url_for('settings.index') }}"
            class="btn btn-outline-secondary btn-back btn-sm">
             <i class="bi bi-arrow-left me-1"></i>
-            Back
+            <span data-i18n="telegram.back">Back</span>
         </a>
     </div>
 
@@ -57,10 +58,12 @@ href="{{ url_for('static', filename='css/telegram.css') }}">
                         </div>
 
                         <div>
-                            <h5 class="fw-bold mb-1">
+                            <h5 class="fw-bold mb-1"
+                                data-i18n="telegram.account">
                                 Telegram Account
                             </h5>
-                            <small class="text-muted">
+                            <small class="text-muted"
+                                   data-i18n="telegram.personal_connection">
                                 Personal notification connection
                             </small>
                         </div>
@@ -70,27 +73,39 @@ href="{{ url_for('static', filename='css/telegram.css') }}">
 
                         <div class="alert alert-success d-flex align-items-center">
                             <i class="bi bi-check-circle-fill me-2"></i>
-                            Your Telegram account is connected.
+                            <span data-i18n="telegram.connected_message">
+                                Your Telegram account is connected.
+                            </span>
                         </div>
 
                         <div class="mb-3">
-                            <label class="text-muted small">Telegram Username</label>
+                            <label class="text-muted small"
+                                   data-i18n="telegram.username">
+                                Telegram Username
+                            </label>
                             <div class="fw-semibold">
                                 {% if connection.telegram_username %}
                                     @{{ connection.telegram_username }}
                                 {% else %}
-                                    Not available
+                                    <span data-i18n="telegram.not_available">
+                                        Not available
+                                    </span>
                                 {% endif %}
                             </div>
                         </div>
 
                         <div class="mb-4">
-                            <label class="text-muted small">Connected Date</label>
+                            <label class="text-muted small"
+                                   data-i18n="telegram.connected_date">
+                                Connected Date
+                            </label>
                             <div class="fw-semibold">
                                 {% if connection.connected_at %}
                                     {{ connection.connected_at.strftime('%d %B %Y, %I:%M %p') }}
                                 {% else %}
-                                    Not available
+                                    <span data-i18n="telegram.not_available">
+                                        Not available
+                                    </span>
                                 {% endif %}
                             </div>
                         </div>
@@ -106,7 +121,9 @@ href="{{ url_for('static', filename='css/telegram.css') }}">
                             <button type="submit"
                                     class="btn btn-outline-danger">
                                 <i class="bi bi-unlink me-1"></i>
-                                Disconnect Telegram
+                                <span data-i18n="telegram.disconnect">
+                                    Disconnect Telegram
+                                </span>
                             </button>
                         </form>
 
@@ -114,12 +131,14 @@ href="{{ url_for('static', filename='css/telegram.css') }}">
 
                         <div class="alert alert-warning">
                             <i class="bi bi-exclamation-circle me-2"></i>
-                            Your Telegram account is not connected.
+                            <span data-i18n="telegram.not_connected_message">
+                                Your Telegram account is not connected.
+                            </span>
                         </div>
 
-                        <p class="text-muted">
-                            Connect your Telegram account to receive
-                            room rental reminders and important system notifications.
+                        <p class="text-muted"
+                           data-i18n="telegram.connect_description">
+                            Connect your Telegram account to receive room rental reminders and important system notifications.
                         </p>
 
                         <form method="POST"
@@ -132,7 +151,9 @@ href="{{ url_for('static', filename='css/telegram.css') }}">
                             <button type="submit"
                                     class="btn btn-primary">
                                 <i class="bi bi-link-45deg me-1"></i>
-                                Generate Connection Link
+                                <span data-i18n="telegram.generate_link">
+                                    Generate Connection Link
+                                </span>
                             </button>
                         </form>
 
@@ -140,14 +161,20 @@ href="{{ url_for('static', filename='css/telegram.css') }}">
 
                             <hr class="my-4">
 
-                            <h6 class="fw-bold mb-3">
+                            <h6 class="fw-bold mb-3"
+                                data-i18n="telegram.complete_connection">
                                 Complete Telegram Connection
                             </h6>
 
                             <div class="alert alert-info">
                                 <i class="bi bi-clock me-2"></i>
-                                This connection link expires in
-                                {{ verification.expires_in_minutes }} minutes.
+                                <span data-i18n="telegram.link_expires">
+                                    This connection link expires in
+                                </span>
+                                {{ verification.expires_in_minutes }}
+                                <span data-i18n="telegram.minutes">
+                                    minutes.
+                                </span>
                             </div>
 
                             <a href="{{ telegram_link }}"
@@ -155,19 +182,29 @@ href="{{ url_for('static', filename='css/telegram.css') }}">
                                rel="noopener noreferrer"
                                class="btn btn-success mb-3">
                                 <i class="bi bi-telegram me-1"></i>
-                                Open Telegram
+                                <span data-i18n="telegram.open_telegram">
+                                    Open Telegram
+                                </span>
                             </a>
 
                             <div class="small text-muted">
-                                1. Click Open Telegram.
+                                <div>
+                                    <span data-i18n="telegram.step_1">
+                                        1. Click Open Telegram.
+                                    </span>
+                                </div>
 
-                                <br>
+                                <div>
+                                    <span data-i18n="telegram.step_2">
+                                        2. Press Start in the bot.
+                                    </span>
+                                </div>
 
-                                2. Press Start in the bot.
-
-                                <br>
-
-                                3. Wait for the connection confirmation.
+                                <div>
+                                    <span data-i18n="telegram.step_3">
+                                        3. Wait for the connection confirmation.
+                                    </span>
+                                </div>
                             </div>
 
                         {% endif %}
@@ -185,7 +222,9 @@ href="{{ url_for('static', filename='css/telegram.css') }}">
 
                     <h5 class="fw-bold mb-3">
                         <i class="bi bi-info-circle me-2"></i>
-                        How to Connect
+                        <span data-i18n="telegram.how_to_connect">
+                            How to Connect
+                        </span>
                     </h5>
 
                     <div class="d-flex mb-4">
@@ -193,8 +232,12 @@ href="{{ url_for('static', filename='css/telegram.css') }}">
                             <i class="bi bi-1-circle-fill fs-4 text-primary"></i>
                         </div>
                         <div>
-                            <div class="fw-semibold">Generate a link</div>
-                            <small class="text-muted">
+                            <div class="fw-semibold"
+                                 data-i18n="telegram.generate_step">
+                                Generate a link
+                            </div>
+                            <small class="text-muted"
+                                   data-i18n="telegram.generate_step_description">
                                 Click the Generate Connection Link button.
                             </small>
                         </div>
@@ -205,9 +248,13 @@ href="{{ url_for('static', filename='css/telegram.css') }}">
                             <i class="bi bi-2-circle-fill fs-4 text-primary"></i>
                         </div>
                         <div>
-                            <div class="fw-semibold">Open Telegram</div>
-                            <small class="text-muted">
-                                Open the Chomparoom Telegram bot.
+                            <div class="fw-semibold"
+                                 data-i18n="telegram.open_step">
+                                Open Telegram
+                            </div>
+                            <small class="text-muted"
+                                   data-i18n="telegram.open_step_description">
+                                Open the Champaroom Telegram bot.
                             </small>
                         </div>
                     </div>
@@ -217,8 +264,12 @@ href="{{ url_for('static', filename='css/telegram.css') }}">
                             <i class="bi bi-3-circle-fill fs-4 text-primary"></i>
                         </div>
                         <div>
-                            <div class="fw-semibold">Press Start</div>
-                            <small class="text-muted">
+                            <div class="fw-semibold"
+                                 data-i18n="telegram.start_step">
+                                Press Start
+                            </div>
+                            <small class="text-muted"
+                                   data-i18n="telegram.start_step_description">
                                 Telegram will automatically send your verification code.
                             </small>
                         </div>
@@ -229,9 +280,13 @@ href="{{ url_for('static', filename='css/telegram.css') }}">
                             <i class="bi bi-4-circle-fill fs-4 text-primary"></i>
                         </div>
                         <div>
-                            <div class="fw-semibold">Connection complete</div>
-                            <small class="text-muted">
-                                You will receive Chomparoom notifications in Telegram.
+                            <div class="fw-semibold"
+                                 data-i18n="telegram.complete_step">
+                                Connection complete
+                            </div>
+                            <small class="text-muted"
+                                   data-i18n="telegram.complete_step_description">
+                                You will receive Champaroom notifications in Telegram.
                             </small>
                         </div>
                     </div>

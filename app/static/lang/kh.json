@@ -170,6 +170,7 @@
         "maintenance": "កំពុងជួសជុល",
         "monthly_expenses": "ចំណាយប្រចាំខែ",
         "net_income": "ប្រាក់ចំណូលសុទ្ធ",
+        "total_operators": "ចំនួនម្ចាស់អាជីវកម្ម",
         "financial_overview": "ចំណូល និងចំណាយ",
         "financial_description": "លទ្ធផលហិរញ្ញវត្ថុប្រចាំខែសម្រាប់រយៈពេល ៦ ខែចុងក្រោយ",
         "payment_overview": "ទិដ្ឋភាពទូទៅនៃការទូទាត់",
@@ -810,6 +811,29 @@
         "no_date_results": "មិនមានវិក្កយបត្រក្នុងចន្លោះកាលបរិច្ឆេទនេះទេ។",
         "showing": "កំពុងបង្ហាញ",
         "invoice_count": "កំណត់ត្រាវិក្កយបត្រ"
+    },
+
+    "permissions": {
+        "create_title": "បង្កើតសិទ្ធិប្រើប្រាស់",
+        "create_subtitle": "បន្ថែមសិទ្ធិប្រើប្រាស់ថ្មីទៅក្នុងប្រព័ន្ធ។",
+        "back": "ត្រឡប់ក្រោយ",
+        "information": "ព័ត៌មានសិទ្ធិប្រើប្រាស់",
+        "permission_name": "ឈ្មោះសិទ្ធិប្រើប្រាស់",
+        "permission_placeholder": "ឧ. room_view",
+        "naming_help": "ប្រើអក្សរតូច និងសញ្ញាគូសក្រោម (_ )។ ឧទាហរណ៍៖ room_view, tenant_create។",
+        "description": "ការពិពណ៌នា",
+        "description_placeholder": "ពិពណ៌នាអំពីសកម្មភាពដែលសិទ្ធិនេះអនុញ្ញាតឱ្យអ្នកប្រើប្រាស់ធ្វើ។",
+        "description_help": "មិនចាំបាច់បំពេញទេ។ អតិបរមា ២៥៥ តួអក្សរ។",
+        "cancel": "បោះបង់",
+        "create_permission": "បង្កើតសិទ្ធិប្រើប្រាស់",
+        "guidelines": "ការណែនាំអំពីសិទ្ធិប្រើប្រាស់",
+        "guidelines_description": "សិទ្ធិប្រើប្រាស់កំណត់មុខងារដែល Operator អាចចូលប្រើបាននៅក្នុង Chomparoom។",
+        "naming_examples": "ឧទាហរណ៍នៃការដាក់ឈ្មោះ",
+        "room_view_description": "មើលព័ត៌មានបន្ទប់",
+        "room_create_description": "បង្កើតបន្ទប់ថ្មី",
+        "tenant_edit_description": "កែប្រែព័ត៌មានអ្នកជួល",
+        "payment_delete_description": "លុបកំណត់ត្រាការទូទាត់",
+        "warning": "ឈ្មោះសិទ្ធិប្រើប្រាស់ត្រូវតែដូចគ្នានឹងឈ្មោះដែលបានប្រើក្នុងការត្រួតពិនិត្យសិទ្ធិចូលប្រើរបស់កម្មវិធី។"
     }
 
 }

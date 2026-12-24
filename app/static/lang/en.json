@@ -810,6 +810,29 @@
         "no_date_results": "No invoices found for this date range.",
         "showing": "Showing",
         "invoice_count": "invoice record(s)"
+    },
+
+    "permissions": {
+        "create_title": "Create Permission",
+        "create_subtitle": "Add a new permission to the system.",
+        "back": "Back",
+        "information": "Permission Information",
+        "permission_name": "Permission Name",
+        "permission_placeholder": "e.g. room_view",
+        "naming_help": "Use lowercase letters and underscores. Example: room_view, tenant_create.",
+        "description": "Description",
+        "description_placeholder": "Describe what this permission allows users to do.",
+        "description_help": "Optional. Maximum 255 characters.",
+        "cancel": "Cancel",
+        "create_permission": "Create Permission",
+        "guidelines": "Permission Guidelines",
+        "guidelines_description": "Permissions control which features an Operator can access in Chomparoom.",
+        "naming_examples": "Naming Examples",
+        "room_view_description": "View room information",
+        "room_create_description": "Create new rooms",
+        "tenant_edit_description": "Edit tenant information",
+        "payment_delete_description": "Delete payment records",
+        "warning": "Permission names must match the names used in your application's authorization checks."
     }
 
 }

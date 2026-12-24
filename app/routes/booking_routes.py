@@ -2682,3 +2682,48 @@ def booking_history():
         bookings=bookings,
         search=search
     )
+
+
+# =========================
+# BOOKING HISTORY DETAILS
+# =========================
+@booking_bp.route("/history/<int:booking_id>")
+@login_required
+def booking_history_detail(booking_id):
+
+    booking = get_accessible_booking(booking_id)
+
+    room_transfers = (
+        RoomTransfer.query
+        .filter_by(booking_id=booking.booking_id)
+        .order_by(
+            RoomTransfer.transfer_date.desc(),
+            RoomTransfer.transfer_id.desc()
+        )
+        .all()
+    )
+
+    id_card_url = None
+
+    if booking.tenant and booking.tenant.id_card_front:
+        try:
+            id_card_url = get_id_card_image_url(
+                booking.tenant.id_card_front
+            )
+
+        except (BotoCoreError, ClientError, RuntimeError):
+            current_app.logger.exception(
+                "Unable to generate tenant ID card URL."
+            )
+
+            flash(
+                "Unable to load the tenant ID card image.",
+                "warning"
+            )
+
+    return render_template(
+        "bookings/detail.html",
+        booking=booking,
+        room_transfers=room_transfers,
+        id_card_url=id_card_url
+    )

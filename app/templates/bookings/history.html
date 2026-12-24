@@ -5,18 +5,22 @@
 
 <div class="container-fluid py-3">
 
+    <!-- PAGE HEADER -->
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
 
         <div>
-            <h2 class="fw-bold mb-1">Booking History</h2>
-            <p class="text-muted mb-0">
+            <h2 class="fw-bold mb-1" data-i18n="booking_history.title">
+                Booking History
+            </h2>
+            <p class="text-muted mb-0" data-i18n="booking_history.subtitle">
                 View cancelled and completed bookings.
             </p>
         </div>
 
         <a href="{{ url_for('bookings.list_bookings') }}"
            class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Back to Bookings
+            <i class="bi bi-arrow-left"></i>
+            <span data-i18n="booking_history.back">Back to Bookings</span>
         </a>
 
     </div>
@@ -33,12 +37,14 @@
                            name="search"
                            class="form-control"
                            placeholder="Search booking code, tenant or room..."
+                           data-i18n-placeholder="booking_history.search_placeholder"
                            value="{{ search }}">
                 </div>
 
                 <div class="col-md-2">
                     <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-search"></i> Search
+                        <i class="bi bi-search"></i>
+                        <span data-i18n="booking_history.search">Search</span>
                     </button>
                 </div>
 
@@ -52,7 +58,9 @@
 
         <div class="card-header bg-white py-3">
             <h5 class="fw-bold mb-0">
-                Historical Records
+                <span data-i18n="booking_history.historical_records">
+                    Historical Records
+                </span>
                 <span class="badge bg-secondary">{{ bookings|length }}</span>
             </h5>
         </div>
@@ -65,14 +73,14 @@
 
                     <thead class="table-light">
                         <tr>
-                            <th>Booking Code</th>
-                            <th>Tenant</th>
-                            <th>Room</th>
-                            <th>Start Date</th>
-                            <th>End Date</th>
-                            <th>Total Amount</th>
-                            <th>Status</th>
-                            <th class="text-center">Actions</th>
+                            <th data-i18n="booking_history.booking_code">Booking Code</th>
+                            <th data-i18n="booking_history.tenant">Tenant</th>
+                            <th data-i18n="booking_history.room">Room</th>
+                            <th data-i18n="booking_history.start_date">Start Date</th>
+                            <th data-i18n="booking_history.end_date">End Date</th>
+                            <th data-i18n="booking_history.total_amount">Total Amount</th>
+                            <th data-i18n="booking_history.status">Status</th>
+                            <th class="text-center" data-i18n="booking_history.actions">Actions</th>
                         </tr>
                     </thead>
 
@@ -99,7 +107,13 @@
                             </td>
 
                             <td>
-                                {{ booking.move_out_date.strftime('%d %B %Y') if booking.move_out_date else 'Not checked out' }}
+                                {% if booking.move_out_date %}
+                                    {{ booking.move_out_date.strftime('%d %B %Y') }}
+                                {% else %}
+                                    <span data-i18n="booking_history.not_checked_out">
+                                        Not checked out
+                                    </span>
+                                {% endif %}
                             </td>
 
                             <td class="fw-semibold">
@@ -108,15 +122,21 @@
 
                             <td>
                                 {% if booking.booking_status == "Cancelled" %}
-                                    <span class="badge bg-danger">Cancelled</span>
+                                    <span class="badge bg-danger"
+                                          data-i18n="booking_history.cancelled">
+                                        Cancelled
+                                    </span>
                                 {% else %}
-                                    <span class="badge bg-secondary">Completed</span>
+                                    <span class="badge bg-secondary"
+                                          data-i18n="booking_history.completed">
+                                        Completed
+                                    </span>
                                 {% endif %}
                             </td>
 
                             <td class="text-center">
 
-                                <a href="{{ url_for('bookings.booking_detail', booking_id=booking.booking_id) }}"
+                                <a href="{{ url_for('bookings.booking_history_detail', booking_id=booking.booking_id) }}"
                                    class="btn btn-sm btn-outline-info"
                                    title="View Details">
                                     <i class="bi bi-eye"></i>
@@ -131,7 +151,9 @@
                         <tr>
                             <td colspan="8" class="text-center py-5 text-muted">
                                 <i class="bi bi-clock-history fs-1 d-block mb-2"></i>
-                                No booking history found.
+                                <span data-i18n="booking_history.no_history">
+                                    No booking history found.
+                                </span>
                             </td>
                         </tr>
 

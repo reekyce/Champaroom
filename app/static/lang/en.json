@@ -832,7 +832,31 @@
         "room_create_description": "Create new rooms",
         "tenant_edit_description": "Edit tenant information",
         "payment_delete_description": "Delete payment records",
-        "warning": "Permission names must match the names used in your application's authorization checks."
+        "warning": "Permission names must match the names used in your application's authorization checks.",
+        "management_title": "Permission Management",
+        "management_subtitle": "Create, edit, and manage system permissions.",
+        "add_permission": "Add Permission",
+        "total_permissions": "Total Permissions",
+        "available_permissions": "Available Permissions",
+        "search_placeholder": "Search permissions...",
+        "actions": "Actions",
+        "no_description": "No description",
+        "delete_title": "Delete Permission",
+        "delete_confirmation": "Are you sure you want to delete:",
+        "delete_warning": "This will also remove this permission from all assigned operators.",
+        "delete": "Delete",
+        "no_permissions": "No Permissions Found",
+        "create_first": "Start by creating your first system permission.",
+        "edit_title": "Edit Permission",
+        "edit_subtitle": "Update the permission information.",
+        "back_to_permissions": "Back",
+        "update_information": "Update Permission Information",
+        "permission_id": "Permission ID",
+        "edit_naming_help": "Use a consistent permission key, such as",
+        "or": "or",
+        "edit_warning_title": "Changing permission names",
+        "edit_warning": "If you change this name, update any permission checks in your application that use the old name. Existing operator assignments will remain linked to this permission.",
+        "save_changes": "Save Changes"
     }
 
 }

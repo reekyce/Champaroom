@@ -16,7 +16,7 @@ from app.services.r2_storage_service import (
     get_r2_image_url,
 )
 
-from flask import current_app
+from flask import current_app, jsonify
 from flask_login import login_required, current_user
 from sqlalchemy import func
 
@@ -73,18 +73,30 @@ def index():
 # UPLOAD PROFILE PICTURE
 # ==========================================
 
-@my_profile_bp.route(
-    "/upload-picture",
-    methods=["POST"]
-)
+
+@my_profile_bp.route("/upload-picture", methods=["POST"])
 @login_required
 def upload_profile_picture():
+
+    is_ajax = (
+        request.headers.get("X-Requested-With") == "XMLHttpRequest"
+    )
+
+    def upload_response(message, success=False, image_url=None, status=400):
+        if is_ajax:
+            return jsonify({
+                "success": success,
+                "message": message,
+                "image_url": image_url
+            }), status
+
+        flash(message, "success" if success else "danger")
+        return redirect(url_for("my_profile.index"))
 
     image = request.files.get("profile_picture")
 
     if not image or not image.filename:
-        flash("Please select a profile picture.", "danger")
-        return redirect(url_for("my_profile.index"))
+        return upload_response("Please select a profile picture.")
 
     allowed_extensions = {
         "jpg": "image/jpeg",
@@ -96,23 +108,18 @@ def upload_profile_picture():
     extension = image.filename.rsplit(".", 1)[-1].lower()
 
     if extension not in allowed_extensions:
-        flash(
-            "Only JPG, JPEG, PNG, and WEBP images are allowed.",
-            "danger"
+        return upload_response(
+            "Only JPG, JPEG, PNG, and WEBP images are allowed."
         )
-        return redirect(url_for("my_profile.index"))
 
     image_data = image.read(5 * 1024 * 1024 + 1)
 
     if not image_data:
-        flash("The selected image is empty.", "danger")
-        return redirect(url_for("my_profile.index"))
+        return upload_response("The selected image is empty.")
 
     if len(image_data) > 5 * 1024 * 1024:
-        flash("Image size must not exceed 5 MB.", "danger")
-        return redirect(url_for("my_profile.index"))
+        return upload_response("Image size must not exceed 5 MB.")
 
-    # Verify actual image file signature.
     valid_signatures = {
         "jpg": image_data.startswith(b"\xff\xd8\xff"),
         "jpeg": image_data.startswith(b"\xff\xd8\xff"),
@@ -125,8 +132,7 @@ def upload_profile_picture():
     }
 
     if not valid_signatures[extension]:
-        flash("The selected file is not a valid image.", "danger")
-        return redirect(url_for("my_profile.index"))
+        return upload_response("The selected file is not a valid image.")
 
     content_type = allowed_extensions[extension]
 
@@ -137,20 +143,27 @@ def upload_profile_picture():
         f"{uuid.uuid4().hex}.{extension}"
     )
 
+    uploaded = False
+
     try:
-        # Upload new image to Cloudflare R2.
+        # 1. Upload new image to Cloudflare R2.
         upload_r2_image(
             image_data=image_data,
             object_key=new_image_key,
             content_type=content_type
         )
 
-        # Update database.
+        uploaded = True
+
+        # 2. Generate URL before updating the database.
+        image_url = get_r2_image_url(new_image_key)
+
+        # 3. Update database.
         current_user.profile_image_key = new_image_key
 
         db.session.commit()
 
-        # Delete previous image after successful database update.
+        # 4. Delete old image only after successful database update.
         if old_image_key and old_image_key != new_image_key:
             try:
                 delete_r2_image(old_image_key)
@@ -158,6 +171,18 @@ def upload_profile_picture():
                 current_app.logger.exception(
                     "Unable to delete previous profile picture."
                 )
+
+        current_app.logger.info(
+            "Profile picture uploaded successfully for user ID: %s",
+            current_user.user_id
+        )
+
+        if is_ajax:
+            return jsonify({
+                "success": True,
+                "message": "Profile picture updated successfully.",
+                "image_url": image_url
+            }), 200
 
         flash(
             "Profile picture updated successfully.",
@@ -167,21 +192,23 @@ def upload_profile_picture():
     except Exception:
         db.session.rollback()
 
-        # Clean up newly uploaded image if database update fails.
-        try:
-            delete_r2_image(new_image_key)
-        except Exception:
-            current_app.logger.exception(
-                "Unable to clean up failed profile image upload."
-            )
+        # Clean up the new image if the database update failed.
+        if uploaded:
+            try:
+                delete_r2_image(new_image_key)
+            except Exception:
+                current_app.logger.exception(
+                    "Unable to clean up failed profile image upload."
+                )
 
         current_app.logger.exception(
-            "Profile picture upload failed."
+            "Profile picture upload failed for user ID: %s",
+            current_user.user_id
         )
 
-        flash(
+        return upload_response(
             "Unable to upload your profile picture. Please try again.",
-            "danger"
+            status=500
         )
 
     return redirect(url_for("my_profile.index"))

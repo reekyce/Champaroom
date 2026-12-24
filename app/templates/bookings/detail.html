@@ -20,6 +20,12 @@
 
         <div class="booking-action-buttons d-flex flex-nowrap align-items-center gap-2">
 
+            <a href="{{ url_for('bookings.list_bookings') }}"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i>
+                <span data-i18n="booking_details.back">Back</span>
+            </a>
+
             {% if booking.booking_status == "Confirmed"
                   and not booking.is_move_in_completed
                   and not booking.move_out_date %}
@@ -71,11 +77,6 @@
                 </a>
             {% endif %}
 
-            <a href="{{ url_for('bookings.booking_history') }}"
-               class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i>
-                <span data-i18n="booking_details.back">Back</span>
-            </a>
         </div>
     </div>
 

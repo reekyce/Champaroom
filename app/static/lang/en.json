@@ -377,6 +377,50 @@
         "last_updated": "Last Updated"
     },
 
+    "edit_booking": {
+        "title": "Edit Booking",
+        "update": "Update",
+        "back_to_details": "Back",
+        "booking_information": "Booking Information",
+        "booking_code": "Booking Code",
+        "booking_status": "Booking Status",
+        "tenant": "Tenant",
+        "room": "Room",
+        "start_date": "Start Date",
+        "end_date": "End Date",
+        "notes": "Notes",
+        "cancel": "Cancel",
+        "update_booking": "Update Booking",
+        "pending": "Pending",
+        "confirmed": "Confirmed",
+        "cancelled": "Cancelled",
+        "completed": "Completed"
+    },
+
+    "move_in": {
+        "title": "Move In",
+        "subtitle": "Record the tenant's actual move-in date and initial meter readings.",
+        "back": "Back",
+        "booking_information": "Booking Information",
+        "booking_code": "Booking Code",
+        "tenant": "Tenant",
+        "room": "Room",
+        "booking_date": "Booking Date",
+        "planned_move_in_date": "Planned Move-in Date",
+        "not_specified": "Not specified",
+        "monthly_rent": "Monthly Rent",
+        "move_in_details": "Move In Details",
+        "information": "Enter the actual meter readings on the day the tenant moves in. These readings will be used to calculate utility usage.",
+        "actual_move_in_date": "Actual Move-in Date",
+        "initial_meter_readings": "Initial Meter Readings",
+        "water_meter_reading": "Water Meter Reading",
+        "water_help": "Enter the current water meter value.",
+        "electricity_meter_reading": "Electricity Meter Reading",
+        "electricity_help": "Enter the current electricity meter value.",
+        "cancel": "Cancel",
+        "confirm_move_in": "Confirm Move In"
+    },
+
     "payment": {
         "title": "Payment Management",
         "total_invoices": "Total Invoices",

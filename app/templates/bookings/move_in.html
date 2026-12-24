@@ -7,15 +7,16 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h2 class="fw-bold mb-1">Move In</h2>
-            <p class="text-muted mb-0">
+            <h2 class="fw-bold mb-1" data-i18n="move_in.title">Move In</h2>
+            <p class="text-muted mb-0" data-i18n="move_in.subtitle">
                 Record the tenant's actual move-in date and initial meter readings.
             </p>
         </div>
 
         <a href="{{ url_for('bookings.booking_detail', booking_id=booking.booking_id) }}"
            class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Back
+            <i class="bi bi-arrow-left"></i>
+            <span data-i18n="move_in.back">Back</span>
         </a>
     </div>
 
@@ -26,27 +27,29 @@
 
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white py-3">
-                    <h5 class="fw-bold mb-0">Booking Information</h5>
+                    <h5 class="fw-bold mb-0" data-i18n="move_in.booking_information">
+                        Booking Information
+                    </h5>
                 </div>
 
                 <div class="card-body">
 
                     <div class="mb-3">
-                        <small class="text-muted">Booking Code</small>
+                        <small class="text-muted" data-i18n="move_in.booking_code">Booking Code</small>
                         <div class="fw-semibold">
                             {{ booking.booking_code }}
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <small class="text-muted">Tenant</small>
+                        <small class="text-muted" data-i18n="move_in.tenant">Tenant</small>
                         <div class="fw-semibold">
                             {{ booking.tenant.full_name }}
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <small class="text-muted">Room</small>
+                        <small class="text-muted" data-i18n="move_in.room">Room</small>
                         <div class="fw-semibold">
                             {{ booking.room.room_number }}
                             {% if booking.room.room_name %}
@@ -56,21 +59,25 @@
                     </div>
 
                     <div class="mb-3">
-                        <small class="text-muted">Booking Date</small>
+                        <small class="text-muted" data-i18n="move_in.booking_date">Booking Date</small>
                         <div class="fw-semibold">
                             {{ booking.start_date.strftime('%d %b %Y') }}
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <small class="text-muted">Planned Move-in Date</small>
+                        <small class="text-muted" data-i18n="move_in.planned_move_in_date">Planned Move-in Date</small>
                         <div class="fw-semibold">
-                            {{ booking.move_in_date.strftime('%d %b %Y') if booking.move_in_date else 'Not specified' }}
+                            {% if booking.move_in_date %}
+                                {{ booking.move_in_date.strftime('%d %b %Y') }}
+                            {% else %}
+                                <span data-i18n="move_in.not_specified">Not specified</span>
+                            {% endif %}
                         </div>
                     </div>
 
                     <div>
-                        <small class="text-muted">Monthly Rent</small>
+                        <small class="text-muted" data-i18n="move_in.monthly_rent">Monthly Rent</small>
                         <div class="fw-bold text-primary fs-5">
                             ${{ "%.2f"|format(booking.monthly_rent) }}
                         </div>
@@ -89,7 +96,7 @@
                 <div class="card-header bg-white py-3">
                     <h5 class="fw-bold mb-0">
                         <i class="bi bi-box-arrow-in-right text-success"></i>
-                        Move In Details
+                        <span data-i18n="move_in.move_in_details">Move In Details</span>
                     </h5>
                 </div>
 
@@ -97,8 +104,10 @@
 
                     <div class="alert alert-info">
                         <i class="bi bi-info-circle"></i>
-                        Enter the actual meter readings on the day the tenant moves in.
-                        These readings will be used to calculate utility usage.
+                        <span data-i18n="move_in.information">
+                            Enter the actual meter readings on the day the tenant moves in.
+                            These readings will be used to calculate utility usage.
+                        </span>
                     </div>
 
                     <form method="POST"
@@ -111,7 +120,8 @@
                         <!-- ACTUAL MOVE-IN DATE -->
                         <div class="mb-4">
                             <label for="actual_move_in_date" class="form-label fw-semibold">
-                                Actual Move-in Date <span class="text-danger">*</span>
+                                <span data-i18n="move_in.actual_move_in_date">Actual Move-in Date</span>
+                                <span class="text-danger">*</span>
                             </label>
 
                             <input type="date"
@@ -126,7 +136,9 @@
 
                         <hr>
 
-                        <h6 class="fw-bold mb-3">Initial Meter Readings</h6>
+                        <h6 class="fw-bold mb-3" data-i18n="move_in.initial_meter_readings">
+                            Initial Meter Readings
+                        </h6>
 
                         <div class="row g-3">
 
@@ -134,7 +146,8 @@
                             <div class="col-md-6">
                                 <label for="move_in_water_reading"
                                        class="form-label fw-semibold">
-                                    Water Meter Reading <span class="text-danger">*</span>
+                                    <span data-i18n="move_in.water_meter_reading">Water Meter Reading</span>
+                                    <span class="text-danger">*</span>
                                 </label>
 
                                 <div class="input-group">
@@ -152,7 +165,7 @@
                                     <span class="input-group-text">m³</span>
                                 </div>
 
-                                <small class="text-muted">
+                                <small class="text-muted" data-i18n="move_in.water_help">
                                     Enter the current water meter value.
                                 </small>
                             </div>
@@ -161,7 +174,8 @@
                             <div class="col-md-6">
                                 <label for="move_in_electricity_reading"
                                        class="form-label fw-semibold">
-                                    Electricity Meter Reading <span class="text-danger">*</span>
+                                    <span data-i18n="move_in.electricity_meter_reading">Electricity Meter Reading</span>
+                                    <span class="text-danger">*</span>
                                 </label>
 
                                 <div class="input-group">
@@ -178,7 +192,7 @@
                                     <span class="input-group-text">kWh</span>
                                 </div>
 
-                                <small class="text-muted">
+                                <small class="text-muted" data-i18n="move_in.electricity_help">
                                     Enter the current electricity meter value.
                                 </small>
                             </div>
@@ -191,12 +205,12 @@
 
                             <a href="{{ url_for('bookings.booking_detail', booking_id=booking.booking_id) }}"
                                class="btn btn-light">
-                                Cancel
+                                <span data-i18n="move_in.cancel">Cancel</span>
                             </a>
 
                             <button type="submit" class="btn btn-success">
                                 <i class="bi bi-check-circle"></i>
-                                Confirm Move In
+                                <span data-i18n="move_in.confirm_move_in">Confirm Move In</span>
                             </button>
 
                         </div>

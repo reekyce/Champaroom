@@ -7,22 +7,26 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h2 class="fw-bold mb-1">Edit Booking</h2>
+            <h2 class="fw-bold mb-1" data-i18n="edit_booking.title">Edit Booking</h2>
             <p class="text-muted mb-0">
-                Update {{ booking.booking_code }}
+                <span data-i18n="edit_booking.update">Update</span>
+                {{ booking.booking_code }}
             </p>
         </div>
 
         <a href="{{ url_for('bookings.booking_detail', booking_id=booking.booking_id) }}"
            class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Back to Details
+            <i class="bi bi-arrow-left"></i>
+            <span data-i18n="edit_booking.back_to_details">Back</span>
         </a>
     </div>
 
     <div class="card border-0 shadow-sm">
 
         <div class="card-header bg-white py-3">
-            <h5 class="fw-bold mb-0">Booking Information</h5>
+            <h5 class="fw-bold mb-0" data-i18n="edit_booking.booking_information">
+                Booking Information
+            </h5>
         </div>
 
         <div class="card-body">
@@ -36,7 +40,8 @@
                 <div class="row g-3">
 
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold">
+                        <label class="form-label fw-semibold"
+                               data-i18n="edit_booking.booking_code">
                             Booking Code
                         </label>
                         <input type="text"
@@ -47,7 +52,7 @@
 
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">
-                            Booking Status *
+                            <span data-i18n="edit_booking.booking_status">Booking Status</span> *
                         </label>
 
                         <select name="booking_status"
@@ -57,7 +62,17 @@
                             {% for status in booking_statuses %}
                                 <option value="{{ status }}"
                                     {% if request.form.get('booking_status', booking.booking_status) == status %}selected{% endif %}>
-                                    {{ status }}
+                                    {% if status == "Pending" %}
+                                        {{ "Pending" }}
+                                    {% elif status == "Confirmed" %}
+                                        {{ "Confirmed" }}
+                                    {% elif status == "Cancelled" %}
+                                        {{ "Cancelled" }}
+                                    {% elif status == "Completed" %}
+                                        {{ "Completed" }}
+                                    {% else %}
+                                        {{ status }}
+                                    {% endif %}
                                 </option>
                             {% endfor %}
 
@@ -66,7 +81,7 @@
 
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">
-                            Tenant *
+                            <span data-i18n="edit_booking.tenant">Tenant</span> *
                         </label>
 
                         <select name="tenant_id" class="form-select" required>
@@ -83,7 +98,7 @@
 
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">
-                            Room *
+                            <span data-i18n="edit_booking.room">Room</span> *
                         </label>
 
                         <select name="room_id" class="form-select" required>
@@ -100,7 +115,7 @@
 
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">
-                            Start Date *
+                            <span data-i18n="edit_booking.start_date">Start Date</span> *
                         </label>
 
                         <input type="date"
@@ -112,7 +127,7 @@
 
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">
-                            End Date *
+                            <span data-i18n="edit_booking.end_date">End Date</span> *
                         </label>
 
                         <input type="date"
@@ -123,7 +138,8 @@
                     </div>
 
                     <div class="col-12">
-                        <label class="form-label fw-semibold">
+                        <label class="form-label fw-semibold"
+                               data-i18n="edit_booking.notes">
                             Notes
                         </label>
 
@@ -137,12 +153,14 @@
                 <div class="d-flex justify-content-end gap-2 mt-4">
 
                     <a href="{{ url_for('bookings.booking_detail', booking_id=booking.booking_id) }}"
-                       class="btn btn-outline-secondary">
+                       class="btn btn-outline-secondary"
+                       data-i18n="edit_booking.cancel">
                         Cancel
                     </a>
 
                     <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-save"></i> Update Booking
+                        <i class="bi bi-save"></i>
+                        <span data-i18n="edit_booking.update_booking">Update Booking</span>
                     </button>
 
                 </div>

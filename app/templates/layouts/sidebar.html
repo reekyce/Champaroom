@@ -38,14 +38,14 @@
 
         <!-- TENANTS -->
         <a href="{{ url_for('tenants.list_tenants') }}"
-           class="sidebar-link {% if request.endpoint in ['tenants.list_tenants', 'tenants.add_tenant', 'tenants.edit_tenant', 'tenants.tenant_details'] %}active{% endif %}">
+           class="sidebar-link {% if request.endpoint in ['tenants.list_tenants', 'tenants.add_tenant', 'tenants.edit_tenant', 'tenants.tenant_detail'] %}active{% endif %}">
             <i class="bi bi-people"></i>
             <span data-i18n="sidebar.tenants">Tenant Management</span>
         </a>
 
         <!-- BOOKINGS -->
         <a href="{{ url_for('bookings.list_bookings') }}"
-           class="sidebar-link {% if request.endpoint in ['bookings.list_bookings', 'bookings.add_booking', 'bookings.edit_booking', 'bookings.booking_details'] %}active{% endif %}">
+           class="sidebar-link {% if request.endpoint in ['bookings.list_bookings', 'bookings.add_booking', 'bookings.edit_booking', 'bookings.booking_detail'] %}active{% endif %}">
             <i class="bi bi-calendar-check"></i>
             <span data-i18n="sidebar.bookings">Booking Management</span>
         </a>

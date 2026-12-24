@@ -13,10 +13,11 @@
         <div>
             <h5 class="fw-bold mb-1">
                 <i class="bi bi-building-check me-2"></i>
-                Directory Approvals
+                <span data-i18n="directory_approvals.title">Directory Approvals</span>
             </h5>
 
-            <p class="text-muted small mb-0">
+            <p class="text-muted small mb-0"
+               data-i18n="directory_approvals.subtitle">
                 Review and manage operator publication requests.
             </p>
         </div>
@@ -24,7 +25,7 @@
         <a href="{{ url_for('settings.index') }}"
            class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-arrow-left me-1"></i>
-            Back
+            <span data-i18n="directory_approvals.back">Back</span>
         </a>
 
     </div>
@@ -42,10 +43,14 @@
 
         <div class="spinner-border text-primary"
              role="status">
-            <span class="visually-hidden">Loading...</span>
+            <span class="visually-hidden"
+                  data-i18n="directory_approvals.loading">
+                Loading...
+            </span>
         </div>
 
-        <p class="text-muted small mt-2 mb-0">
+        <p class="text-muted small mt-2 mb-0"
+           data-i18n="directory_approvals.loading_applications">
             Loading operator applications...
         </p>
 
@@ -58,10 +63,13 @@
 
             <h6 class="fw-bold mb-1">
                 <i class="bi bi-person-check me-2"></i>
-                Operator Approval Form
+                <span data-i18n="directory_approvals.form_title">
+                    Operator Approval Form
+                </span>
             </h6>
 
-            <small class="text-muted">
+            <small class="text-muted"
+                   data-i18n="directory_approvals.form_description">
                 Select an operator and review their directory profile.
             </small>
 
@@ -78,7 +86,9 @@
 
                     <label for="operator_id"
                            class="form-label small fw-semibold">
-                        Select Operator
+                        <span data-i18n="directory_approvals.select_operator">
+                            Select Operator
+                        </span>
                         <span class="text-danger">*</span>
                     </label>
 
@@ -87,15 +97,16 @@
                             name="operator_id"
                             required>
 
-                        <option value="">
+                        <option value=""
+                                data-i18n="directory_approvals.select_operator_placeholder">
                             Select an operator...
                         </option>
 
                     </select>
 
-                    <div class="form-text">
-                        Only operators who have enabled directory publication
-                        are eligible for review.
+                    <div class="form-text"
+                         data-i18n="directory_approvals.operator_eligibility">
+                        Only operators who have enabled directory publication are eligible for review.
                     </div>
 
                 </div>
@@ -105,7 +116,9 @@
 
                     <h6 class="fw-bold small mb-3">
                         <i class="bi bi-building me-2"></i>
-                        Business Information
+                        <span data-i18n="directory_approvals.business_information">
+                            Business Information
+                        </span>
                     </h6>
 
                     <div class="row g-3">
@@ -114,7 +127,8 @@
                         <div class="col-12 col-md-6">
 
                             <label for="business_name"
-                                   class="form-label small fw-semibold">
+                                   class="form-label small fw-semibold"
+                                   data-i18n="directory_approvals.business_name">
                                 Business Name
                             </label>
 
@@ -122,7 +136,8 @@
                                    class="form-control form-control-sm"
                                    id="business_name"
                                    readonly
-                                   placeholder="Business name">
+                                   placeholder="Business name"
+                                   data-i18n-placeholder="directory_approvals.business_name_placeholder">
 
                         </div>
 
@@ -130,7 +145,8 @@
                         <div class="col-12 col-md-6">
 
                             <label for="operator_name"
-                                   class="form-label small fw-semibold">
+                                   class="form-label small fw-semibold"
+                                   data-i18n="directory_approvals.operator_name">
                                 Operator Name
                             </label>
 
@@ -138,7 +154,8 @@
                                    class="form-control form-control-sm"
                                    id="operator_name"
                                    readonly
-                                   placeholder="Operator name">
+                                   placeholder="Operator name"
+                                   data-i18n-placeholder="directory_approvals.operator_name_placeholder">
 
                         </div>
 
@@ -146,7 +163,8 @@
                         <div class="col-12 col-md-6">
 
                             <label for="source_operator_id"
-                                   class="form-label small fw-semibold">
+                                   class="form-label small fw-semibold"
+                                   data-i18n="directory_approvals.source_operator_id">
                                 Source Operator ID
                             </label>
 
@@ -154,7 +172,8 @@
                                    class="form-control form-control-sm"
                                    id="source_operator_id"
                                    readonly
-                                   placeholder="Operator ID">
+                                   placeholder="Operator ID"
+                                   data-i18n-placeholder="directory_approvals.operator_id_placeholder">
 
                         </div>
 
@@ -162,7 +181,8 @@
                         <div class="col-12 col-md-6">
 
                             <label for="directory_status"
-                                   class="form-label small fw-semibold">
+                                   class="form-label small fw-semibold"
+                                   data-i18n="directory_approvals.submission_status">
                                 Submission Status
                             </label>
 
@@ -170,7 +190,8 @@
                                    class="form-control form-control-sm"
                                    id="directory_status"
                                    readonly
-                                   placeholder="Pending">
+                                   placeholder="Pending"
+                                   data-i18n-placeholder="directory_approvals.pending">
 
                         </div>
 
@@ -178,7 +199,8 @@
                         <div class="col-12 col-md-6">
 
                             <label for="business_phone"
-                                   class="form-label small fw-semibold">
+                                   class="form-label small fw-semibold"
+                                   data-i18n="directory_approvals.business_phone">
                                 Business Phone
                             </label>
 
@@ -186,7 +208,8 @@
                                    class="form-control form-control-sm"
                                    id="business_phone"
                                    readonly
-                                   placeholder="Not provided">
+                                   placeholder="Not provided"
+                                   data-i18n-placeholder="directory_approvals.not_provided">
 
                         </div>
 
@@ -194,7 +217,8 @@
                         <div class="col-12 col-md-6">
 
                             <label for="business_email"
-                                   class="form-label small fw-semibold">
+                                   class="form-label small fw-semibold"
+                                   data-i18n="directory_approvals.business_email">
                                 Business Email
                             </label>
 
@@ -202,7 +226,8 @@
                                    class="form-control form-control-sm"
                                    id="business_email"
                                    readonly
-                                   placeholder="Not provided">
+                                   placeholder="Not provided"
+                                   data-i18n-placeholder="directory_approvals.not_provided">
 
                         </div>
 
@@ -210,7 +235,8 @@
                         <div class="col-12">
 
                             <label for="business_location"
-                                   class="form-label small fw-semibold">
+                                   class="form-label small fw-semibold"
+                                   data-i18n="directory_approvals.business_location">
                                 Business Location
                             </label>
 
@@ -218,7 +244,8 @@
                                       id="business_location"
                                       rows="2"
                                       readonly
-                                      placeholder="Business address"></textarea>
+                                      placeholder="Business address"
+                                      data-i18n-placeholder="directory_approvals.business_address_placeholder"></textarea>
 
                         </div>
 
@@ -226,7 +253,8 @@
                         <div class="col-12">
 
                             <label for="public_description"
-                                   class="form-label small fw-semibold">
+                                   class="form-label small fw-semibold"
+                                   data-i18n="directory_approvals.public_description">
                                 Public Description
                             </label>
 
@@ -234,7 +262,8 @@
                                       id="public_description"
                                       rows="3"
                                       readonly
-                                      placeholder="Business description"></textarea>
+                                      placeholder="Business description"
+                                      data-i18n-placeholder="directory_approvals.business_description_placeholder"></textarea>
 
                         </div>
 
@@ -247,12 +276,14 @@
 
                     <h6 class="fw-bold small mb-1">
                         <i class="bi bi-shield-lock me-2"></i>
-                        Public Directory Visibility
+                        <span data-i18n="directory_approvals.public_visibility">
+                            Public Directory Visibility
+                        </span>
                     </h6>
 
-                    <p class="text-muted small mb-3">
-                        Review the visibility permissions selected by the operator.
-                        Approval must not change these permissions.
+                    <p class="text-muted small mb-3"
+                       data-i18n="directory_approvals.visibility_description">
+                        Review the visibility permissions selected by the operator. Approval must not change these permissions.
                     </p>
 
                     <div class="row g-3">
@@ -266,7 +297,8 @@
                                        disabled>
 
                                 <label class="form-check-label small"
-                                       for="phone_visible">
+                                       for="phone_visible"
+                                       data-i18n="directory_approvals.show_business_phone">
                                     Show Business Phone
                                 </label>
                             </div>
@@ -282,7 +314,8 @@
                                        disabled>
 
                                 <label class="form-check-label small"
-                                       for="email_visible">
+                                       for="email_visible"
+                                       data-i18n="directory_approvals.show_business_email">
                                     Show Business Email
                                 </label>
                             </div>
@@ -298,7 +331,8 @@
                                        disabled>
 
                                 <label class="form-check-label small"
-                                       for="show_available_rooms">
+                                       for="show_available_rooms"
+                                       data-i18n="directory_approvals.show_available_rooms">
                                     Show Available Rooms
                                 </label>
                             </div>
@@ -314,7 +348,8 @@
                                        disabled>
 
                                 <label class="form-check-label small"
-                                       for="show_occupied_rooms">
+                                       for="show_occupied_rooms"
+                                       data-i18n="directory_approvals.show_occupied_rooms">
                                     Show Occupied Rooms
                                 </label>
                             </div>
@@ -330,11 +365,14 @@
 
                     <h6 class="fw-bold small mb-3">
                         <i class="bi bi-clipboard-check me-2"></i>
-                        Approval Decision
+                        <span data-i18n="directory_approvals.approval_decision">
+                            Approval Decision
+                        </span>
                     </h6>
 
                     <label for="reason"
-                           class="form-label small fw-semibold">
+                           class="form-label small fw-semibold"
+                           data-i18n="directory_approvals.review_notes">
                         Review Notes / Reason
                     </label>
 
@@ -343,9 +381,11 @@
                               name="reason"
                               rows="3"
                               maxlength="2000"
-                              placeholder="Enter approval or rejection reason..."></textarea>
+                              placeholder="Enter approval or rejection reason..."
+                              data-i18n-placeholder="directory_approvals.reason_placeholder"></textarea>
 
-                    <div class="form-text">
+                    <div class="form-text"
+                         data-i18n="directory_approvals.rejection_reason_required">
                         A reason is required when rejecting an application.
                     </div>
 
@@ -359,7 +399,7 @@
                             id="resetButton">
 
                         <i class="bi bi-arrow-counterclockwise me-1"></i>
-                        Reset
+                        <span data-i18n="directory_approvals.reset">Reset</span>
 
                     </button>
 
@@ -369,7 +409,7 @@
                             disabled>
 
                         <i class="bi bi-x-circle me-1"></i>
-                        Reject
+                        <span data-i18n="directory_approvals.reject">Reject</span>
 
                     </button>
 
@@ -379,7 +419,7 @@
                             disabled>
 
                         <i class="bi bi-check-circle me-1"></i>
-                        Approve
+                        <span data-i18n="directory_approvals.approve">Approve</span>
 
                     </button>
 

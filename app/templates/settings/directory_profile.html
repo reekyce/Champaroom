@@ -15,9 +15,10 @@
         <div>
             <h4 class="fw-bold mb-1">
                 <i class="bi bi-building me-2"></i>
-                Directory Profile
+                <span data-i18n="directory_profile.title">Directory Profile</span>
             </h4>
-            <p class="text-muted small mb-0">
+            <p class="text-muted small mb-0"
+               data-i18n="directory_profile.subtitle">
                 Manage how your rental business appears in the public directory.
             </p>
         </div>
@@ -25,16 +26,13 @@
         <a href="{{ url_for('settings.index') }}"
            class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-arrow-left me-1"></i>
-            Back
+            <span data-i18n="directory_profile.back">Back</span>
         </a>
     </div>
 
     <div class="row g-4">
 
-        <!-- ================================= -->
         <!-- LEFT: DIRECTORY PROFILE FORM -->
-        <!-- ================================= -->
-
         <div class="col-12 col-lg-6">
 
             <form id="directoryProfileForm"
@@ -57,10 +55,12 @@
                             </div>
 
                             <div>
-                                <h6 class="fw-bold mb-1">
+                                <h6 class="fw-bold mb-1"
+                                    data-i18n="directory_profile.public_listing">
                                     Public Directory Listing
                                 </h6>
-                                <p class="text-muted small mb-0">
+                                <p class="text-muted small mb-0"
+                                   data-i18n="directory_profile.public_listing_description">
                                     Allow your business to appear in Champarentalroom.
                                 </p>
                             </div>
@@ -77,12 +77,14 @@
                             >
 
                             <label class="form-check-label fw-semibold"
-                                   for="directory_enabled">
+                                   for="directory_enabled"
+                                   data-i18n="directory_profile.enable_listing">
                                 Enable public business listing
                             </label>
                         </div>
 
-                        <small class="text-muted d-block mt-2">
+                        <small class="text-muted d-block mt-2"
+                               data-i18n="directory_profile.private_notice">
                             Your business will remain private until you enable this option.
                         </small>
 
@@ -95,10 +97,13 @@
 
                         <h6 class="fw-bold mb-1">
                             <i class="bi bi-door-open me-2"></i>
-                            Public Room Visibility
+                            <span data-i18n="directory_profile.room_visibility">
+                                Public Room Visibility
+                            </span>
                         </h6>
 
-                        <p class="text-muted small mb-4">
+                        <p class="text-muted small mb-4"
+                           data-i18n="directory_profile.room_visibility_description">
                             Choose which room information visitors can see in Champarentalroom.
                         </p>
 
@@ -114,11 +119,13 @@
                             >
 
                             <label class="form-check-label fw-semibold"
-                                for="show_available_rooms">
+                                   for="show_available_rooms"
+                                   data-i18n="directory_profile.show_available_rooms">
                                 Show available rooms
                             </label>
 
-                            <small class="text-muted d-block">
+                            <small class="text-muted d-block"
+                                   data-i18n="directory_profile.available_rooms_description">
                                 Display rooms that are available for rent.
                             </small>
                         </div>
@@ -135,11 +142,13 @@
                             >
 
                             <label class="form-check-label fw-semibold"
-                                for="show_occupied_rooms">
+                                   for="show_occupied_rooms"
+                                   data-i18n="directory_profile.show_occupied_rooms">
                                 Show occupied rooms
                             </label>
 
-                            <small class="text-muted d-block">
+                            <small class="text-muted d-block"
+                                   data-i18n="directory_profile.occupied_rooms_description">
                                 Display rooms that are currently occupied.
                             </small>
                         </div>
@@ -147,17 +156,19 @@
                     </div>
                 </div>
 
-
                 <!-- Contact Privacy -->
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-body p-4">
 
                         <h6 class="fw-bold mb-1">
                             <i class="bi bi-shield-lock me-2"></i>
-                            Contact Privacy
+                            <span data-i18n="directory_profile.contact_privacy">
+                                Contact Privacy
+                            </span>
                         </h6>
 
-                        <p class="text-muted small mb-4">
+                        <p class="text-muted small mb-4"
+                           data-i18n="directory_profile.contact_privacy_description">
                             Choose which contact information visitors can see.
                         </p>
 
@@ -172,7 +183,8 @@
                             >
 
                             <label class="form-check-label"
-                                   for="phone_visible">
+                                   for="phone_visible"
+                                   data-i18n="directory_profile.show_phone">
                                 Show business phone number
                             </label>
                         </div>
@@ -188,7 +200,8 @@
                             >
 
                             <label class="form-check-label"
-                                   for="email_visible">
+                                   for="email_visible"
+                                   data-i18n="directory_profile.show_email">
                                 Show business email address
                             </label>
                         </div>
@@ -202,10 +215,13 @@
 
                         <h6 class="fw-bold mb-1">
                             <i class="bi bi-card-text me-2"></i>
-                            Business Description
+                            <span data-i18n="directory_profile.business_description">
+                                Business Description
+                            </span>
                         </h6>
 
-                        <p class="text-muted small mb-3">
+                        <p class="text-muted small mb-3"
+                           data-i18n="directory_profile.business_description_help">
                             Introduce your rental business to potential customers.
                         </p>
 
@@ -216,10 +232,12 @@
                             rows="5"
                             maxlength="10000"
                             placeholder="Write something about your rental business..."
+                            data-i18n-placeholder="directory_profile.description_placeholder"
                         >{{ preference.public_description or '' }}</textarea>
 
                         <div class="d-flex justify-content-between mt-2">
-                            <small class="text-muted">
+                            <small class="text-muted"
+                                   data-i18n="directory_profile.maximum_characters">
                                 Maximum 10,000 characters.
                             </small>
 
@@ -235,14 +253,17 @@
                 <div class="d-flex justify-content-end gap-2 mb-4">
 
                     <button type="reset"
-                            class="btn btn-outline-secondary">
+                            class="btn btn-outline-secondary"
+                            data-i18n="directory_profile.reset">
                         Reset
                     </button>
 
                     <button type="submit"
                             class="btn btn-primary">
                         <i class="bi bi-check-circle me-1"></i>
-                        Save Settings
+                        <span data-i18n="directory_profile.save_settings">
+                            Save Settings
+                        </span>
                     </button>
 
                 </div>
@@ -251,10 +272,7 @@
 
         </div>
 
-        <!-- ================================= -->
         <!-- RIGHT: PUBLIC DIRECTORY PREVIEW -->
-        <!-- ================================= -->
-
         <div class="col-12 col-lg-6">
 
             <div class="card border-0 shadow-sm h-100">
@@ -267,16 +285,20 @@
                         <div>
                             <h6 class="fw-bold mb-1">
                                 <i class="bi bi-eye me-2"></i>
-                                Public Directory Preview
+                                <span data-i18n="directory_profile.preview_title">
+                                    Public Directory Preview
+                                </span>
                             </h6>
 
-                            <p class="text-muted small mb-0">
+                            <p class="text-muted small mb-0"
+                               data-i18n="directory_profile.preview_description">
                                 Preview how your business information will appear.
                             </p>
                         </div>
 
                         <span id="previewStatus"
-                              class="badge rounded-pill bg-secondary">
+                              class="badge rounded-pill bg-secondary"
+                              data-i18n="directory_profile.private">
                             Private
                         </span>
 
@@ -306,7 +328,7 @@
                                 >
 
                                 <div class="directory-preview-logo-fallback"
-                                    style="display: none;">
+                                     style="display: none;">
                                     <i class="bi bi-building"></i>
                                 </div>
 
@@ -348,7 +370,8 @@
                     <!-- Description -->
                     <div class="mb-4">
 
-                        <h6 class="fw-bold mb-2">
+                        <h6 class="fw-bold mb-2"
+                            data-i18n="directory_profile.business_description">
                             Business Description
                         </h6>
 
@@ -365,7 +388,8 @@
                     <!-- Contact Information -->
                     <div>
 
-                        <h6 class="fw-bold mb-3">
+                        <h6 class="fw-bold mb-3"
+                            data-i18n="directory_profile.contact_information">
                             Contact Information
                         </h6>
 
@@ -378,7 +402,8 @@
                             </div>
 
                             <div>
-                                <small class="text-muted d-block">
+                                <small class="text-muted d-block"
+                                       data-i18n="directory_profile.business_phone">
                                     Business Phone
                                 </small>
 
@@ -399,7 +424,8 @@
                             </div>
 
                             <div>
-                                <small class="text-muted d-block">
+                                <small class="text-muted d-block"
+                                       data-i18n="directory_profile.business_email">
                                     Business Email
                                 </small>
 
@@ -418,7 +444,9 @@
                     <!-- Preview Notice -->
                     <div class="alert alert-info border-0 small mb-0">
                         <i class="bi bi-info-circle me-1"></i>
-                        This is a preview. Your business will only appear publicly after enabling the listing and receiving approval from Champarentalroom.
+                        <span data-i18n="directory_profile.preview_notice">
+                            This is a preview. Your business will only appear publicly after enabling the listing and receiving approval from Champarentalroom.
+                        </span>
                     </div>
 
                 </div>
@@ -431,10 +459,7 @@
 
 </div>
 
-<!-- ================================= -->
 <!-- LIVE PREVIEW SCRIPT -->
-<!-- ================================= -->
-
 <script src="{{ url_for('static', filename='js/directory_profile.js') }}"></script>
 
 {% endblock %}

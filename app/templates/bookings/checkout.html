@@ -5,10 +5,11 @@
 
 <div class="container-fluid py-4">
 
+    <!-- PAGE HEADER -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h3 class="mb-1">Room Checkout</h3>
-            <p class="text-muted mb-0">
+            <h3 class="mb-1" data-i18n="checkout.title">Room Checkout</h3>
+            <p class="text-muted mb-0" data-i18n="checkout.subtitle">
                 Record the tenant's final meter readings.
             </p>
         </div>
@@ -16,7 +17,7 @@
         <a href="{{ url_for('bookings.booking_detail', booking_id=booking.booking_id) }}"
            class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left"></i>
-            Back to Booking
+            <span data-i18n="checkout.back">Back to Booking</span>
         </a>
     </div>
 
@@ -28,27 +29,29 @@
             <div class="card shadow-sm border-0">
 
                 <div class="card-header bg-white py-3">
-                    <h5 class="mb-0 fw-bold">Booking Information</h5>
+                    <h5 class="mb-0 fw-bold" data-i18n="checkout.booking_information">
+                        Booking Information
+                    </h5>
                 </div>
 
                 <div class="card-body">
 
                     <div class="mb-3">
-                        <small class="text-muted">Booking Code</small>
+                        <small class="text-muted" data-i18n="checkout.booking_code">Booking Code</small>
                         <div class="fw-semibold">
                             {{ booking.booking_code }}
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <small class="text-muted">Tenant</small>
+                        <small class="text-muted" data-i18n="checkout.tenant">Tenant</small>
                         <div class="fw-semibold">
                             {{ booking.tenant.full_name }}
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <small class="text-muted">Room</small>
+                        <small class="text-muted" data-i18n="checkout.room">Room</small>
                         <div class="fw-semibold">
                             {{ booking.room.room_number }}
                             {% if booking.room.room_name %}
@@ -58,14 +61,20 @@
                     </div>
 
                     <div class="mb-3">
-                        <small class="text-muted">Actual Move-in Date</small>
+                        <small class="text-muted" data-i18n="checkout.actual_move_in">
+                            Actual Move-in Date
+                        </small>
                         <div class="fw-semibold">
-                            {{ booking.actual_move_in_date.strftime('%d %b %Y') if booking.actual_move_in_date else 'Not recorded' }}
+                            {% if booking.actual_move_in_date %}
+                                {{ booking.actual_move_in_date.strftime('%d %b %Y') }}
+                            {% else %}
+                                <span data-i18n="checkout.not_recorded">Not recorded</span>
+                            {% endif %}
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <small class="text-muted">Monthly Rent</small>
+                        <small class="text-muted" data-i18n="checkout.monthly_rent">Monthly Rent</small>
                         <div class="fw-bold text-primary">
                             ${{ "%.2f"|format(booking.monthly_rent) }}
                         </div>
@@ -73,17 +82,19 @@
 
                     <hr>
 
-                    <h6 class="fw-bold mb-3">Initial Meter Readings</h6>
+                    <h6 class="fw-bold mb-3" data-i18n="checkout.initial_readings">
+                        Initial Meter Readings
+                    </h6>
 
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Water</span>
+                        <span class="text-muted" data-i18n="checkout.water">Water</span>
                         <strong>
                             {{ booking.move_in_water_reading }} m³
                         </strong>
                     </div>
 
                     <div class="d-flex justify-content-between">
-                        <span class="text-muted">Electricity</span>
+                        <span class="text-muted" data-i18n="checkout.electricity">Electricity</span>
                         <strong>
                             {{ booking.move_in_electricity_reading }} kWh
                         </strong>
@@ -100,14 +111,18 @@
             <div class="card shadow-sm border-0">
 
                 <div class="card-header bg-white py-3">
-                    <h5 class="mb-0 fw-bold">Checkout Details</h5>
+                    <h5 class="mb-0 fw-bold" data-i18n="checkout.checkout_details">
+                        Checkout Details
+                    </h5>
                 </div>
 
                 <div class="card-body">
 
                     <div class="alert alert-info">
                         <i class="bi bi-info-circle"></i>
-                        Enter the final meter readings taken when the tenant moves out.
+                        <span data-i18n="checkout.information">
+                            Enter the final meter readings taken when the tenant moves out.
+                        </span>
                     </div>
 
                     <form method="POST"
@@ -120,7 +135,7 @@
                         <!-- CHECKOUT DATE -->
                         <div class="mb-3">
                             <label for="move_out_date" class="form-label fw-semibold">
-                                Actual Checkout Date
+                                <span data-i18n="checkout.checkout_date">Actual Checkout Date</span>
                                 <span class="text-danger">*</span>
                             </label>
 
@@ -137,7 +152,9 @@
                         <div class="mb-3">
                             <label for="final_water_reading"
                                    class="form-label fw-semibold">
-                                Final Water Meter Reading
+                                <span data-i18n="checkout.final_water_reading">
+                                    Final Water Meter Reading
+                                </span>
                                 <span class="text-danger">*</span>
                             </label>
 
@@ -160,7 +177,9 @@
                         <div class="mb-3">
                             <label for="final_electricity_reading"
                                    class="form-label fw-semibold">
-                                Final Electricity Meter Reading
+                                <span data-i18n="checkout.final_electricity_reading">
+                                    Final Electricity Meter Reading
+                                </span>
                                 <span class="text-danger">*</span>
                             </label>
 
@@ -181,7 +200,8 @@
 
                         <!-- NOTES -->
                         <div class="mb-3">
-                            <label for="notes" class="form-label fw-semibold">
+                            <label for="notes" class="form-label fw-semibold"
+                                   data-i18n="checkout.notes">
                                 Checkout Notes
                             </label>
 
@@ -189,26 +209,34 @@
                                       id="notes"
                                       name="notes"
                                       rows="3"
-                                      placeholder="Optional notes...">{{ request.form.get('notes', '') }}</textarea>
+                                      placeholder="Optional notes..."
+                                      data-i18n-placeholder="checkout.notes_placeholder">{{ request.form.get('notes', '') }}</textarea>
                         </div>
 
+                        <!-- WARNING -->
                         <div class="alert alert-warning">
                             <i class="bi bi-exclamation-triangle"></i>
-                            Please check the final meter readings carefully.
-                            Confirming checkout will complete the booking,
-                            deactivate the tenant, and release the room.
+                            <span data-i18n="checkout.confirmation_warning">
+                                Please check the final meter readings carefully.
+                                Confirming checkout will complete the booking,
+                                deactivate the tenant, and release the room.
+                            </span>
                         </div>
 
+                        <!-- ACTIONS -->
                         <div class="d-flex justify-content-end gap-2">
 
                             <a href="{{ url_for('bookings.booking_detail', booking_id=booking.booking_id) }}"
-                               class="btn btn-light">
+                               class="btn btn-light"
+                               data-i18n="checkout.cancel">
                                 Cancel
                             </a>
 
                             <button type="submit" class="btn btn-danger">
                                 <i class="bi bi-check-circle"></i>
-                                Confirm Checkout
+                                <span data-i18n="checkout.confirm_checkout">
+                                    Confirm Checkout
+                                </span>
                             </button>
 
                         </div>

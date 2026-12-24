@@ -1,6 +1,8 @@
 
 {% extends "base.html" %}
 
+{% block title %}Change Room{% endblock %}
+
 {% block content %}
 
 <div class="container-fluid py-3">
@@ -8,15 +10,16 @@
     <!-- PAGE HEADER -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h2 class="fw-bold mb-1">Change Room</h2>
-            <p class="text-muted mb-0">
+            <h2 class="fw-bold mb-1" data-i18n="change_room.title">Change Room</h2>
+            <p class="text-muted mb-0" data-i18n="change_room.subtitle">
                 Transfer an active tenant to another room.
             </p>
         </div>
 
         <a href="{{ url_for('bookings.booking_detail', booking_id=booking.booking_id) }}"
            class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Back
+            <i class="bi bi-arrow-left"></i>
+            <span data-i18n="change_room.back">Back</span>
         </a>
     </div>
 
@@ -28,7 +31,9 @@
             <div class="card border-0 shadow-sm">
 
                 <div class="card-header bg-white py-3">
-                    <h5 class="fw-bold mb-0">Current Booking Information</h5>
+                    <h5 class="fw-bold mb-0" data-i18n="change_room.current_booking">
+                        Current Booking Information
+                    </h5>
                 </div>
 
                 <div class="card-body">
@@ -36,21 +41,17 @@
                     <div class="row row-cols-2 g-3">
 
                         <div class="mb-3">
-                            <small class="text-muted">Booking Code</small>
-                            <div class="fw-semibold">
-                                {{ booking.booking_code }}
-                            </div>
+                            <small class="text-muted" data-i18n="change_room.booking_code">Booking Code</small>
+                            <div class="fw-semibold">{{ booking.booking_code }}</div>
                         </div>
 
                         <div class="mb-3">
-                            <small class="text-muted">Tenant</small>
-                            <div class="fw-semibold">
-                                {{ booking.tenant.full_name }}
-                            </div>
+                            <small class="text-muted" data-i18n="change_room.tenant">Tenant</small>
+                            <div class="fw-semibold">{{ booking.tenant.full_name }}</div>
                         </div>
 
                         <div class="mb-3">
-                            <small class="text-muted">Current Room</small>
+                            <small class="text-muted" data-i18n="change_room.current_room">Current Room</small>
                             <div class="fw-semibold">
                                 {{ old_room.room_number }}
                                 {% if old_room.room_name %}
@@ -60,14 +61,14 @@
                         </div>
 
                         <div class="mb-3">
-                            <small class="text-muted">Current Monthly Rent</small>
+                            <small class="text-muted" data-i18n="change_room.current_monthly_rent">Current Monthly Rent</small>
                             <div class="fw-bold text-primary fs-5">
                                 ${{ "%.2f"|format(booking.monthly_rent) }}
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <small class="text-muted">Actual Move-in Date</small>
+                            <small class="text-muted" data-i18n="change_room.actual_move_in">Actual Move-in Date</small>
                             <div class="fw-semibold">
                                 {{ booking.actual_move_in_date.strftime('%d %b %Y') }}
                             </div>
@@ -75,23 +76,23 @@
 
                     </div>
 
-
-
                     <hr>
 
-                    <h6 class="fw-bold mb-3">Current Room Meter Readings</h6>
+                    <h6 class="fw-bold mb-3" data-i18n="change_room.current_meter_readings">
+                        Current Room Meter Readings
+                    </h6>
 
                     <div class="row g-3">
 
                         <div class="col-6">
-                            <small class="text-muted">Water</small>
+                            <small class="text-muted" data-i18n="change_room.water">Water</small>
                             <div class="fw-semibold">
                                 {{ "%.3f"|format(old_room.water_meter_reading or 0) }} m³
                             </div>
                         </div>
 
                         <div class="col-6">
-                            <small class="text-muted">Electricity</small>
+                            <small class="text-muted" data-i18n="change_room.electricity">Electricity</small>
                             <div class="fw-semibold">
                                 {{ "%.3f"|format(old_room.electricity_meter_reading or 0) }} kWh
                             </div>
@@ -102,11 +103,13 @@
                 </div>
             </div>
 
-            <!-- TRANSFER INFORMATION -->
+            <!-- RENT ADJUSTMENT -->
             <div class="card border-0 shadow-sm mt-4">
 
                 <div class="card-header bg-white py-3">
-                    <h5 class="fw-bold mb-0">Rent Adjustment</h5>
+                    <h5 class="fw-bold mb-0" data-i18n="change_room.rent_adjustment">
+                        Rent Adjustment
+                    </h5>
                 </div>
 
                 <div class="card-body">
@@ -114,14 +117,18 @@
                     <div class="alert alert-info mb-0">
                         <i class="bi bi-info-circle"></i>
 
-                        If the new room has a higher monthly rent,
-                        the positive difference will be added once
-                        to the first invoice after transfer.
+                        <span data-i18n="change_room.rent_adjustment_higher">
+                            If the new room has a higher monthly rent,
+                            the positive difference will be added once
+                            to the first invoice after transfer.
+                        </span>
 
                         <br><br>
 
-                        If the new room is cheaper, no negative
-                        adjustment or refund will be generated.
+                        <span data-i18n="change_room.rent_adjustment_lower">
+                            If the new room is cheaper, no negative
+                            adjustment or refund will be generated.
+                        </span>
                     </div>
 
                 </div>
@@ -137,7 +144,7 @@
                 <div class="card-header bg-white py-3">
                     <h5 class="fw-bold mb-0">
                         <i class="bi bi-arrow-left-right text-primary"></i>
-                        Room Transfer Details
+                        <span data-i18n="change_room.transfer_details">Room Transfer Details</span>
                     </h5>
                 </div>
 
@@ -146,11 +153,13 @@
                     <div class="alert alert-warning">
                         <i class="bi bi-exclamation-triangle"></i>
 
-                        Enter the final meter readings of the current room
-                        on the transfer date.
+                        <span data-i18n="change_room.meter_warning">
+                            Enter the final meter readings of the current room
+                            on the transfer date.
 
-                        The new room's opening readings will be retrieved
-                        automatically from its saved meter readings.
+                            The new room's opening readings will be retrieved
+                            automatically from its saved meter readings.
+                        </span>
                     </div>
 
                     <form method="POST"
@@ -165,7 +174,8 @@
 
                             <label for="transfer_date"
                                    class="form-label fw-semibold">
-                                Transfer Date <span class="text-danger">*</span>
+                                <span data-i18n="change_room.transfer_date">Transfer Date</span>
+                                <span class="text-danger">*</span>
                             </label>
 
                             <input type="date"
@@ -177,7 +187,7 @@
                                    max="{{ date.today().isoformat() if date is defined else '' }}"
                                    required>
 
-                            <small class="text-muted">
+                            <small class="text-muted" data-i18n="change_room.transfer_date_help">
                                 Select the actual date the tenant changes rooms.
                             </small>
 
@@ -186,13 +196,16 @@
                         <hr>
 
                         <!-- NEW ROOM -->
-                        <h6 class="fw-bold mb-3">New Room Information</h6>
+                        <h6 class="fw-bold mb-3" data-i18n="change_room.new_room_information">
+                            New Room Information
+                        </h6>
 
                         <div class="mb-3">
 
                             <label for="new_room_id"
                                    class="form-label fw-semibold">
-                                Select New Room <span class="text-danger">*</span>
+                                <span data-i18n="change_room.select_new_room">Select New Room</span>
+                                <span class="text-danger">*</span>
                             </label>
 
                             <select class="form-select"
@@ -200,7 +213,9 @@
                                     name="new_room_id"
                                     required>
 
-                                <option value="">-- Select Available Room --</option>
+                                <option value="" data-i18n="change_room.select_available_room">
+                                    -- Select Available Room --
+                                </option>
 
                                 {% for room in available_rooms %}
 
@@ -225,7 +240,7 @@
                             </select>
 
                             {% if not available_rooms %}
-                                <small class="text-danger">
+                                <small class="text-danger" data-i18n="change_room.no_available_rooms">
                                     No available rooms found.
                                 </small>
                             {% endif %}
@@ -235,39 +250,37 @@
                         <!-- NEW ROOM DETAILS -->
                         <div class="border rounded p-3 mb-4 bg-light">
 
-                            <h6 class="fw-bold mb-3">
+                            <h6 class="fw-bold mb-3" data-i18n="change_room.new_room_details">
                                 New Room Details
                             </h6>
 
                             <div class="row g-3">
 
                                 <div class="col-md-4">
-                                    <small class="text-muted">Monthly Rent</small>
-                                    <div class="fw-bold text-primary"
-                                         id="new_room_rent">
-                                        --
-                                    </div>
+                                    <small class="text-muted" data-i18n="change_room.monthly_rent">
+                                        Monthly Rent
+                                    </small>
+                                    <div class="fw-bold text-primary" id="new_room_rent">--</div>
                                 </div>
 
                                 <div class="col-md-4">
-                                    <small class="text-muted">Opening Water Reading</small>
-                                    <div class="fw-semibold"
-                                         id="new_room_water">
-                                        -- m³
-                                    </div>
+                                    <small class="text-muted" data-i18n="change_room.opening_water">
+                                        Opening Water Reading
+                                    </small>
+                                    <div class="fw-semibold" id="new_room_water">-- m³</div>
                                 </div>
 
                                 <div class="col-md-4">
-                                    <small class="text-muted">Opening Electricity Reading</small>
-                                    <div class="fw-semibold"
-                                         id="new_room_electricity">
-                                        -- kWh
-                                    </div>
+                                    <small class="text-muted" data-i18n="change_room.opening_electricity">
+                                        Opening Electricity Reading
+                                    </small>
+                                    <div class="fw-semibold" id="new_room_electricity">-- kWh</div>
                                 </div>
 
                             </div>
 
-                            <small class="text-muted d-block mt-3">
+                            <small class="text-muted d-block mt-3"
+                                   data-i18n="change_room.opening_readings_help">
                                 These readings are automatically retrieved
                                 from the selected room. You do not need
                                 to enter them manually.
@@ -278,7 +291,9 @@
                         <hr>
 
                         <!-- OLD ROOM FINAL READINGS -->
-                        <h6 class="fw-bold mb-3">Current Room Final Meter Readings</h6>
+                        <h6 class="fw-bold mb-3" data-i18n="change_room.final_meter_readings">
+                            Current Room Final Meter Readings
+                        </h6>
 
                         <div class="row g-3">
 
@@ -287,7 +302,7 @@
 
                                 <label for="closing_water"
                                        class="form-label fw-semibold">
-                                    Final Water Reading
+                                    <span data-i18n="change_room.final_water">Final Water Reading</span>
                                     <span class="text-danger">*</span>
                                 </label>
 
@@ -307,7 +322,7 @@
 
                                 </div>
 
-                                <small class="text-muted">
+                                <small class="text-muted" data-i18n="change_room.final_water_help">
                                     Final reading of the old room.
                                 </small>
 
@@ -318,7 +333,7 @@
 
                                 <label for="closing_electric"
                                        class="form-label fw-semibold">
-                                    Final Electricity Reading
+                                    <span data-i18n="change_room.final_electricity">Final Electricity Reading</span>
                                     <span class="text-danger">*</span>
                                 </label>
 
@@ -338,7 +353,7 @@
 
                                 </div>
 
-                                <small class="text-muted">
+                                <small class="text-muted" data-i18n="change_room.final_electricity_help">
                                     Final reading of the old room.
                                 </small>
 
@@ -352,7 +367,8 @@
                         <div class="mb-4">
 
                             <label for="notes"
-                                   class="form-label fw-semibold">
+                                   class="form-label fw-semibold"
+                                   data-i18n="change_room.notes">
                                 Notes
                             </label>
 
@@ -360,7 +376,8 @@
                                       id="notes"
                                       name="notes"
                                       rows="3"
-                                      placeholder="Optional transfer notes">{{ request.form.get('notes', '') }}</textarea>
+                                      placeholder="Optional transfer notes"
+                                      data-i18n-placeholder="change_room.notes_placeholder">{{ request.form.get('notes', '') }}</textarea>
 
                         </div>
 
@@ -368,23 +385,31 @@
                         <div class="d-flex justify-content-end gap-2">
 
                             <a href="{{ url_for('bookings.booking_detail', booking_id=booking.booking_id) }}"
-                               class="btn btn-light">
+                               class="btn btn-light"
+                               data-i18n="change_room.cancel">
                                 Cancel
                             </a>
 
                             <button type="submit"
                                     class="btn btn-primary"
                                     {% if not available_rooms %}disabled{% endif %}
-                                    onclick="return confirm('Are you sure you want to transfer this tenant to the selected room?');">
+                                    onclick="return confirm(document.getElementById('roomTransferConfirmText').textContent.trim());">
 
                                 <i class="bi bi-arrow-left-right"></i>
-                                Confirm Room Transfer
+                                <span data-i18n="change_room.confirm_transfer">Confirm Room Transfer</span>
 
                             </button>
 
                         </div>
 
                     </form>
+
+                    <!-- TRANSLATED CONFIRMATION TEXT -->
+                    <span id="roomTransferConfirmText"
+                          class="d-none"
+                          data-i18n="change_room.confirm_message">
+                        Are you sure you want to transfer this tenant to the selected room?
+                    </span>
 
                 </div>
             </div>
@@ -395,42 +420,6 @@
 
 </div>
 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    const roomSelect = document.getElementById("new_room_id");
-
-    const rentDisplay = document.getElementById("new_room_rent");
-    const waterDisplay = document.getElementById("new_room_water");
-    const electricityDisplay = document.getElementById("new_room_electricity");
-
-    function updateRoomDetails() {
-
-        const selectedOption = roomSelect.options[roomSelect.selectedIndex];
-
-        if (!selectedOption || !selectedOption.value) {
-
-            rentDisplay.textContent = "--";
-            waterDisplay.textContent = "-- m³";
-            electricityDisplay.textContent = "-- kWh";
-
-            return;
-        }
-
-        const rent = parseFloat(selectedOption.dataset.rent || 0);
-        const water = parseFloat(selectedOption.dataset.water || 0);
-        const electricity = parseFloat(selectedOption.dataset.electricity || 0);
-
-        rentDisplay.textContent = "$" + rent.toFixed(2);
-        waterDisplay.textContent = water.toFixed(3) + " m³";
-        electricityDisplay.textContent = electricity.toFixed(3) + " kWh";
-    }
-
-    roomSelect.addEventListener("change", updateRoomDetails);
-
-    updateRoomDetails();
-
-});
-</script>
+<script src="{{ url_for('static', filename='js/change_room.js') }}"></script>
 
 {% endblock %}

@@ -102,6 +102,11 @@ class Config:
     CHAMPARENTALROOM_API_SECRET = os.getenv(
         "CHAMPARENTALROOM_API_SECRET"
     )
+    
+    # Trusted reverse proxy count (Render).
+    TRUSTED_PROXY_COUNT = int(
+        os.getenv("TRUSTED_PROXY_COUNT", "1")
+    )
 
     # =================================================
     # SQLALCHEMY SETTINGS

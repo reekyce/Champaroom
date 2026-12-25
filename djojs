@@ -1,0 +1,46 @@
+[33mcommit 2cbf1e1c396caa834f2eef0b54392ba1277fb60a[m
+Author: CHHORNDARA <chhornsovandara.17@gmail.com>
+Date:   Sat Dec 12 15:12:12 2026 +0700
+
+    Update mifration PostgreSQL
+
+ app/routes/dashboard_routes.py                     | 319 [32m+++++++[m[31m------[m
+ app/routes/settings_routes.py                      | 499 [32m+++++++++++++++[m[31m------[m
+ config.py                                          |  12 [32m+[m[31m-[m
+ create_admin.py                                    |  74 [32m+++[m
+ ...f96f072_add_invoice_template_design_settings.py |  29 [32m+[m[31m-[m
+ ...558097_update_payment_transaction_ownership_.py |  62 [32m++[m[31m-[m
+ .../26cdfb13765d_add_permission_management.py      |  50 [32m++[m[31m-[m
+ .../295a0a04a48b_create_invoice_sequence_table.py  |  10 [32m+[m[31m-[m
+ ...bc8cbe_add_room_water_and_electricity_meter_.py |   8 [32m+[m[31m-[m
+ .../331561b332ee_add_payment_transaction_model.py  | 329 [32m+++++++[m[31m-------[m
+ ...41be625dd_add_booking_deposit_and_fee_fields.py |   6 [32m+[m[31m-[m
+ ...625dd_add_booking_deposit_and_fee_fields.py.bak | 143 [32m++++++[m
+ ...ddc06_add_early_checkout_policy_snapshot_to_.py |  41 [32m+[m[31m-[m
+ ...473_add_move_in_meter_readings_and_checkout_.py |   9 [32m+[m[31m-[m
+ ...dd90_replace_emergency_contact_with_id_card_.py |  31 [32m+[m[31m-[m
+ .../versions/55ccba766f52_create_rooms_table.py    |  50 [32m++[m[31m-[m
+ .../5ab3ab8e02e9_create_utility_rates_table.py     |  59 [32m++[m[31m-[m
+ ...bc2ed14333_add_early_checkout_billing_policy.py |  42 [32m+[m[31m-[m
+ .../724d19f8eeec_add_billing_method_to_payments.py |   7 [32m+[m[31m-[m
+ ...d19f8eeec_add_billing_method_to_payments.py.bak |  56 [32m+++[m
+ ...746d8e130248_allow_nullable_booking_end_date.py |  50 [32m++[m[31m-[m
+ .../7ca474aa1edb_create_users_and_notifications.py |  83 [32m++[m[31m--[m
+ .../882667adacdb_add_invoice_status_to_payments.py | 281 [32m+++++++++[m[31m---[m
+ ...30671406_add_payment_billing_method_to_users.py |  29 [32m++[m
+ ...4d02e640_add_operator_payment_billing_method.py |  39 [32m+[m[31m-[m
+ ...a25ce9723816_add_user_appearance_preferences.py |  79 [32m+++[m[31m-[m
+ ...c48d7db23_add_missing_booking_move_in_fields.py |  59 [32m+++[m
+ ...4606043516_add_operator_ownership_to_records.py | 111 [32m+++[m[31m--[m
+ ...c2e8b40_update_invoice_sequence_per_operator.py |   5 [32m+[m[31m-[m
+ ...e718af38c_add_move_in_and_move_out_dates_to_.py |   1 [31m-[m
+ ...b8626ab_make_room_number_unique_per_operator.py |  51 [32m++[m[31m-[m
+ ...fd9bd_add_user_contact_and_login_information.py | 175 [32m+++++++[m[31m-[m
+ .../c60afeca8cdd_add_meter_readings_to_payments.py |  87 [32m++[m[31m--[m
+ .../cd0f3b79afc2_add_payment_transaction_code.py   |   7 [32m+[m[31m-[m
+ ...d0f3b79afc2_add_payment_transaction_code.py.bak | 211 [32m+++++++++[m
+ .../versions/e15f8a395c3f_create_bookings_table.py |  28 [32m+[m[31m-[m
+ ...e2e4ab12839_create_payment_and_invoice_table.py |   5 [32m+[m[31m-[m
+ ...26ac_add_operator_ownership_to_utility_rates.py |  71 [32m++[m[31m-[m
+ ...1a0c_add_operator_ownership_to_utility_rates.py |  37 [32m+[m[31m-[m
+ 39 files changed, 2328 insertions(+), 917 deletions(-)

@@ -2,7 +2,7 @@
 """Add missing booking move in fields
 
 Revision ID: a2ec48d7db23
-Revises: REPLACE_WITH_GENERATED_ID
+Revises: 661706eab10a
 Create Date: 2026-12-12 13:12:38.811044
 """
 
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 from sqlalchemy import inspect
 
 revision = 'a2ec48d7db23'
-down_revision = 'REPLACE_WITH_GENERATED_ID'
+down_revision = '661706eab10a'
 branch_labels = None
 depends_on = None
 

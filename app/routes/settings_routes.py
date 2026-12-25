@@ -11,7 +11,7 @@ import hmac
 import secrets
 import time
 
-from datetime import datetime
+from datetime import datetime, date, time, timezone, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from urllib.request import Request, urlopen
@@ -33,10 +33,12 @@ from flask import (
 
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
+from sqlalchemy import or_, func
 
 from app.extensions import db
 from app.models import UserPreference
 from app.models.invoice_template import InvoiceTemplate
+from app.models.login_history import LoginHistory
 from app.integrations.champarentalroom import sync_operator_profile
 from app.services.r2_storage_service import get_r2_object_bytes
 
@@ -1263,3 +1265,257 @@ def directory_approvals():
     return render_template(
         "settings/directory_approvals.html"
     )
+    
+
+# --------------------------------------------------
+# ADMIN LOGIN ACTIVITY
+# --------------------------------------------------
+
+@settings_bp.route("/login-activity")
+@login_required
+def login_activity():
+
+    admin_required()
+
+    cambodia_timezone = ZoneInfo("Asia/Phnom_Penh")
+
+    # Read filters
+    username = request.args.get("username", "").strip()
+    role = request.args.get("role", "").strip()
+    status = request.args.get("status", "").strip()
+    start_date_value = request.args.get("start_date", "").strip()
+    end_date_value = request.args.get("end_date", "").strip()
+
+    # Base query
+    query = LoginHistory.query
+
+    # Username or full name search
+    if username:
+        search_term = f"%{username}%"
+
+        query = query.filter(
+            or_(
+                LoginHistory.username.ilike(search_term),
+                LoginHistory.full_name.ilike(search_term)
+            )
+        )
+
+    # Role filter
+    if role in ["Admin", "Operator"]:
+        query = query.filter(LoginHistory.role == role)
+
+    # Login status filter
+    if status in ["success", "failed"]:
+        query = query.filter(LoginHistory.login_status == status)
+
+    # Start date: Cambodia midnight converted to UTC
+    if start_date_value:
+        try:
+            start_date = date.fromisoformat(start_date_value)
+
+            start_datetime = datetime.combine(
+                start_date,
+                time.min,
+                tzinfo=cambodia_timezone
+            ).astimezone(timezone.utc)
+
+            query = query.filter(
+                LoginHistory.login_at >= start_datetime
+            )
+
+        except ValueError:
+            flash("Invalid start date.", "warning")
+            start_date_value = ""
+
+    # End date: include the entire selected day
+    if end_date_value:
+        try:
+            end_date = date.fromisoformat(end_date_value)
+
+            end_datetime = datetime.combine(
+                end_date + timedelta(days=1),
+                time.min,
+                tzinfo=cambodia_timezone
+            ).astimezone(timezone.utc)
+
+            query = query.filter(
+                LoginHistory.login_at < end_datetime
+            )
+
+        except ValueError:
+            flash("Invalid end date.", "warning")
+            end_date_value = ""
+
+    # --------------------------------------------------
+    # CHART 1: LOGIN REQUESTS OVER TIME
+    # Group records by Cambodia local date.
+    # --------------------------------------------------
+
+    local_login_date = func.date(
+        func.timezone(
+            "Asia/Phnom_Penh",
+            LoginHistory.login_at
+        )
+    )
+
+    request_rows = (
+        query.with_entities(
+            local_login_date.label("login_date"),
+            LoginHistory.login_status,
+            func.count(LoginHistory.id).label("total")
+        )
+        .group_by(
+            local_login_date,
+            LoginHistory.login_status
+        )
+        .order_by(local_login_date)
+        .all()
+    )
+
+    daily_data = {}
+
+    for row in request_rows:
+        day = str(row.login_date)
+
+        if day not in daily_data:
+            daily_data[day] = {
+                "success": 0,
+                "failed": 0
+            }
+
+        if row.login_status in ["success", "failed"]:
+            daily_data[day][row.login_status] = row.total
+
+    # --------------------------------------------------
+    # CHART 2: LOGIN STATUS
+    # --------------------------------------------------
+
+    status_rows = (
+        query.with_entities(
+            LoginHistory.login_status,
+            func.count(LoginHistory.id).label("total")
+        )
+        .group_by(LoginHistory.login_status)
+        .all()
+    )
+
+    status_counts = {
+        row.login_status: row.total
+        for row in status_rows
+    }
+
+    # --------------------------------------------------
+    # CHART 3: LOGIN METHODS
+    # --------------------------------------------------
+
+    login_method = func.coalesce(
+        func.nullif(LoginHistory.login_method, ""),
+        "password"
+    )
+
+    method_rows = (
+        query.with_entities(
+            login_method.label("method"),
+            func.count(LoginHistory.id).label("total")
+        )
+        .group_by(login_method)
+        .order_by(login_method)
+        .all()
+    )
+
+    # --------------------------------------------------
+    # CHART 4: DEVICE TYPES
+    # --------------------------------------------------
+
+    device_type = func.coalesce(
+        func.nullif(LoginHistory.device_type, ""),
+        "Unknown"
+    )
+
+    device_rows = (
+        query.with_entities(
+            device_type.label("device"),
+            func.count(LoginHistory.id).label("total")
+        )
+        .group_by(device_type)
+        .order_by(device_type)
+        .all()
+    )
+
+    # --------------------------------------------------
+    # PREPARE CHART DATA
+    # --------------------------------------------------
+
+    chart_data = {
+        "requests": {
+            "labels": list(daily_data.keys()),
+            "success": [
+                item["success"]
+                for item in daily_data.values()
+            ],
+            "failed": [
+                item["failed"]
+                for item in daily_data.values()
+            ]
+        },
+
+        "status": {
+            "labels": ["Successful", "Failed"],
+            "values": [
+                status_counts.get("success", 0),
+                status_counts.get("failed", 0)
+            ]
+        },
+
+        "methods": {
+            "labels": [
+                str(row.method).replace("_", " ").title()
+                for row in method_rows
+            ],
+            "values": [
+                row.total
+                for row in method_rows
+            ]
+        },
+
+        "devices": {
+            "labels": [
+                str(row.device).title()
+                for row in device_rows
+            ],
+            "values": [
+                row.total
+                for row in device_rows
+            ]
+        }
+    }
+
+    # --------------------------------------------------
+    # LOGIN HISTORY TABLE
+    # --------------------------------------------------
+
+    query = query.order_by(
+        LoginHistory.login_at.desc()
+    )
+
+    page = request.args.get("page", 1, type=int)
+
+    pagination = query.paginate(
+        page=page,
+        per_page=25,
+        error_out=False
+    )
+
+    return render_template(
+        "settings/login_activity.html",
+        pagination=pagination,
+        login_records=pagination.items,
+        username=username,
+        role=role,
+        status=status,
+        start_date=start_date_value,
+        end_date=end_date_value,
+        chart_data=chart_data
+    )
+
+    

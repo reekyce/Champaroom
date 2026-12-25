@@ -22,6 +22,7 @@ from app.models.user_preference import UserPreference
 from app.models.trusted_device import TrustedDevice
 from app.models.telegram_connection import TelegramConnection
 from app.models.telegram_utility_session import TelegramUtilitySession
+from app.models.login_history import LoginHistory
 
 __all__ = [
     "User",
@@ -47,5 +48,6 @@ __all__ = [
     "UserPreference",
     "TrustedDevice",
     "TelegramConnection",
-    "TelegramUtilitySession"
+    "TelegramUtilitySession",
+    "LoginHistory"
 ]

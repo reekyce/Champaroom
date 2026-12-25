@@ -85,7 +85,7 @@ class UserService:
             keyword = f"%{search.strip()}%"
 
             query = query.filter(
-                db.or_(
+                or_(
                     User.full_name.ilike(keyword),
                     User.username.ilike(keyword),
                     User.email.ilike(keyword),

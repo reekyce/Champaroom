@@ -1,7 +1,7 @@
 
 import hashlib
 import secrets
-
+from app.services.login_activity_service import record_login_activity
 from datetime import datetime, timedelta, timezone
 
 from flask import (
@@ -118,11 +118,9 @@ def clear_device_cookie(response):
 
     return response
 
-
 # ==========================================
 # LOGIN
 # ==========================================
-
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
 
@@ -172,6 +170,13 @@ def login():
 
             login_user(user, remember=False)
 
+            # Record successful password login
+            record_login_activity(
+                user=user,
+                status="success",
+                method="password"
+            )
+
             response = redirect_after_login()
 
             if remember_device:
@@ -213,13 +218,22 @@ def login():
 
             return response
 
+        # Record failed password login
+        record_login_activity(
+            attempted_username=username,
+            status="failed",
+            method="password",
+            failure_reason="Invalid username or password."
+        )
+
+        db.session.commit()
+
         flash(
             "Invalid username or password.",
             "danger"
         )
 
     return render_template("auth/login.html")
-
 
 # ==========================================
 # SIGNUP

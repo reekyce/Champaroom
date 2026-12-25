@@ -3,6 +3,7 @@ import hashlib
 import os
 import click
 from datetime import datetime, timedelta, timezone
+from app.services.login_activity_service import record_login_activity
 
 from flask import (
     Flask,
@@ -15,7 +16,7 @@ from flask import (
 )
 
 from flask_login import current_user, login_user
-
+from werkzeug.middleware.proxy_fix import ProxyFix
 from config import Config
 from app.extensions import db, login_manager, migrate, csrf
 
@@ -24,6 +25,27 @@ def create_app():
     app = Flask(__name__, instance_relative_config=True)
 
     app.config.from_object(Config)
+    
+    # Trust the Render reverse proxy.
+    # Configure the trusted proxy count for your deployment.
+    trusted_proxy_count = app.config.get(
+        "TRUSTED_PROXY_COUNT", 1
+    )
+    
+    from app.services.login_activity_service import (
+        format_cambodia_time
+    )
+
+    app.add_template_filter(
+        format_cambodia_time,
+        "cambodia_time"
+    )
+
+    app.wsgi_app = ProxyFix(
+        app.wsgi_app,
+        x_for=trusted_proxy_count,
+        x_proto=1
+    )
 
     os.makedirs(app.instance_path, exist_ok=True)
 
@@ -104,6 +126,14 @@ def create_app():
             user,
             remember=False,
             fresh=False
+        )
+        
+        # Record trusted device login activity
+        
+        record_login_activity(
+            user=user,
+            status="success",
+            method="trusted_device"
         )
 
         # Renew the device for another 30 days.
@@ -251,6 +281,7 @@ def create_app():
     from app.routes.search_routes import search_bp
     from app.routes.telegram_routes import telegram_bp
     from app.routes.directory_public_routes import directory_public_bp
+    
 
     # ==========================================
     # REGISTER BLUEPRINTS

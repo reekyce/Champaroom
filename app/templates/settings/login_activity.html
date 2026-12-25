@@ -1,0 +1,488 @@
+
+{% extends "base.html" %}
+
+{% block title %}Login Activity{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/settings.css') }}">
+
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="settings-page-header">
+        <div>
+            <h2 class="fw-bold mb-1" data-i18n="login_activity.title">Login Activity</h2>
+            <p class="text-muted mb-0" data-i18n="login_activity.subtitle">
+                Monitor account login attempts and device activity.
+            </p>
+        </div>
+
+        <a href="{{ url_for('settings.index') }}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            <span data-i18n="login_activity.back">Back</span>
+        </a>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="settings-form-card mb-4">
+
+        <div class="settings-section-heading">
+            <i class="bi bi-funnel me-2"></i>
+            <span data-i18n="login_activity.filters">Login Activity Filters</span>
+        </div>
+
+        <form id="loginActivityFilterForm"
+              method="GET"
+              action="{{ url_for('settings.login_activity') }}">
+
+            <div class="row g-3 align-items-end">
+
+                <!-- USERNAME -->
+                <div class="col-12 col-sm-6 col-xl">
+                    <label for="username" class="form-label fw-semibold"
+                           data-i18n="login_activity.username_label">
+                        Username or Full Name
+                    </label>
+                    <input type="text"
+                           id="username"
+                           name="username"
+                           class="form-control"
+                           value="{{ username }}"
+                           placeholder="Search user..."
+                           data-i18n-placeholder="login_activity.search_user">
+                </div>
+
+                <!-- ROLE -->
+                <div class="col-12 col-sm-6 col-xl">
+                    <label for="role" class="form-label fw-semibold"
+                           data-i18n="login_activity.role">
+                        Role
+                    </label>
+                    <select id="role" name="role" class="form-select">
+                        <option value="" data-i18n="login_activity.all_roles">All Roles</option>
+                        <option value="Admin"
+                            {% if role == "Admin" %}selected{% endif %}
+                            data-i18n="login_activity.admin">
+                            Admin
+                        </option>
+                        <option value="Operator"
+                            {% if role == "Operator" %}selected{% endif %}
+                            data-i18n="login_activity.operator">
+                            Operator
+                        </option>
+                    </select>
+                </div>
+
+                <!-- STATUS -->
+                <div class="col-12 col-sm-6 col-xl">
+                    <label for="status" class="form-label fw-semibold"
+                           data-i18n="login_activity.login_status">
+                        Login Status
+                    </label>
+                    <select id="status" name="status" class="form-select">
+                        <option value="" data-i18n="login_activity.all_statuses">All Statuses</option>
+                        <option value="success"
+                            {% if status == "success" %}selected{% endif %}
+                            data-i18n="login_activity.successful">
+                            Successful
+                        </option>
+                        <option value="failed"
+                            {% if status == "failed" %}selected{% endif %}
+                            data-i18n="login_activity.failed">
+                            Failed
+                        </option>
+                    </select>
+                </div>
+
+                <!-- START DATE -->
+                <div class="col-12 col-sm-6 col-xl d-none d-md-block">
+                    <label for="start_date" class="form-label fw-semibold"
+                           data-i18n="login_activity.start_date">
+                        Start Date
+                    </label>
+                    <input type="date"
+                           id="start_date"
+                           name="start_date"
+                           class="form-control"
+                           value="{{ start_date }}">
+                </div>
+
+                <!-- END DATE -->
+                <div class="col-12 col-sm-6 col-xl d-none d-md-block">
+                    <label for="end_date" class="form-label fw-semibold"
+                           data-i18n="login_activity.end_date">
+                        End Date
+                    </label>
+                    <input type="date"
+                           id="end_date"
+                           name="end_date"
+                           class="form-control"
+                           value="{{ end_date }}">
+                </div>
+
+                <!-- CLEAR FILTERS -->
+                <div class="col-12 col-sm-6 col-xl">
+                    <a href="{{ url_for('settings.login_activity') }}"
+                       class="btn btn-sm btn-outline-secondary filter-clear-btn">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        <span data-i18n="login_activity.clear_filters">Clear Filters</span>
+                    </a>
+                </div>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- LOGIN ACTIVITY CHARTS -->
+    <div class="settings-form-card mb-4">
+
+        <div class="settings-section-heading">
+            <i class="bi bi-bar-chart-line me-2"></i>
+            <span data-i18n="login_activity.analytics">Login Analytics</span>
+        </div>
+
+        <!-- CHART SWITCH BUTTONS -->
+        <div class="d-flex flex-wrap gap-2 mb-4"
+             role="group"
+             aria-label="Select login activity chart">
+
+            <button type="button"
+                    class="btn btn-primary chart-tab active"
+                    data-chart="requests">
+                <i class="bi bi-graph-up me-1"></i>
+                <span data-i18n="login_activity.requests_over_time">Login Requests Over Time</span>
+            </button>
+
+            <button type="button"
+                    class="btn btn-outline-secondary chart-tab"
+                    data-chart="status">
+                <i class="bi bi-pie-chart me-1"></i>
+                <span data-i18n="login_activity.status_chart">Login Status</span>
+            </button>
+
+            <button type="button"
+                    class="btn btn-outline-secondary chart-tab"
+                    data-chart="methods">
+                <i class="bi bi-bar-chart me-1"></i>
+                <span data-i18n="login_activity.methods_chart">Login Methods</span>
+            </button>
+
+            <button type="button"
+                    class="btn btn-outline-secondary chart-tab"
+                    data-chart="devices">
+                <i class="bi bi-laptop me-1"></i>
+                <span data-i18n="login_activity.devices_chart">Device Types</span>
+            </button>
+
+        </div>
+
+        <!-- CHART DISPLAY -->
+        <div style="position: relative; min-height: 320px;">
+
+            <div class="login-chart-panel" id="chart-requests">
+                <canvas id="loginRequestsChart"></canvas>
+            </div>
+
+            <div class="login-chart-panel d-none" id="chart-status">
+                <canvas id="loginStatusChart"></canvas>
+            </div>
+
+            <div class="login-chart-panel d-none" id="chart-methods">
+                <canvas id="loginMethodsChart"></canvas>
+            </div>
+
+            <div class="login-chart-panel d-none" id="chart-devices">
+                <canvas id="loginDevicesChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- LOGIN HISTORY TABLE -->
+    <div class="settings-form-card">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+            <div class="settings-section-heading mb-0">
+                <i class="bi bi-shield-check me-2"></i>
+                <span data-i18n="login_activity.history">Login History</span>
+            </div>
+
+            <span class="text-muted small">
+                {{ pagination.total }}
+                <span data-i18n="login_activity.records_found">record(s) found</span>
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th data-i18n="login_activity.user">User</th>
+                        <th data-i18n="login_activity.role">Role</th>
+                        <th data-i18n="login_activity.ip_address">IP Address</th>
+                        <th data-i18n="login_activity.device">Device</th>
+                        <th data-i18n="login_activity.browser_os">Browser / OS</th>
+                        <th data-i18n="login_activity.login_method">Login Method</th>
+                        <th data-i18n="login_activity.status">Status</th>
+                        <th data-i18n="login_activity.login_time">Login Time (Cambodia)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in login_records %}
+
+                    <tr>
+
+                        <!-- USER -->
+                        <td>
+                            <div class="fw-semibold">
+                                {{ record.full_name or record.username or "Unknown" }}
+                            </div>
+
+                            <small class="text-muted">
+                                {{ record.username or "Unknown" }}
+                            </small>
+                        </td>
+
+                        <!-- ROLE -->
+                        <td>
+                            {{ record.role or "-" }}
+                        </td>
+
+                        <!-- IP -->
+                        <td>
+                            <span class="font-monospace small">
+                                {{ record.ip_address or "-" }}
+                            </span>
+                        </td>
+
+                        <!-- DEVICE -->
+                        <td>
+                            <div>
+                                {{ record.device_name or "Unknown Device" }}
+                            </div>
+
+                            <small class="text-muted">
+                                {{ record.device_type or "-" }}
+                            </small>
+                        </td>
+
+                        <!-- BROWSER / OS -->
+                        <td>
+                            <div>
+                                {{ record.browser or "Unknown" }}
+                            </div>
+
+                            <small class="text-muted">
+                                {{ record.operating_system or "Unknown" }}
+                            </small>
+                        </td>
+
+                        <!-- LOGIN METHOD -->
+                        <td>
+                            {% if record.login_method == "trusted_device" %}
+                                <span class="badge bg-info text-dark"
+                                      data-i18n="login_activity.trusted_device">
+                                    Trusted Device
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">
+                                    {{ (record.login_method or "password")|replace("_", " ")|title }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- STATUS -->
+                        <td>
+
+                            {% if record.login_status == "success" %}
+
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    <span data-i18n="login_activity.successful">Successful</span>
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-danger">
+                                    <i class="bi bi-x-circle me-1"></i>
+                                    <span data-i18n="login_activity.failed">Failed</span>
+                                </span>
+
+                                {% if record.failure_reason %}
+                                    <div class="small text-muted mt-1">
+                                        {{ record.failure_reason }}
+                                    </div>
+                                {% endif %}
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- LOGIN TIME -->
+                        <td class="text-nowrap">
+                            {{ record.login_at|cambodia_time }}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="8"
+                            class="text-center text-muted py-5">
+
+                            <i class="bi bi-clock-history fs-2 d-block mb-2"></i>
+
+                            <span data-i18n="login_activity.no_records">
+                                No login activity records found.
+                            </span>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- PAGINATION -->
+        {% if pagination.pages > 1 %}
+
+        <nav class="mt-4"
+             aria-label="Login activity pagination">
+
+            <ul class="pagination justify-content-end flex-wrap mb-0">
+
+                <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                    <a class="page-link"
+                       href="{{ url_for(
+                           'settings.login_activity',
+                           page=pagination.prev_num,
+                           username=username,
+                           role=role,
+                           status=status,
+                           start_date=start_date,
+                           end_date=end_date
+                       ) }}">
+                        <span data-i18n="login_activity.previous">Previous</span>
+                    </a>
+                </li>
+
+                {% for page_number in pagination.iter_pages(
+                    left_edge=1,
+                    right_edge=1,
+                    left_current=2,
+                    right_current=2
+                ) %}
+
+                    {% if page_number %}
+
+                        <li class="page-item {% if page_number == pagination.page %}active{% endif %}">
+                            <a class="page-link"
+                               href="{{ url_for(
+                                   'settings.login_activity',
+                                   page=page_number,
+                                   username=username,
+                                   role=role,
+                                   status=status,
+                                   start_date=start_date,
+                                   end_date=end_date
+                               ) }}">
+                                {{ page_number }}
+                            </a>
+                        </li>
+
+                    {% else %}
+
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+
+                    {% endif %}
+
+                {% endfor %}
+
+                <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                    <a class="page-link"
+                       href="{{ url_for(
+                           'settings.login_activity',
+                           page=pagination.next_num,
+                           username=username,
+                           role=role,
+                           status=status,
+                           start_date=start_date,
+                           end_date=end_date
+                       ) }}">
+                        <span data-i18n="login_activity.next">Next</span>
+                    </a>
+                </li>
+
+            </ul>
+
+        </nav>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<style>
+
+    .filter-clear-btn {
+        height: 100%;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        padding: 0 14px;
+    }
+
+    .login-chart-panel {
+        position: relative;
+        width: 100%;
+        height: 320px;
+    }
+
+    .chart-tab {
+        white-space: nowrap;
+    }
+
+    @media (max-width: 576px) {
+        .login-chart-panel {
+            height: 280px;
+        }
+
+        .chart-tab {
+            flex: 1 1 100%;
+        }
+    }
+
+</style>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<!-- Flask Chart Data -->
+<script>
+    window.loginChartData = {{ chart_data | tojson }};
+</script>
+
+<!-- Login Activity JavaScript -->
+<script src="{{ url_for('static', filename='js/login_activity.js') }}"></script>
+
+{% endblock %}

@@ -202,6 +202,39 @@
         </div>
         {% endif %}
 
+        
+        <!-- LOGIN ACTIVITY: ADMIN ONLY -->
+        {% if current_user.is_admin() %}
+        <div class="col-12 col-md-6">
+            <a href="{{ url_for('settings.login_activity') }}"
+            class="settings-card-link">
+
+                <div class="settings-card">
+                    <div class="settings-icon">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+
+                    <div>
+                        <h5 class="fw-bold mb-2"
+                            data-i18n="login_activity.title">
+                            Login Activity
+                        </h5>
+
+                        <p class="text-muted mb-0"
+                        data-i18n="login_activity.card_description">
+                            Monitor successful and failed login attempts,
+                            IP addresses, devices, browsers, and login history.
+                        </p>
+                    </div>
+
+                    <i class="bi bi-arrow-up-right settings-arrow"></i>
+                </div>
+
+            </a>
+        </div>
+        {% endif %}
+
+
         <!-- BACKUP & RESTORE: ADMIN ONLY -->
         {% if current_user.is_admin() %}
         <div class="col-12 col-md-6">

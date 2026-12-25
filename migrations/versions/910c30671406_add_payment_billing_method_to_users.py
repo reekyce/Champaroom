@@ -1,13 +1,13 @@
 """Add payment billing method to users
 
-Revision ID: REPLACE_WITH_GENERATED_ID
+Revision ID: 661706eab10a
 Revises: a25ce9723816
 """
 
 from alembic import op
 import sqlalchemy as sa
 
-revision = "REPLACE_WITH_GENERATED_ID"
+revision = "661706eab10a"
 down_revision = "a25ce9723816"
 branch_labels = None
 depends_on = None

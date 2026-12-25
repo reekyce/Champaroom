@@ -120,7 +120,17 @@
 
             <!-- SETTINGS -->
             <a href="{{ url_for('settings.index') }}"
-               class="sidebar-link {% if request.endpoint == 'settings.index' %}active{% endif %}">
+            class="sidebar-link {% if request.endpoint in [
+                'settings.index',
+                'settings.login_activity',
+                'settings.appearance',
+                'settings.telegram',
+                'settings.date_time',
+                'settings.directory_approvals',
+                'auth.devices',
+                'settings.backup',
+                'settings.about'
+            ] %}active{% endif %}">
                 <i class="bi bi-gear"></i>
                 <span data-i18n="sidebar.settings">Settings</span>
             </a>

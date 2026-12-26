@@ -427,7 +427,7 @@
                         {% if transaction.received_at %}
                             {{ transaction.received_at.strftime('%d/%m/%Y %H:%M') }}
                         {% elif transaction.created_at %}
-                            {{ transaction.created_at.strftime('%d/%m/%Y %H:%M') }}
+                            {{ transaction.created_at | cambodia_time('%d/%m/%Y %H:%M') }}
                         {% else %}
                             -
                         {% endif %}

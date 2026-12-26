@@ -642,7 +642,7 @@
                             </div>
 
                             <div class="text-muted small mt-1">
-                                {{ payment.payment_date.strftime('%d %b %Y') if payment.payment_date else '-' }}
+                                {{ payment.payment_date | cambodia_time('%d %b %Y') if payment.payment_date else '-' }}
                             </div>
                         </div>
 

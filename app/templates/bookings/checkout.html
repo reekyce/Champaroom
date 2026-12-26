@@ -165,7 +165,7 @@
                                        name="final_water_reading"
                                        min="{{ booking.move_in_water_reading }}"
                                        step="0.01"
-                                       value="{{ request.form.get('final_water_reading', '') }}"
+                                       value="{{ request.form.get('final_water_reading', '0') }}"
                                        placeholder="0.00"
                                        required>
 
@@ -190,7 +190,7 @@
                                        name="final_electricity_reading"
                                        min="{{ booking.move_in_electricity_reading }}"
                                        step="0.01"
-                                       value="{{ request.form.get('final_electricity_reading', '') }}"
+                                       value="{{ request.form.get('final_electricity_reading', '0') }}"
                                        placeholder="0.00"
                                        required>
 

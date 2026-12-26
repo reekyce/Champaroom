@@ -196,7 +196,7 @@
                         <small class="text-muted">Created At</small>
                         <div class="fw-semibold">
                             {% if room.created_at %}
-                                {{ room.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                                {{ room.updated_at | cambodia_time('%d %b %Y, %I:%M %p') }}
                             {% else %}
                                 -
                             {% endif %}

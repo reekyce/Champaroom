@@ -101,7 +101,7 @@
                                 <strong>{{ item.title }}</strong>
                                 <span>{{ item.message }}</span>
                                 <small>
-                                    {{ item.created_at.strftime('%d %b %Y, %I:%M %p') if item.created_at else '' }}
+                                    {{ item.created_at | cambodia_time('%d %b %Y, %I:%M %p') if item.created_at else '' }}
                                 </small>
                             </span>
 

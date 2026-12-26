@@ -1846,3 +1846,32 @@
         display: none !important;
     }
 }
+
+.language-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.language-flag {
+    width: 24px;
+    height: 17px;
+    object-fit: cover;
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+.language-choice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.language-check {
+    visibility: hidden;
+}
+
+.language-choice[aria-checked="true"] .language-check {
+    visibility: visible;
+}

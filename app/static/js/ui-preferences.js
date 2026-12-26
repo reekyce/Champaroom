@@ -10,6 +10,25 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentTranslations = {};
     let languageRequestId = 0;
 
+    const SUPPORTED_LANGUAGES = {
+        en: {
+            label: "EN",
+            file: "en"
+        },
+        km: {
+            label: "KM",
+            file: "kh"
+        },
+        zh: {
+            label: "中文",
+            file: "zh"
+        }
+    };
+
+    function getValidLanguage(language) {
+        return SUPPORTED_LANGUAGES[language] ? language : "en";
+    }
+
     /* =====================================
        THEME
     ===================================== */
@@ -135,10 +154,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
         // Document language
-        root.setAttribute(
-            "lang",
+        const language = getValidLanguage(
             localStorage.getItem("room-rental-language") || "en"
         );
+
+        root.setAttribute("lang", language);
     }
 
 
@@ -148,13 +168,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function updateLanguageControls(language) {
 
+        const selected = getValidLanguage(language);
+
         if (languageLabel) {
-            languageLabel.textContent = language.toUpperCase();
+            languageLabel.textContent =
+                SUPPORTED_LANGUAGES[selected].label;
         }
 
         document.querySelectorAll(".language-choice").forEach(button => {
 
-            const isActive = button.dataset.language === language;
+            const isActive = button.dataset.language === selected;
 
             button.classList.toggle("active", isActive);
 
@@ -172,11 +195,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function applyLanguage(language) {
 
-        const selected = language === "km" ? "km" : "en";
+        const selected = getValidLanguage(language);
         const requestId = ++languageRequestId;
 
-        const fileName = selected === "km" ? "kh" : "en";
-        const cacheKey = `room-rental-translations-v2-${selected}`;
+        const fileName = SUPPORTED_LANGUAGES[selected].file;
+
+        const cacheKey = `room-rental-translations-v3-${selected}`;
 
         // Save preference immediately.
         try {
@@ -208,7 +232,7 @@ document.addEventListener("DOMContentLoaded", () => {
             console.warn("Translation cache unavailable:", error);
         }
 
-        // Load the latest translation file.
+        // Load latest translation file.
         try {
 
             const response = await fetch(
@@ -269,8 +293,9 @@ document.addEventListener("DOMContentLoaded", () => {
             localStorage.getItem("roomRentalTheme") ||
             "light";
 
-        savedLanguage =
-            localStorage.getItem("room-rental-language") || "en";
+        savedLanguage = getValidLanguage(
+            localStorage.getItem("room-rental-language") || "en"
+        );
 
     } catch (error) {
         console.warn("Unable to read preferences:", error);

@@ -26,13 +26,16 @@ from flask import (
 from app.extensions import db
 from flask_login import login_required, current_user
 
-from app.models.room import Room
 from app.models.telegram_connection import TelegramConnection
+from app.models.room import Room
+from app.models.payment import Payment
+from app.models.telegram_utility_session import TelegramUtilitySession
 from app.models.booking import Booking
 from app.models.notification import Notification
 from app.models.meter_reading import MeterReading
-from app.models.telegram_utility_session import TelegramUtilitySession
 
+
+from app.services.invoice_snapshot_service import issue_invoice
 from app.services.telegram_service import (
     connect_telegram_chat,
     generate_telegram_verification,

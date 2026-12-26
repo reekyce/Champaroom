@@ -106,7 +106,7 @@ def set_device_cookie(response, token):
     response.set_cookie(
         DEVICE_COOKIE,
         token,
-        max=DEVICE_COOKIE_MAX_AGE,
+        max_age=DEVICE_COOKIE_MAX_AGE,
         httponly=True,
         secure=get_secure_cookie_setting(),
         samesite="Lax",

@@ -23,7 +23,6 @@ from flask import (
     flash
 )
 
-from app.extensions import db
 from flask_login import login_required, current_user
 
 from app.models.telegram_connection import TelegramConnection
@@ -45,7 +44,9 @@ from app.services.telegram_service import (
     send_telegram_message,
     send_telegram_message_result,
     delete_telegram_message,
-    answer_telegram_callback_query
+    answer_telegram_callback_query,
+    send_telegram_photo,
+    build_invoice_reply_markup
 )
 
 from app.services.utility_service import (
@@ -532,6 +533,11 @@ def telegram_webhook():
     callback_query = update.get("callback_query")
     
     if callback_query:
+        
+        current_app.logger.info(
+            "TELEGRAM CALLBACK RECEIVED: %s",
+            callback_query.get("data")
+        )
 
         callback_message = callback_query.get("message", {})
         callback_chat = callback_message.get("chat", {})
@@ -569,59 +575,49 @@ def telegram_webhook():
             callback_data
         )
 
-        if invoice_match:
+        callback_data = callback_query.get("data", "")
+        invoice_match = re.fullmatch(r"issue_invoice:(\d+)", callback_data)
 
+        if invoice_match:
             payment_id = int(invoice_match.group(1))
 
-            try:
-                payment = Payment.query.filter_by(
-                    payment_id=payment_id
-                ).first()
+            callback_message = callback_query.get("message", {})
+            callback_chat_id = (
+                callback_message.get("chat", {}).get("id")
+            )
+            old_message_id = callback_message.get("message_id")
 
-                # Verify that this invoice belongs to
-                # the connected Operator.
-                if (
-                    not payment
-                    or not payment.booking
-                    or payment.booking.created_by != connection.user_id
-                ):
-                    answer_telegram_callback_query(
-                        callback_query.get("id"),
-                        "You are not authorized to issue this invoice.",
-                        True
-                    )
-                    return jsonify({"ok": True})
+            # STEP 1: Validate payment ownership.
+            payment = Payment.query.filter_by(
+                payment_id=payment_id
+            ).first()
 
-                if payment.invoice_status == "Issued":
-                    answer_telegram_callback_query(
-                        callback_query.get("id"),
-                        "This invoice has already been issued.",
-                        True
-                    )
-                    return jsonify({"ok": True})
-
-                # Use the same issuance service as the website.
-                snapshot = issue_invoice(payment)
-
-                # Commit the existing invoice and its snapshot.
-                db.session.commit()
-
+            if (
+                not payment
+                or not payment.booking
+                or payment.booking.created_by != connection.user_id
+            ):
                 answer_telegram_callback_query(
                     callback_query.get("id"),
-                    "Invoice issued successfully!"
+                    "You are not authorized to issue this invoice.",
+                    True
                 )
+                return jsonify({"ok": True})
 
-                send_telegram_message(
-                    callback_chat_id,
-                    (
-                        "✅ Invoice issued successfully!\n\n"
-                        f"Invoice: {payment.invoice_number}\n"
-                        "The permanent invoice snapshot has been saved."
-                    )
+            if payment.invoice_status == "Issued":
+                answer_telegram_callback_query(
+                    callback_query.get("id"),
+                    "This invoice has already been issued.",
+                    True
                 )
+                return jsonify({"ok": True})
+
+            # STEP 2: Issue and commit the permanent invoice snapshot.
+            try:
+                issue_invoice(payment)
+                db.session.commit()
 
             except ValueError as error:
-
                 db.session.rollback()
 
                 answer_telegram_callback_query(
@@ -629,14 +625,13 @@ def telegram_webhook():
                     str(error),
                     True
                 )
+                return jsonify({"ok": True})
 
             except Exception:
-
                 db.session.rollback()
 
                 current_app.logger.exception(
-                    "Failed to issue invoice through Telegram. "
-                    "Payment ID: %s",
+                    "Failed to issue invoice through Telegram. Payment ID: %s",
                     payment_id
                 )
 
@@ -645,9 +640,113 @@ def telegram_webhook():
                     "Unable to issue this invoice. Please try again.",
                     True
                 )
+                return jsonify({"ok": True})
+
+            # STEP 3: Reload the committed payment.
+            try:
+                issued_payment = Payment.query.filter_by(
+                    payment_id=payment_id
+                ).first()
+
+                if not issued_payment:
+                    raise RuntimeError(
+                        "Issued payment could not be reloaded."
+                    )
+
+                # Use the same invoice HTML as the website preview.
+                from app.routes.invoices_routes import (
+                    build_payment_invoice_html
+                )
+
+                from app.services.invoice_render_service import (
+                    render_invoice_outputs
+                )
+
+                html_content = build_payment_invoice_html(
+                    issued_payment
+                )
+
+                outputs = render_invoice_outputs(html_content)
+                invoice_png = outputs["png"]
+
+                if not invoice_png:
+                    raise RuntimeError(
+                        "Invoice PNG generation returned empty data."
+                    )
+
+                # STEP 4: Build the updated Telegram message.
+                reply_markup = build_invoice_reply_markup(
+                    issued_payment
+                )
+
+                caption = (
+                    "✅ Invoice Issued\n\n"
+                    f"Invoice: {issued_payment.invoice_number}\n\n"
+                    "Your permanent invoice has been saved."
+                )
+
+                # STEP 5: Send the new issued invoice photo.
+                new_photo_sent = send_telegram_photo(
+                    chat_id=callback_chat_id,
+                    photo_bytes=invoice_png,
+                    caption=caption,
+                    reply_markup=reply_markup
+                )
+
+                if not new_photo_sent:
+                    raise RuntimeError(
+                        "Telegram could not send the issued invoice photo."
+                    )
+
+                # STEP 6: Delete the old Draft photo only after
+                # the new issued photo has been sent successfully.
+                if old_message_id:
+                    old_message_deleted = delete_telegram_message(
+                        callback_chat_id,
+                        old_message_id
+                    )
+
+                    if not old_message_deleted:
+                        current_app.logger.warning(
+                            "Issued invoice photo was sent, but the old Draft "
+                            "message could not be deleted. Payment ID: %s",
+                            payment_id
+                        )
+
+                answer_telegram_callback_query(
+                    callback_query.get("id"),
+                    "Invoice issued successfully!"
+                )
+
+            except Exception:
+                # IMPORTANT:
+                # The invoice has already been committed.
+                # Do not roll back the issued invoice here.
+                current_app.logger.exception(
+                    "Invoice was issued, but Telegram photo replacement failed. "
+                    "Payment ID: %s",
+                    payment_id
+                )
+
+                send_telegram_message(
+                    callback_chat_id,
+                    (
+                        "✅ Your invoice has been issued successfully.\n\n"
+                        f"Invoice: {payment.invoice_number}\n\n"
+                        "Telegram could not update the invoice photo.\n"
+                        "You can view your issued invoice here:\n"
+                        f"{current_app.config.get('APP_BASE_URL', '').rstrip('/')}"
+                        f"/payments/{payment_id}/details"
+                    )
+                )
+
+                answer_telegram_callback_query(
+                    callback_query.get("id"),
+                    "Invoice issued, but the updated photo could not be sent.",
+                    True
+                )
 
             return jsonify({"ok": True})
-
         # ======================================
         # EXISTING UTILITY CALLBACK
         # ======================================

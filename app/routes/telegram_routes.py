@@ -26,13 +26,16 @@ from flask import (
 from app.extensions import db
 from flask_login import login_required, current_user
 
-from app.models.room import Room
 from app.models.telegram_connection import TelegramConnection
+from app.models.room import Room
+from app.models.payment import Payment
+from app.models.telegram_utility_session import TelegramUtilitySession
 from app.models.booking import Booking
 from app.models.notification import Notification
 from app.models.meter_reading import MeterReading
-from app.models.telegram_utility_session import TelegramUtilitySession
 
+
+from app.services.invoice_snapshot_service import issue_invoice
 from app.services.telegram_service import (
     connect_telegram_chat,
     generate_telegram_verification,
@@ -554,12 +557,108 @@ def telegram_webhook():
             )
             return jsonify({"ok": True})
         
+        
+        # ======================================
+        # ISSUE INVOICE CALLBACK
+        # ======================================
+
+        callback_data = callback_query.get("data", "")
+
+        invoice_match = re.fullmatch(
+            r"issue_invoice:(\d+)",
+            callback_data
+        )
+
+        if invoice_match:
+
+            payment_id = int(invoice_match.group(1))
+
+            try:
+                payment = Payment.query.filter_by(
+                    payment_id=payment_id
+                ).first()
+
+                # Verify that this invoice belongs to
+                # the connected Operator.
+                if (
+                    not payment
+                    or not payment.booking
+                    or payment.booking.created_by != connection.user_id
+                ):
+                    answer_telegram_callback_query(
+                        callback_query.get("id"),
+                        "You are not authorized to issue this invoice.",
+                        True
+                    )
+                    return jsonify({"ok": True})
+
+                if payment.invoice_status == "Issued":
+                    answer_telegram_callback_query(
+                        callback_query.get("id"),
+                        "This invoice has already been issued.",
+                        True
+                    )
+                    return jsonify({"ok": True})
+
+                # Use the same issuance service as the website.
+                snapshot = issue_invoice(payment)
+
+                # Commit the existing invoice and its snapshot.
+                db.session.commit()
+
+                answer_telegram_callback_query(
+                    callback_query.get("id"),
+                    "Invoice issued successfully!"
+                )
+
+                send_telegram_message(
+                    callback_chat_id,
+                    (
+                        "✅ Invoice issued successfully!\n\n"
+                        f"Invoice: {payment.invoice_number}\n"
+                        "The permanent invoice snapshot has been saved."
+                    )
+                )
+
+            except ValueError as error:
+
+                db.session.rollback()
+
+                answer_telegram_callback_query(
+                    callback_query.get("id"),
+                    str(error),
+                    True
+                )
+
+            except Exception:
+
+                db.session.rollback()
+
+                current_app.logger.exception(
+                    "Failed to issue invoice through Telegram. "
+                    "Payment ID: %s",
+                    payment_id
+                )
+
+                answer_telegram_callback_query(
+                    callback_query.get("id"),
+                    "Unable to issue this invoice. Please try again.",
+                    True
+                )
+
+            return jsonify({"ok": True})
+
+        # ======================================
+        # EXISTING UTILITY CALLBACK
+        # ======================================
+
         handle_telegram_utility_callback(
             callback_query,
             connection
         )
-        
+
         return jsonify({"ok": True})
+
     
     # ======================================
     # NORMAL TELEGRAM MESSAGES

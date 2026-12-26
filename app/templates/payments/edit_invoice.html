@@ -380,8 +380,7 @@
                         <td class="text-nowrap">
                             {% set transaction_date =
                                 transaction.received_at or transaction.created_at %}
-                            {{ transaction_date.strftime('%d/%m/%Y %H:%M')
-                               if transaction_date else '-' }}
+                            {{ transaction_date | cambodia_time('%d/%m/%Y %H:%M') }}
                         </td>
 
                         <td>

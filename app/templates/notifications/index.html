@@ -174,7 +174,7 @@
 
                                 <small class="text-muted text-nowrap notification-time">
                                     <i class="bi bi-clock me-1"></i>
-                                    {{ notification.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                                    {{ notification.created_at | cambodia_time('%d %b %Y, %I:%M %p') }}
                                 </small>
 
                             </div>

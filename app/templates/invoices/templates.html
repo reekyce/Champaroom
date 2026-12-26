@@ -156,7 +156,7 @@
                                     </span>
 
                                     <strong>
-                                        {{ active_template.updated_at.strftime("%d-%m-%Y") if active_template.updated_at else 'N/A' }}
+                                        {{ active_template.updated_at | cambodia_time('%d-%m-%Y') if active_template.updated_at else 'N/A' }}
                                     </strong>
                                 </div>
 

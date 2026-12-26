@@ -101,11 +101,7 @@
                                             transaction.received_at
                                             or transaction.created_at %}
 
-                                        {% if transaction_date %}
-                                            {{ transaction_date.strftime('%d/%m/%Y %H:%M') }}
-                                        {% else %}
-                                            N/A
-                                        {% endif %}
+                                        {{ transaction_date | cambodia_time('%d/%m/%Y %H:%M') }}
                                     </td>
 
                                     <!-- Method -->

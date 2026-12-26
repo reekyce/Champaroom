@@ -124,7 +124,7 @@
 
                         <strong>
                             {% if user.created_at %}
-                                {{ user.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                                {{ user.updated_at | cambodia_time('%d %b %Y, %I:%M %p') }}
                             {% else %}
                                 <span data-i18n="users.not_available">Not available</span>
                             {% endif %}

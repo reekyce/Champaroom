@@ -73,14 +73,14 @@
                                     <span>
                                         <i class="bi bi-calendar-plus"></i>
                                         <span data-i18n="trusted_devices.added">Added:</span>
-                                        {{ device.created_at.strftime('%d %b %Y') if device.created_at else 'Unknown' }}
+                                        {{ device.created_at | cambodia_time('%d %b %Y') if device.created_at else 'Unknown' }}
                                     </span>
 
                                     <span>
                                         <i class="bi bi-clock-history"></i>
                                         <span data-i18n="trusted_devices.last_used">Last used:</span>
                                         {% if device.last_used_at %}
-                                            {{ device.last_used_at.strftime('%d %b %Y, %H:%M') }}
+                                            {{ device.last_used_at | cambodia_time('%d %b %Y, %H:%M') }}
                                         {% else %}
                                             <span data-i18n="trusted_devices.not_used_yet">Not used yet</span>
                                         {% endif %}
@@ -89,7 +89,7 @@
                                     <span>
                                         <i class="bi bi-calendar-check"></i>
                                         <span data-i18n="trusted_devices.expires">Expires:</span>
-                                        {{ device.expires_at.strftime('%d %b %Y') if device.expires_at else 'Unknown' }}
+                                        {{ device.expires_at | cambodia_time('%d %b %Y') if device.expires_at else 'Unknown' }}
                                     </span>
 
                                 </div>

@@ -253,8 +253,7 @@
                         <div class="col-6">
                             <small class="text-muted" data-i18n="tenants.registered_at">Registered At</small>
                             <div class="fw-semibold mt-1">
-                                {{ tenant.created_at.strftime('%d/%m/%Y')
-                                   if tenant.created_at else '-' }}
+                                {{ tenant.created_at | cambodia_time('%d/%m/%Y') }}
                             </div>
                         </div>
                     </div>

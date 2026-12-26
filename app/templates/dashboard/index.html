@@ -878,7 +878,7 @@
                                 </td>
 
                                 <td>
-                                    {{ transaction.transaction_date.strftime('%d %b %Y') if transaction.transaction_date else '-' }}
+                                    {{ transaction.transaction_date | cambodia_time('%d %b %Y') if transaction.transaction_date else '-' }}
                                 </td>
 
                             </tr>

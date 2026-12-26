@@ -159,7 +159,7 @@
 
                             <div class="text-secondary">
                                 {% if user.created_at %}
-                                    {{ user.created_at.strftime('%d-%b-%Y') }}
+                                    {{ user.created_at | cambodia_time('%d-%b-%Y') }}
                                 {% else %}
                                     <span data-i18n="my_profile.not_available">Not available</span>
                                 {% endif %}
@@ -360,7 +360,7 @@
                             <input type="text"
                                    class="form-control"
                                    id="joined_date"
-                                   value="{{ user.created_at.strftime('%d %B %Y') if user.created_at else 'Not available' }}"
+                                   value="{{ user.created_at | cambodia_time('%d %B %Y') if user.created_at else 'Not available' }}"
                                    readonly>
                         </div>
 

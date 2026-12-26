@@ -11,7 +11,8 @@ from flask import current_app
 
 from app.extensions import db
 from app.models.telegram_connection import TelegramConnection
-
+from app.models.payment import Payment
+from app.services.invoice_snapshot_service import issue_invoice
 
 VERIFICATION_EXPIRY_MINUTES = 10
 
@@ -237,16 +238,15 @@ def build_invoice_reply_markup(payment):
         payment.invoice_status or ""
     ).strip().lower()
 
-    # Draft invoice: open the invoice preview to issue it.
+    # Draft invoice: issue through Telegram callback.
     if invoice_status == "draft":
         return {
             "inline_keyboard": [
                 [
                     {
                         "text": "📄 Issue Invoice",
-                        "url": (
-                            "https://champaroom.onrender.com/"
-                            f"invoices/{payment.payment_id}/preview"
+                        "callback_data": (
+                            f"issue_invoice:{payment.payment_id}"
                         )
                     }
                 ]
@@ -381,8 +381,14 @@ def answer_telegram_callback_query(
         return False
 
     
-def send_telegram_photo(chat_id, photo_bytes, caption=None):
-    """Send an invoice PNG image to Telegram."""
+
+def send_telegram_photo(
+    chat_id,
+    photo_bytes,
+    caption=None,
+    reply_markup=None
+):
+    """Send an invoice PNG image with an optional inline keyboard."""
 
     bot_token = current_app.config.get("TELEGRAM_BOT_TOKEN")
 
@@ -395,7 +401,6 @@ def send_telegram_photo(chat_id, photo_bytes, caption=None):
         return False
 
     boundary = "----ChamparoomTelegramBoundary"
-
     body = bytearray()
 
     def add_field(name, value):
@@ -410,6 +415,12 @@ def send_telegram_photo(chat_id, photo_bytes, caption=None):
 
     if caption:
         add_field("caption", caption)
+
+    if reply_markup:
+        add_field(
+            "reply_markup",
+            json.dumps(reply_markup, ensure_ascii=False)
+        )
 
     body.extend(f"--{boundary}\r\n".encode())
     body.extend(

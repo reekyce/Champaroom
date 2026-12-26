@@ -123,7 +123,7 @@
         "phone_number": "Phone Number",
         "phone_placeholder": "Enter phone number",
         "id_card_number": "ID Card Number",
-        "id_card_placeholder": "Enter ID card number",
+        "id_card_placeholder": "Enter ID card number 9 digits",
         "email": "Email",
         "email_placeholder": "Enter email address",
         "address": "Address",

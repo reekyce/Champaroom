@@ -6,7 +6,8 @@ from app.models.notification import Notification
 from app.services.notification_service import create_notification
 from app.services.telegram_service import (
     get_telegram_connection,
-    send_telegram_photo
+    send_telegram_photo,
+    build_invoice_reply_markup
 )
 from app.services.invoice_render_service import (
     render_invoice_outputs
@@ -119,11 +120,17 @@ def notify_operator_move_in_completed(booking, booking_invoice):
             f"Actual Move-in Date: {actual_move_in_date}\n\n"
             "Your booking invoice has been updated."
         )
+        
+        # Build the action button using the invoice's current state.
+        reply_markup = build_invoice_reply_markup(
+            booking_invoice
+        )
 
         telegram_sent = send_telegram_photo(
             chat_id=connection.chat_id,
             photo_bytes=invoice_png,
-            caption=caption
+            caption=caption,
+             reply_markup=reply_markup
         )
 
         if not telegram_sent:

@@ -226,6 +226,58 @@ def send_telegram_message_result(chat_id, message, reply_markup=None):
         return None
 
 
+
+def build_invoice_reply_markup(payment):
+    """
+    Build an invoice action button based on invoice status
+    and the latest outstanding balance.
+    """
+
+    invoice_status = (
+        payment.invoice_status or ""
+    ).strip().lower()
+
+    # Draft invoice: open the invoice preview to issue it.
+    if invoice_status == "draft":
+        return {
+            "inline_keyboard": [
+                [
+                    {
+                        "text": "📄 Issue Invoice",
+                        "url": (
+                            "https://champaroom.onrender.com/"
+                            f"invoices/{payment.payment_id}/preview"
+                        )
+                    }
+                ]
+            ]
+        }
+
+    # Issued invoice: allow payment recording if balance remains.
+    if invoice_status == "issued":
+
+        if payment.remaining_balance > 0:
+            return {
+                "inline_keyboard": [
+                    [
+                        {
+                            "text": "💳 Confirm Payment",
+                            "url": (
+                                "https://champaroom.onrender.com/"
+                                f"payments/{payment.payment_id}/record"
+                            )
+                        }
+                    ]
+                ]
+            }
+
+        # Fully paid.
+        return None
+
+    # Cancelled or unsupported status.
+    return None
+
+
 def send_telegram_message(chat_id, message, reply_markup=None):
     """Send a Telegram message. Returns True when successful."""
 

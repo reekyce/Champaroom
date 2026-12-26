@@ -1,6 +1,8 @@
 
+import re
 from datetime import datetime, timezone
 
+from sqlalchemy.orm import validates
 from app.extensions import db
 
 
@@ -17,9 +19,8 @@ class Tenant(db.Model):
 
         # ID card number is unique within each operator.
         db.UniqueConstraint(
-            "created_by",
             "id_card_number",
-            name="uq_tenant_operator_id_card"
+            name="uq_tenant_id_card_global"
         ),
     )
 
@@ -67,7 +68,7 @@ class Tenant(db.Model):
 
     # ID card number is unique within each operator.
     id_card_number = db.Column(
-        db.String(150),
+        db.String(9),
         nullable=True
     )
 
@@ -106,3 +107,15 @@ class Tenant(db.Model):
 
     def __repr__(self):
         return f"<Tenant {self.tenant_code}>"
+
+@validates("id_card_number")
+def validate_id_card_number(self, key, value):
+    if value is not None and value != "":
+        value = value.strip()
+
+        if not re.fullmatch(r"\d{9}", value):
+            raise ValueError(
+                "ID card number must contain exactly 9 digits."
+            )
+
+    return value or None

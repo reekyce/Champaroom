@@ -1,4 +1,5 @@
 
+import re
 import os
 import uuid
 
@@ -60,6 +61,35 @@ ALLOWED_IMAGE_FORMATS = {
     "WEBP": ("webp", "image/webp")
 }
 
+
+def validate_id_card_number(value):
+    if not value:
+        return
+
+    if not re.fullmatch(r"[0-9]{9}", value):
+        raise ValueError(
+            "ID card number must contain exactly 9 digits."
+        )
+
+
+def check_duplicate_id_card(id_card_number, tenant_id=None):
+
+    if not id_card_number:
+        return
+
+    query = Tenant.query.filter_by(
+        id_card_number=id_card_number
+    )
+
+    if tenant_id is not None:
+        query = query.filter(
+            Tenant.tenant_id != tenant_id
+        )
+
+    if query.first():
+        raise ValueError(
+            "This identity card number is already registered."
+        )
 
 # =========================
 # UPLOAD ID CARD TO R2
@@ -401,6 +431,9 @@ def add_tenant():
                 raise ValueError(
                     "Please select a valid gender."
                 )
+                
+            validate_id_card_number(id_card_number)
+            check_duplicate_id_card(id_card_number)
 
             if status not in ["Active", "Inactive"]:
                 raise ValueError(
@@ -622,6 +655,12 @@ def edit_tenant(tenant_id):
                 raise ValueError(
                     "Please select a valid gender."
                 )
+            
+            validate_id_card_number(id_card_number)
+            check_duplicate_id_card(
+                id_card_number,
+                tenant_id=tenant.tenant_id
+            )
 
             if status not in ["Active", "Inactive"]:
                 raise ValueError(

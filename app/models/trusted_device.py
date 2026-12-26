@@ -44,7 +44,7 @@ class TrustedDevice(db.Model):
 
     expires_at = db.Column(
         db.DateTime(timezone=True),
-        nullable=False
+        nullable=True
     )
 
     is_revoked = db.Column(

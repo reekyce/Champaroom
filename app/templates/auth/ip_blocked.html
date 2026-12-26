@@ -1,0 +1,148 @@
+
+{% if ip_blocked %}
+
+<style>
+.ip-block-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(0, 0, 0, .58);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: blockFade .3s ease;
+}
+
+.ip-block-popup {
+    width: 100%;
+    max-width: 420px;
+    padding: 30px;
+    border-radius: 18px;
+    text-align: center;
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    box-shadow: 0 20px 60px rgba(0,0,0,.25);
+    animation: blockZoom .45s ease;
+}
+
+.ip-block-icon {
+    width: 85px;
+    height: 85px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(220,53,69,.12);
+    animation: blockPulse 2s infinite;
+}
+
+.ip-block-icon i {
+    color: #dc3545;
+    font-size: 42px;
+}
+
+.ip-block-popup h4 {
+    font-weight: 750;
+}
+
+.ip-block-message {
+    padding: 15px;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+
+.ip-block-message.permanent {
+    background: rgba(220,53,69,.12);
+    color: #dc3545;
+}
+
+.ip-block-message.temporary {
+    background: rgba(255,193,7,.15);
+    color: #b58100;
+}
+
+@keyframes blockFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes blockZoom {
+    from {
+        opacity: 0;
+        transform: scale(.8) translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes blockPulse {
+    50% {
+        box-shadow: 0 0 0 12px rgba(220,53,69,0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ip-block-overlay,
+    .ip-block-popup,
+    .ip-block-icon {
+        animation: none !important;
+    }
+}
+</style>
+
+<div class="ip-block-overlay">
+    <div class="ip-block-popup">
+
+        <div class="ip-block-icon">
+            <i class="bi bi-shield-lock-fill"></i>
+        </div>
+
+        <h4>Access Blocked</h4>
+
+        {% if permanently_blocked %}
+
+            <p class="text-muted">
+                Too many unsuccessful login attempts have been detected.
+            </p>
+
+            <div class="ip-block-message permanent">
+                <strong>Permanent IP Block</strong>
+                <p class="small mb-0 mt-2">
+                    Your IP address has been permanently blocked.
+                    Please contact the administrator.
+                </p>
+            </div>
+
+        {% else %}
+
+            <p class="text-muted">
+                Your IP address has been temporarily blocked
+                due to too many unsuccessful login attempts.
+            </p>
+
+            <div class="ip-block-message temporary">
+                <strong>Temporary IP Block</strong>
+                {% if blocked_until %}
+                    <p class="small mb-0 mt-2">
+                        Try again after:
+                        <strong>{{ blocked_until }}</strong>
+                    </p>
+                {% endif %}
+            </div>
+
+        {% endif %}
+
+        <button type="button"
+                class="btn btn-danger px-4"
+                onclick="document.querySelector('.ip-block-overlay').remove()">
+            Close
+        </button>
+
+    </div>
+</div>
+
+{% endif %}

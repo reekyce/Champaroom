@@ -12,7 +12,8 @@ from flask import (
     url_for,
     flash,
     make_response,
-    current_app
+    current_app,
+    session
 )
 
 from flask_login import (
@@ -29,6 +30,14 @@ from app.services.auth_service import (
     create_user
 )
 
+from app.services.login_ip_block_service import (
+    get_locked_ip_state,
+    is_ip_blocked,
+    get_block_message,
+    record_failed_attempt,
+    reset_after_success
+)
+
 
 auth_bp = Blueprint(
     "auth",
@@ -37,7 +46,8 @@ auth_bp = Blueprint(
 )
 
 DEVICE_COOKIE = "chomparoom_trusted_device"
-DEVICE_DAYS = 30
+DEVICE_DAYS = 400 * 24 * 60 * 60
+DEVICE_COOKIE_MAX_AGE = 400 * 24 * 60 * 60
 
 
 # ==========================================
@@ -96,7 +106,7 @@ def set_device_cookie(response, token):
     response.set_cookie(
         DEVICE_COOKIE,
         token,
-        max_age=DEVICE_DAYS * 24 * 60 * 60,
+        max=DEVICE_COOKIE_MAX_AGE,
         httponly=True,
         secure=get_secure_cookie_setting(),
         samesite="Lax",
@@ -129,6 +139,48 @@ def login():
 
     if request.method == "POST":
 
+        ip_state = get_locked_ip_state()
+
+        if ip_state is None:
+            current_app.logger.error(
+                "Unable to determine client IP during login."
+            )
+            flash(
+                "Unable to verify your connection. Please try again.",
+                "danger"
+            )
+            return render_template("auth/login.html"), 503
+        
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        remember_device = (
+            request.form.get("remember_device") == "on"
+        )
+
+        # Check whether this IP is already blocked.
+        if is_ip_blocked(ip_state):
+
+            record_login_activity(
+                attempted_username=username or None,
+                status="blocked",
+                method="password",
+                failure_reason=get_block_message(ip_state)
+            )
+
+            db.session.commit()
+
+            blocked_until = ip_state.blocked_until
+
+            return render_template(
+                "auth/ip_blocked.html",
+                permanently_blocked=ip_state.permanently_blocked,
+                blocked_until=(
+                    blocked_until.strftime("%Y-%m-%d %H:%M UTC")
+                    if blocked_until else None
+                )
+            ), 403
+
         username = request.form.get(
             "username", ""
         ).strip()
@@ -141,6 +193,8 @@ def login():
 
         if not username or not password:
 
+            db.session.rollback()
+
             flash(
                 "Please enter your username and password.",
                 "warning"
@@ -148,12 +202,17 @@ def login():
 
             return redirect(url_for("auth.login"))
 
-        user = authenticate_user(username, password)
+        user = authenticate_user(
+            username,
+            password
+        )
 
         if user:
 
-            # Remove previous trusted device token
-            # from this browser when remembering again.
+            # A successful login resets the temporary
+            # escalation process.
+            reset_after_success(ip_state)
+
             existing_token = request.cookies.get(
                 DEVICE_COOKIE
             )
@@ -168,9 +227,14 @@ def login():
                 if old_device:
                     old_device.is_revoked = True
 
-            login_user(user, remember=False)
+            # Keep the Flask login session persistent.
+            session.permanent = True
 
-            # Record successful password login
+            login_user(
+                user,
+                remember=False
+            )
+
             record_login_activity(
                 user=user,
                 status="success",
@@ -198,41 +262,77 @@ def login():
                     created_at=now,
                     last_used_at=now,
 
-                    expires_at=(
-                        now + timedelta(days=DEVICE_DAYS)
-                    )
+                    # No database expiration.
+                    expires_at=None
                 )
 
                 db.session.add(device)
-                db.session.commit()
 
-                set_device_cookie(response, token)
+                set_device_cookie(
+                    response,
+                    token
+                )
 
             else:
 
-                db.session.commit()
-
                 clear_device_cookie(response)
 
-            flash("Welcome back!", "success")
+            db.session.commit()
+
+            flash(
+                "Welcome back!",
+                "success"
+            )
 
             return response
 
-        # Record failed password login
+        # Invalid username/password.
+        block_result = record_failed_attempt(
+            ip_state
+        )
+
+        failure_reason = "Invalid username or password."
+
+        if block_result == "temporary":
+            failure_reason = (
+                "Six failed login attempts. "
+                "IP temporarily blocked for 30 minutes."
+            )
+
+        elif block_result == "permanent":
+            failure_reason = (
+                "Invalid login after temporary block expired. "
+                "IP permanently blocked."
+            )
+
         record_login_activity(
             attempted_username=username,
             status="failed",
             method="password",
-            failure_reason="Invalid username or password."
+            failure_reason=failure_reason
         )
 
         db.session.commit()
+
+        # Show the block page immediately when the limit is reached.
+        if block_result in ("temporary", "permanent"):
+
+            blocked_until = ip_state.blocked_until
+
+            return render_template(
+                "auth/ip_blocked.html",
+                permanently_blocked=ip_state.permanently_blocked,
+                blocked_until=(
+                    blocked_until.strftime("%Y-%m-%d %H:%M UTC")
+                    if blocked_until else None
+                )
+            ), 403
 
         flash(
             "Invalid username or password.",
             "danger"
         )
-
+    
     return render_template("auth/login.html")
 
 # ==========================================

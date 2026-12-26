@@ -1,4 +1,5 @@
 import re
+import ipaddress
 
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -141,7 +142,7 @@ def record_login_activity(
 
         role=user.role if user else None,
 
-        ip_address=request.remote_addr,
+        ip_address=get_client_ip(),
 
         device_type=device_info["device_type"],
 
@@ -165,3 +166,18 @@ def record_login_activity(
     db.session.add(record)
 
     return record
+
+def get_client_ip():
+    
+    raw_ip = request.remote_addr
+    
+    if not raw_ip:
+        return None
+    
+    try:
+        return ipaddress.ip_address(
+            raw_ip
+        ).compressed
+        
+    except ValueError:
+        return None

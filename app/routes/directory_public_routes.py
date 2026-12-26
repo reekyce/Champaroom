@@ -102,7 +102,7 @@ def get_operator_business_logo(user_id):
             mimetype=content_type,
             download_name=f"operator-{user_id}-logo{extension}",
             as_attachment=False,
-            max_age=300
+            DEVICE_COOKIE_MAX_AGE = 400 * 24 * 60 * 60
         )
 
         response.headers["X-Content-Type-Options"] = "nosniff"

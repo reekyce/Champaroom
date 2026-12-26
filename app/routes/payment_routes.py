@@ -1511,6 +1511,20 @@ def invoice_detail(payment_id):
 def record_transaction(payment_id):
 
     payment = get_accessible_payment(payment_id)
+    
+    # Only issued invoices can receive payments.
+    if (payment.invoice_status or "").strip().lower() != "issued":
+        flash(
+            "This invoice must be issued before recording a payment.",
+            "warning"
+        )
+
+        return redirect(
+            url_for(
+                "payments.invoice_detail",
+                payment_id=payment_id
+            )
+        )
 
     if payment.remaining_balance <= 0:
         flash(

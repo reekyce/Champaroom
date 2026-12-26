@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 
+from datetime import timedelta
 from dotenv import load_dotenv
 from sqlalchemy import URL
 
@@ -34,6 +35,12 @@ class Config:
 
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
+    
+    # Persistent login session (no automatic expiration)
+    SESSION_PERMANENT = True
+    PERMANENT_SESSION_LIFETIME = timedelta(days=36500)
+
+    SESSION_REFRESH_EACH_REQUEST = True
 
     # =================================================
     # DATABASE: SUPABASE POSTGRESQL

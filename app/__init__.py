@@ -93,20 +93,26 @@ def create_app():
 
         now = datetime.now(timezone.utc)
 
-        expires_at = device.expires_at
+        if (
+            device.expires_at is not None
+            and device.expires_at <= now
+        ):
+        
+            if expires_at is not None:
 
-        # Handle database datetimes returned without timezone info.
-        if expires_at.tzinfo is None:
-            expires_at = expires_at.replace(
-                tzinfo=timezone.utc
-            )
+                # Handle database datetimes returned without timezone info.
+                if expires_at.tzinfo is None:
+                    expires_at = expires_at.replace(
+                        tzinfo=timezone.utc
+                    )
 
-        if expires_at <= now:
-            device.is_revoked = True
-            db.session.commit()
+                if expires_at <= now:
+                    
+                    device.is_revoked = True
+                    db.session.commit()
 
-            g.clear_trusted_device_cookie = True
-            return
+                    g.clear_trusted_device_cookie = True
+                    return
 
         user = db.session.get(
             User,
@@ -120,12 +126,14 @@ def create_app():
 
             g.clear_trusted_device_cookie = True
             return
+        
+        session.permanent = True
 
         # Restore login without requiring password.
         login_user(
             user,
             remember=False,
-            fresh=False
+            fresh=False,
         )
         
         # Record trusted device login activity
@@ -138,9 +146,7 @@ def create_app():
 
         # Renew the device for another 30 days.
         device.last_used_at = now
-        device.expires_at = (
-            now + timedelta(days=30)
-        )
+        device.expires_at = None
 
         db.session.commit()
 
@@ -165,7 +171,7 @@ def create_app():
             response.set_cookie(
                 "chomparoom_trusted_device",
                 token,
-                max_age=30 * 24 * 60 * 60,
+                DEVICE_COOKIE_MAX_AGE = 400 * 24 * 60 * 60,
                 httponly=True,
                 secure=secure_cookie,
                 samesite="Lax",

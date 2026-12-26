@@ -23,6 +23,7 @@ from app.models.trusted_device import TrustedDevice
 from app.models.telegram_connection import TelegramConnection
 from app.models.telegram_utility_session import TelegramUtilitySession
 from app.models.login_history import LoginHistory
+from app.models.login_ip_block import LoginIPBlock
 
 __all__ = [
     "User",
@@ -49,5 +50,6 @@ __all__ = [
     "TrustedDevice",
     "TelegramConnection",
     "TelegramUtilitySession",
-    "LoginHistory"
+    "LoginHistory",
+    "LoginIPBlock"
 ]

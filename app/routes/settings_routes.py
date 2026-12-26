@@ -9,7 +9,7 @@ from io import BytesIO
 import hashlib
 import hmac
 import secrets
-import time
+import time as time_models
 
 from datetime import datetime, date, time, timezone, timedelta
 from pathlib import Path
@@ -39,6 +39,7 @@ from app.extensions import db
 from app.models import UserPreference
 from app.models.invoice_template import InvoiceTemplate
 from app.models.login_history import LoginHistory
+from app.models.login_ip_block import LoginIPBlock
 from app.integrations.champarentalroom import sync_operator_profile
 from app.services.r2_storage_service import get_r2_object_bytes
 
@@ -97,7 +98,7 @@ def _directory_api_request(remote_path):
 
     query_string = request.query_string
 
-    timestamp = str(int(time.time()))
+    timestamp = str(int(time_models.time()))
     nonce = secrets.token_urlsafe(24)
 
     body_hash = hashlib.sha256(body).hexdigest()
@@ -1242,7 +1243,7 @@ def directory_logo_preview():
         response = send_file(
             BytesIO(image_bytes),
             mimetype=mime_type,
-            max_age=0
+            DEVICE_COOKIE_MAX_AGE = 400 * 24 * 60 * 60
         )
 
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -1305,7 +1306,7 @@ def login_activity():
         query = query.filter(LoginHistory.role == role)
 
     # Login status filter
-    if status in ["success", "failed"]:
+    if status in ["success", "failed", "blocked"]:
         query = query.filter(LoginHistory.login_status == status)
 
     # Start date: Cambodia midnight converted to UTC
@@ -1380,10 +1381,15 @@ def login_activity():
         if day not in daily_data:
             daily_data[day] = {
                 "success": 0,
-                "failed": 0
+                "failed": 0,
+                "blocked": 0
             }
 
-        if row.login_status in ["success", "failed"]:
+        if row.login_status in [
+            "success", 
+            "failed", 
+            "blocked"
+        ]:
             daily_data[day][row.login_status] = row.total
 
     # --------------------------------------------------
@@ -1456,14 +1462,19 @@ def login_activity():
             "failed": [
                 item["failed"]
                 for item in daily_data.values()
+            ],
+            "blocked": [
+                item["blocked"]
+                for item in daily_data.values()
             ]
         },
 
         "status": {
-            "labels": ["Successful", "Failed"],
+            "labels": ["Successful", "Failed", "Blocked"],
             "values": [
                 status_counts.get("success", 0),
-                status_counts.get("failed", 0)
+                status_counts.get("failed", 0),
+                status_counts.get("blocked", 0)
             ]
         },
 
@@ -1505,6 +1516,24 @@ def login_activity():
         per_page=25,
         error_out=False
     )
+    
+    ip_blocks = (
+        LoginIPBlock.query
+        .filter(
+            or_(
+                LoginIPBlock.permanently_blocked.is_(True),
+                LoginIPBlock.blocked_until.isnot(None),
+                LoginIPBlock.failed_attempts > 0
+            )
+        )
+        .order_by(
+            LoginIPBlock.permanently_blocked.desc(),
+            LoginIPBlock.updated_at.desc()
+        )
+        .all()
+    )
+    
+    now_utc = datetime.now(timezone.utc)
 
     return render_template(
         "settings/login_activity.html",
@@ -1515,7 +1544,56 @@ def login_activity():
         status=status,
         start_date=start_date_value,
         end_date=end_date_value,
-        chart_data=chart_data
+        chart_data=chart_data,
+        ip_blocks=ip_blocks,
+        now_utc=now_utc
+        
     )
+
+
+@settings_bp.route(
+    "/login-ip-blocks/<int:block_id>/unblock",
+    methods=["POST"]
+)
+@login_required
+def unblock_login_ip(block_id):
+
+    admin_required()
+
+    block = LoginIPBlock.query.get_or_404(block_id)
+
+    ip_address = block.ip_address
+
+    try:
+        block.failed_attempts = 0
+        block.blocked_until = None
+        block.permanently_blocked = False
+        block.escalate_on_next_failure = False
+        block.last_failed_at = None
+        block.updated_at = datetime.now(timezone.utc)
+
+        db.session.commit()
+
+        flash(
+            f"IP address {ip_address} has been unblocked.",
+            "success"
+        )
+
+    except Exception:
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "Failed to unblock IP address %s.",
+            ip_address
+        )
+
+        flash(
+            "Unable to unblock this IP address. Please try again.",
+            "danger"
+        )
+
+    return redirect(
+        url_for("settings.login_activity")
+    )  
 
     

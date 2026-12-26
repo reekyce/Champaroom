@@ -627,7 +627,7 @@
                     <div class="mb-3">
                         <small class="text-muted" data-i18n="booking_details.created_at">Created At</small>
                         <div class="fw-semibold">
-                            {{ booking.created_at.strftime('%d %b %Y, %I:%M %p') if booking.created_at else '-' }}
+                            {{ booking.created_at | cambodia_time('%d %b %Y, %I:%M %p') }}
                         </div>
                     </div>
 
@@ -636,7 +636,7 @@
                     <div>
                         <small class="text-muted" data-i18n="booking_details.last_updated">Last Updated</small>
                         <div class="fw-semibold">
-                            {{ booking.updated_at.strftime('%d %b %Y, %I:%M %p') if booking.updated_at else '-' }}
+                            {{ booking.updated_at | cambodia_time('%d %b %Y, %I:%M %p') }}
                         </div>
                     </div>
 

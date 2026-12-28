@@ -101,7 +101,7 @@ href="{{ url_for('static', filename='css/telegram.css') }}">
                             </label>
                             <div class="fw-semibold">
                                 {% if connection.connected_at %}
-                                    {{ connection.connected_at.strftime('%d %B %Y, %I:%M %p') }}
+                                    {{ connection.connected_at | cambodia_time('%d %B %Y, %I:%M %p') }}
                                 {% else %}
                                     <span data-i18n="telegram.not_available">
                                         Not available

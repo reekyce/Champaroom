@@ -5,9 +5,12 @@
 
 <div class="container-fluid">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <h2 class="fw-bold mb-1" data-i18n="tenants.edit_tenant">Edit Tenant</h2>
+            <h2 class="fw-bold mb-1" data-i18n="tenants.edit_tenant">
+                Edit Tenant
+            </h2>
             <p class="text-muted mb-0" data-i18n="tenants.edit_subtitle">
                 Update tenant information
             </p>
@@ -21,136 +24,191 @@
     </div>
 
     <div class="card border-0 shadow-sm">
-        <div class="card-body p-4">
+        <div class="card-body p-3 p-md-4">
 
             <form method="POST" enctype="multipart/form-data">
 
-                <input type="hidden" name="csrf_token"
+                <input type="hidden"
+                       name="csrf_token"
                        value="{{ csrf_token() }}">
 
-                <h5 class="fw-bold mb-3" data-i18n="tenants.personal_information">
-                    Personal Information
-                </h5>
+                <div class="row g-4">
 
-                <div class="row g-3">
+                    <!-- LEFT: Personal Information -->
+                    <div class="col-12 col-xl-8">
 
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">
-                            <span data-i18n="tenants.tenant_code">Tenant Code</span> *
-                        </label>
-                        <input type="text"
-                               name="tenant_code"
-                               class="form-control"
-                               value="{{ request.form.get('tenant_code', tenant.tenant_code) }}"
-                               required>
+                        <h5 class="fw-bold mb-3"
+                            data-i18n="tenants.personal_information">
+                            Personal Information
+                        </h5>
+
+                        <div class="row row-cols-1 row-cols-md-2 g-3">
+
+                            <!-- Tenant Code -->
+                            <div class="col">
+                                <label class="form-label fw-semibold">
+                                    <span data-i18n="tenants.tenant_code">Tenant Code</span> *
+                                </label>
+
+                                <input type="text"
+                                       name="tenant_code"
+                                       class="form-control"
+                                       value="{{ request.form.get('tenant_code', tenant.tenant_code) }}"
+                                       required>
+                            </div>
+
+                            <!-- Full Name -->
+                            <div class="col">
+                                <label class="form-label fw-semibold">
+                                    <span data-i18n="tenants.full_name">Full Name</span> *
+                                </label>
+
+                                <input type="text"
+                                       name="full_name"
+                                       class="form-control"
+                                       value="{{ request.form.get('full_name', tenant.full_name) }}"
+                                       required>
+                            </div>
+
+                            <!-- Gender -->
+                            <div class="col">
+                                <label class="form-label fw-semibold"
+                                       data-i18n="tenants.gender">
+                                    Gender *
+                                </label>
+
+                                <select name="gender"
+                                        class="form-select"
+                                        required>
+
+                                    <option value="Male"
+                                            data-i18n="tenants.male"
+                                            {% if request.form.get('gender', tenant.gender) == 'Male' %}selected{% endif %}>
+                                        Male
+                                    </option>
+
+                                    <option value="Female"
+                                            data-i18n="tenants.female"
+                                            {% if request.form.get('gender', tenant.gender) == 'Female' %}selected{% endif %}>
+                                        Female
+                                    </option>
+
+                                    <option value="Other"
+                                            data-i18n="tenants.other"
+                                            {% if request.form.get('gender', tenant.gender) == 'Other' %}selected{% endif %}>
+                                        Other
+                                    </option>
+
+                                </select>
+                            </div>
+
+                            <!-- Date of Birth -->
+                            <div class="col">
+                                <label class="form-label fw-semibold"
+                                       data-i18n="tenants.date_of_birth">
+                                    Date of Birth
+                                </label>
+
+                                <input type="date"
+                                       name="date_of_birth"
+                                       class="form-control"
+                                       value="{{ request.form.get('date_of_birth', tenant.date_of_birth.strftime('%Y-%m-%d') if tenant.date_of_birth else '') }}"
+                                       max="{{ now_date if now_date is defined else '' }}">
+                            </div>
+
+                            <!-- Phone -->
+                            <div class="col">
+                                <label class="form-label fw-semibold">
+                                    <span data-i18n="tenants.phone_number">Phone</span> *
+                                </label>
+
+                                <input type="text"
+                                       name="phone"
+                                       class="form-control"
+                                       value="{{ request.form.get('phone', tenant.phone) }}"
+                                       required>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="col">
+                                <label class="form-label fw-semibold"
+                                       data-i18n="tenants.email">
+                                    Email
+                                </label>
+
+                                <input type="email"
+                                       name="email"
+                                       class="form-control"
+                                       value="{{ request.form.get('email', tenant.email or '') }}">
+                            </div>
+
+                            <!-- ID Card Number -->
+                            <div class="col">
+                                <label class="form-label fw-semibold"
+                                       data-i18n="tenants.id_card_number">
+                                    ID Card Number
+                                </label>
+
+                                <input type="text"
+                                       name="id_card_number"
+                                       class="form-control"
+                                       value="{{ request.form.get('id_card_number', tenant.id_card_number or '') }}"
+                                       placeholder="Enter ID card number 9 digits"
+                                       data-i18n-placeholder="tenants.enter_id_card_number">
+                            </div>
+
+                            <!-- Status -->
+                            <div class="col">
+                                <label for="status" class="form-label fw-semibold">
+                                    <span data-i18n="tenants.status">Status</span>
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <select name="status"
+                                        id="status"
+                                        class="form-select"
+                                        required>
+
+                                    <option value="Active"
+                                            data-i18n="tenants.active"
+                                            {% if request.form.get('status', tenant.status) == 'Active' %}selected{% endif %}>
+                                        Active
+                                    </option>
+
+                                    <option value="Inactive"
+                                            data-i18n="tenants.inactive"
+                                            {% if request.form.get('status', tenant.status) == 'Inactive' %}selected{% endif %}>
+                                        Inactive
+                                    </option>
+
+                                </select>
+                            </div>
+
+                            <!-- Address -->
+                            <div class="col-12">
+                                <label class="form-label fw-semibold"
+                                       data-i18n="tenants.address">
+                                    Address
+                                </label>
+
+                                <textarea name="address"
+                                          class="form-control"
+                                          rows="3"
+                                          placeholder="Enter address"
+                                          data-i18n-placeholder="tenants.enter_address">{{ request.form.get('address', tenant.address or '') }}</textarea>
+                            </div>
+
+                        </div>
+
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">
-                            <span data-i18n="tenants.full_name">Full Name</span> *
-                        </label>
-                        <input type="text"
-                               name="full_name"
-                               class="form-control"
-                               value="{{ request.form.get('full_name', tenant.full_name) }}"
-                               required>
-                    </div>
+                    <!-- RIGHT: ID Card Image -->
+                    <div class="col-12 col-xl-4">
 
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold"
-                               data-i18n="tenants.gender">Gender *</label>
-                        <select name="gender" class="form-select" required>
-                            <option value="Male"
-                                data-i18n="tenants.male"
-                                {% if request.form.get('gender', tenant.gender) == 'Male' %}selected{% endif %}>
-                                Male
-                            </option>
-                            <option value="Female"
-                                data-i18n="tenants.female"
-                                {% if request.form.get('gender', tenant.gender) == 'Female' %}selected{% endif %}>
-                                Female
-                            </option>
-                            <option value="Other"
-                                data-i18n="tenants.other"
-                                {% if request.form.get('gender', tenant.gender) == 'Other' %}selected{% endif %}>
-                                Other
-                            </option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold"
-                               data-i18n="tenants.date_of_birth">Date of Birth</label>
-                        <input type="date"
-                               name="date_of_birth"
-                               class="form-control"
-                               value="{{ request.form.get('date_of_birth', tenant.date_of_birth.strftime('%Y-%m-%d') if tenant.date_of_birth else '') }}"
-                               max="{{ now_date if now_date is defined else '' }}">
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">
-                            <span data-i18n="tenants.phone_number">Phone</span> *
-                        </label>
-                        <input type="text"
-                               name="phone"
-                               class="form-control"
-                               value="{{ request.form.get('phone', tenant.phone) }}"
-                               required>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold"
-                               data-i18n="tenants.email">Email</label>
-                        <input type="email"
-                               name="email"
-                               class="form-control"
-                               value="{{ request.form.get('email', tenant.email or '') }}">
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold"
-                               data-i18n="tenants.id_card_number">ID Card Number</label>
-                        <input type="text"
-                               name="id_card_number"
-                               class="form-control"
-                               value="{{ request.form.get('id_card_number', tenant.id_card_number or '') }}"
-                               placeholder="Enter ID card number 9 digits"
-                               data-i18n-placeholder="tenants.enter_id_card_number">
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="status" class="form-label fw-semibold">
-                            <span data-i18n="tenants.status">Status</span>
-                            <span class="text-danger">*</span>
-                        </label>
-
-                        <select name="status" id="status" class="form-select" required>
-                            <option value="Active"
-                                data-i18n="tenants.active"
-                                {% if request.form.get('status', tenant.status) == 'Active' %}selected{% endif %}>
-                                Active
-                            </option>
-
-                            <option value="Inactive"
-                                data-i18n="tenants.inactive"
-                                {% if request.form.get('status', tenant.status) == 'Inactive' %}selected{% endif %}>
-                                Inactive
-                            </option>
-                        </select>
-                    </div>
-
-                    <div class="col-12">
-                        <label class="form-label fw-semibold"
-                               data-i18n="tenants.address">Address</label>
-                        <textarea name="address"
-                                  class="form-control"
-                                  rows="3"
-                                  placeholder="Enter address"
-                                  data-i18n-placeholder="tenants.enter_address">{{ request.form.get('address', tenant.address or '') }}</textarea>
-                    </div>
-
-                    <div class="col-12">
+                        <h5 class="fw-bold mb-3"
+                            data-i18n="tenants.id_card_front_title">
+                            ID Card Image
+                        </h5>
 
                         <hr class="my-2">
 
@@ -168,13 +226,15 @@
                                 Current ID card image
                             </p>
 
-                            <div class="card border" style="max-width: 420px;">
+                            <div class="card border">
                                 <div class="card-body text-center">
+
                                     <img src="{{ id_card_front_url }}"
                                          alt="Current ID Card"
                                          class="img-fluid rounded"
                                          style="max-height: 250px; object-fit: contain;"
                                          onerror="this.parentElement.innerHTML='<p class=\'text-danger small mb-0\'>Unable to load ID card image.</p>'">
+
                                 </div>
                             </div>
 
@@ -185,6 +245,7 @@
                         <div id="noExistingImage"
                              class="alert alert-light border small">
                             <i class="bi bi-info-circle me-1"></i>
+
                             <span data-i18n="tenants.no_id_card_image">
                                 No ID card image uploaded yet.
                             </span>
@@ -192,6 +253,7 @@
 
                         {% endif %}
 
+                        <!-- File Input -->
                         <input type="file"
                                name="id_card_front"
                                id="id_card_front"
@@ -203,19 +265,23 @@
                                 Select a new image to replace the current one.
                                 Leave empty to keep the existing image.
                             </span>
+
                             <span data-i18n="tenants.image_formats">
                                 JPG, JPEG, PNG or WEBP. Maximum size: 5 MB.
                             </span>
                         </small>
 
-                        <div id="idCardPreviewContainer" class="mt-3 d-none">
+                        <!-- New Image Preview -->
+                        <div id="idCardPreviewContainer"
+                             class="mt-3 d-none">
 
-                            <div class="card border" style="max-width: 420px;">
+                            <div class="card border">
 
-                                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                                <div class="card-header bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
 
                                     <span class="fw-semibold small">
                                         <i class="bi bi-image me-1"></i>
+
                                         <span data-i18n="tenants.new_image_preview">
                                             New Image Preview
                                         </span>
@@ -224,10 +290,13 @@
                                     <button type="button"
                                             class="btn btn-sm btn-outline-danger"
                                             id="removeIdCard">
+
                                         <i class="bi bi-x-lg me-1"></i>
+
                                         <span data-i18n="tenants.cancel_replacement">
                                             Cancel Replacement
                                         </span>
+
                                     </button>
 
                                 </div>
@@ -250,6 +319,7 @@
 
                         </div>
 
+                        <!-- Upload Error -->
                         <div id="idCardError"
                              class="text-danger small mt-2 d-none">
                         </div>
@@ -258,19 +328,23 @@
 
                 </div>
 
+                <!-- Footer Actions -->
                 <hr class="my-4">
 
-                <div class="d-flex justify-content-end gap-2">
+                <div class="d-flex flex-column-reverse flex-sm-row justify-content-end gap-2">
 
                     <a href="{{ url_for('tenants.tenant_detail', tenant_id=tenant.tenant_id) }}"
-                       class="btn btn-light"
-                       data-i18n="tenants.cancel">
-                        Cancel
+                       class="btn btn-light">
+                        <span data-i18n="tenants.cancel">Cancel</span>
                     </a>
 
-                    <button type="submit" class="btn btn-primary">
+                    <button type="submit"
+                            class="btn btn-primary">
                         <i class="bi bi-check-circle"></i>
-                        <span data-i18n="tenants.update_tenant">Update Tenant</span>
+
+                        <span data-i18n="tenants.update_tenant">
+                            Update Tenant
+                        </span>
                     </button>
 
                 </div>

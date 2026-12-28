@@ -3,17 +3,15 @@
 
 {% block title %}Notifications{% endblock %}
 
-{% block extra_css %}
+{% block content %}
+
 <link rel="stylesheet"
       href="{{ url_for('static', filename='css/notification.css') }}">
-{% endblock %}
-
-{% block content %}
 
 <div class="container-fluid py-4 notification-page">
 
     <!-- Page Header -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
 
         <div>
             <h2 class="fw-bold mb-1">
@@ -41,264 +39,294 @@
 
     </div>
 
-    <!-- Notification Summary -->
-    <div class="notification-summary mb-4">
 
-        <!-- Total Notifications -->
-        <div class="card shadow-sm total-card">
-            <div class="card-body d-flex align-items-center gap-3">
+    <!-- Main Layout -->
+    <div class="row g-4">
 
-                <div class="notification-summary-icon total-icon">
-                    <i class="bi bi-bell"></i>
+        <!-- Notification List -->
+        <div class="col-12 col-xl-9 order-2 order-xl-1">
+
+            <div class="card notification-list-card shadow-sm h-100">
+
+                <div class="card-header py-3">
+                    <h5 class="fw-bold mb-0"
+                        data-i18n="notifications.recent_notifications">
+                        Recent Notifications
+                    </h5>
                 </div>
 
-                <div class="min-w-0">
-                    <div class="text-muted small"
-                         data-i18n="notifications.total_notifications">
-                        Total Notifications
-                    </div>
+                <div class="card-body p-0">
 
-                    <h4 class="fw-bold mb-0">
-                        {{ notifications|length }}
-                    </h4>
-                </div>
+                    {% if notifications %}
 
-            </div>
-        </div>
+                        {% for notification in notifications %}
 
-        <!-- Unread Notifications -->
-        <div class="card shadow-sm unread-card">
-            <div class="card-body d-flex align-items-center gap-3">
+                        <div class="notification-item p-3 border-bottom
+                            {% if not notification.is_read %}unread{% endif %}">
 
-                <div class="notification-summary-icon unread-icon">
-                    <i class="bi bi-envelope"></i>
-                </div>
+                            <div class="d-flex gap-3 align-items-start">
 
-                <div class="min-w-0">
-                    <div class="text-muted small"
-                         data-i18n="notifications.unread_notifications">
-                        Unread Notifications
-                    </div>
+                                <!-- Notification Icon -->
+                                <div class="notification-icon flex-shrink-0
+                                    {% if notification.notification_type == 'payment_due' %}
+                                        payment-icon
+                                    {% elif notification.notification_type == 'overdue' %}
+                                        overdue-icon
+                                    {% elif notification.notification_type == 'utility_reminder' %}
+                                        utility-icon
+                                    {% elif notification.notification_type == 'water_reminder' %}
+                                        water-icon
+                                    {% elif notification.notification_type == 'electricity_reminder' %}
+                                        electricity-icon
+                                    {% else %}
+                                        default-icon
+                                    {% endif %}">
 
-                    <h4 class="fw-bold mb-0">
-                        {{ unread_count }}
-                    </h4>
-                </div>
+                                    {% if notification.notification_type == 'payment_due' %}
+                                        <i class="bi bi-cash-stack"></i>
 
-            </div>
-        </div>
+                                    {% elif notification.notification_type == 'overdue' %}
+                                        <i class="bi bi-exclamation-triangle"></i>
 
-    </div>
+                                    {% elif notification.notification_type == 'utility_reminder' %}
+                                        <i class="bi bi-droplet-half"></i>
 
-    <!-- Notification List -->
-    <div class="card notification-list-card shadow-sm">
+                                    {% elif notification.notification_type == 'water_reminder' %}
+                                        <i class="bi bi-droplet"></i>
 
-        <div class="card-header py-3">
-            <h5 class="fw-bold mb-0"
-                data-i18n="notifications.recent_notifications">
-                Recent Notifications
-            </h5>
-        </div>
+                                    {% elif notification.notification_type == 'electricity_reminder' %}
+                                        <i class="bi bi-lightning-charge"></i>
 
-        <div class="card-body p-0">
-
-            {% if notifications %}
-
-                {% for notification in notifications %}
-
-                <div class="notification-item p-3 border-bottom
-                    {% if not notification.is_read %}unread{% endif %}">
-
-                    <div class="d-flex gap-3 align-items-start">
-
-                        <!-- Notification Icon -->
-                        <div class="notification-icon
-                            {% if notification.notification_type == 'payment_due' %}
-                                payment-icon
-                            {% elif notification.notification_type == 'overdue' %}
-                                overdue-icon
-                            {% elif notification.notification_type == 'utility_reminder' %}
-                                utility-icon
-                            {% elif notification.notification_type == 'water_reminder' %}
-                                water-icon
-                            {% elif notification.notification_type == 'electricity_reminder' %}
-                                electricity-icon
-                            {% else %}
-                                default-icon
-                            {% endif %}">
-
-                            {% if notification.notification_type == 'payment_due' %}
-                                <i class="bi bi-cash-stack"></i>
-
-                            {% elif notification.notification_type == 'overdue' %}
-                                <i class="bi bi-exclamation-triangle"></i>
-
-                            {% elif notification.notification_type == 'utility_reminder' %}
-                                <i class="bi bi-droplet-half"></i>
-
-                            {% elif notification.notification_type == 'water_reminder' %}
-                                <i class="bi bi-droplet"></i>
-
-                            {% elif notification.notification_type == 'electricity_reminder' %}
-                                <i class="bi bi-lightning-charge"></i>
-
-                            {% else %}
-                                <i class="bi bi-bell"></i>
-                            {% endif %}
-
-                        </div>
-
-                        <!-- Notification Content -->
-                        <div class="flex-grow-1 min-w-0">
-
-                            <div class="d-flex flex-wrap justify-content-between gap-2">
-
-                                <div class="notification-content">
-
-                                    <h6 class="fw-bold mb-1">
-                                        {{ notification.title }}
-
-                                        {% if not notification.is_read %}
-                                            <span class="badge bg-primary ms-1"
-                                                  data-i18n="notifications.new">
-                                                New
-                                            </span>
-                                        {% endif %}
-                                    </h6>
-
-                                    <p class="text-muted mb-2">
-                                        {{ notification.message }}
-                                    </p>
+                                    {% else %}
+                                        <i class="bi bi-bell"></i>
+                                    {% endif %}
 
                                 </div>
 
-                                <small class="text-muted text-nowrap notification-time">
-                                    <i class="bi bi-clock me-1"></i>
-                                    {{ notification.created_at | cambodia_time('%d %b %Y, %I:%M %p') }}
-                                </small>
 
-                            </div>
+                                <!-- Notification Content -->
+                                <div class="flex-grow-1 min-w-0">
 
-                            <!-- Notification Actions -->
-                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <div class="d-flex flex-column flex-xl-row justify-content-between gap-2">
 
-                                {% if notification.notification_type == 'payment_due' %}
+                                        <div class="notification-content min-w-0">
 
-                                    <span class="badge bg-warning text-dark"
-                                          data-i18n="notifications.payment_due">
-                                        Payment Due
-                                    </span>
+                                            <h6 class="fw-bold mb-1">
+                                                {{ notification.title }}
 
-                                {% elif notification.notification_type == 'overdue' %}
+                                                {% if not notification.is_read %}
+                                                    <span class="badge bg-primary ms-1"
+                                                          data-i18n="notifications.new">
+                                                        New
+                                                    </span>
+                                                {% endif %}
+                                            </h6>
 
-                                    <span class="badge bg-danger"
-                                          data-i18n="notifications.overdue">
-                                        Overdue
-                                    </span>
+                                            <p class="text-muted mb-2">
+                                                {{ notification.message }}
+                                            </p>
 
-                                {% elif notification.notification_type == 'utility_reminder' %}
+                                        </div>
 
-                                    <span class="badge bg-info text-dark"
-                                          data-i18n="notifications.utility_reading">
-                                        Water & Electricity Reading
-                                    </span>
+                                        <small class="text-muted text-nowrap notification-time flex-shrink-0">
+                                            <i class="bi bi-clock me-1"></i>
+                                            {{ notification.created_at | cambodia_time('%d %b %Y, %I:%M %p') }}
+                                        </small>
 
-                                {% elif notification.notification_type == 'water_reminder' %}
+                                    </div>
 
-                                    <span class="badge bg-info text-dark"
-                                          data-i18n="notifications.water_reading">
-                                        Water Reading
-                                    </span>
 
-                                {% elif notification.notification_type == 'electricity_reminder' %}
+                                    <!-- Notification Actions -->
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
 
-                                    <span class="badge bg-warning text-dark"
-                                          data-i18n="notifications.electricity_reading">
-                                        Electricity Reading
-                                    </span>
+                                        {% if notification.notification_type == 'payment_due' %}
 
-                                {% else %}
-
-                                    <span class="badge bg-secondary"
-                                          data-i18n="notifications.general">
-                                        General
-                                    </span>
-
-                                {% endif %}
-
-                                {% if notification.related_url %}
-                                    <a href="{{ notification.related_url }}"
-                                       class="btn btn-sm btn-outline-primary"
-                                       data-i18n="notifications.view_details">
-                                        View Details
-                                    </a>
-                                {% endif %}
-
-                                {% if not notification.is_read %}
-
-                                    <form method="POST"
-                                          action="{{ url_for('notification.mark_read', notification_id=notification.notification_id) }}">
-
-                                        <input type="hidden"
-                                               name="csrf_token"
-                                               value="{{ csrf_token() }}">
-
-                                        <button type="submit"
-                                                class="btn btn-sm btn-light border">
-                                            <i class="bi bi-check2 me-1"></i>
-                                            <span data-i18n="notifications.mark_as_read">
-                                                Mark as read
+                                            <span class="badge bg-warning text-dark"
+                                                  data-i18n="notifications.payment_due">
+                                                Payment Due
                                             </span>
-                                        </button>
 
-                                    </form>
+                                        {% elif notification.notification_type == 'overdue' %}
 
-                                {% else %}
+                                            <span class="badge bg-danger"
+                                                  data-i18n="notifications.overdue">
+                                                Overdue
+                                            </span>
 
-                                    <span class="text-success small">
-                                        <i class="bi bi-check-circle-fill me-1"></i>
-                                        <span data-i18n="notifications.read">
-                                            Read
-                                        </span>
-                                    </span>
+                                        {% elif notification.notification_type == 'utility_reminder' %}
 
-                                {% endif %}
+                                            <span class="badge bg-info text-dark"
+                                                  data-i18n="notifications.utility_reading">
+                                                Water & Electricity Reading
+                                            </span>
+
+                                        {% elif notification.notification_type == 'water_reminder' %}
+
+                                            <span class="badge bg-info text-dark"
+                                                  data-i18n="notifications.water_reading">
+                                                Water Reading
+                                            </span>
+
+                                        {% elif notification.notification_type == 'electricity_reminder' %}
+
+                                            <span class="badge bg-warning text-dark"
+                                                  data-i18n="notifications.electricity_reading">
+                                                Electricity Reading
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="badge bg-secondary"
+                                                  data-i18n="notifications.general">
+                                                General
+                                            </span>
+
+                                        {% endif %}
+
+
+                                        {% if notification.related_url %}
+                                            <a href="{{ notification.related_url }}"
+                                               class="btn btn-sm btn-outline-primary"
+                                               data-i18n="notifications.view_details">
+                                                View Details
+                                            </a>
+                                        {% endif %}
+
+
+                                        {% if not notification.is_read %}
+
+                                            <form method="POST"
+                                                  action="{{ url_for('notification.mark_read', notification_id=notification.notification_id) }}">
+
+                                                <input type="hidden"
+                                                       name="csrf_token"
+                                                       value="{{ csrf_token() }}">
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-light border">
+                                                    <i class="bi bi-check2 me-1"></i>
+                                                    <span data-i18n="notifications.mark_as_read">
+                                                        Mark as read
+                                                    </span>
+                                                </button>
+
+                                            </form>
+
+                                        {% else %}
+
+                                            <span class="text-success small">
+                                                <i class="bi bi-check-circle-fill me-1"></i>
+                                                <span data-i18n="notifications.read">
+                                                    Read
+                                                </span>
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </div>
 
                             </div>
 
                         </div>
 
-                    </div>
+                        {% endfor %}
+
+                    {% else %}
+
+                        <!-- Empty State -->
+                        <div class="text-center py-5">
+
+                            <div class="mb-3">
+                                <i class="bi bi-bell-slash text-muted"
+                                   style="font-size: 3rem;"></i>
+                            </div>
+
+                            <h5 class="fw-bold"
+                                data-i18n="notifications.no_notifications">
+                                No notifications yet
+                            </h5>
+
+                            <p class="text-muted mb-0"
+                               data-i18n="notifications.all_caught_up">
+                                You're all caught up. New notifications will appear here.
+                            </p>
+
+                        </div>
+
+                    {% endif %}
 
                 </div>
-
-                {% endfor %}
-
-            {% else %}
-
-                <!-- Empty State -->
-                <div class="text-center py-5">
-
-                    <div class="mb-3">
-                        <i class="bi bi-bell-slash text-muted"
-                           style="font-size: 3rem;"></i>
-                    </div>
-
-                    <h5 class="fw-bold"
-                        data-i18n="notifications.no_notifications">
-                        No notifications yet
-                    </h5>
-
-                    <p class="text-muted mb-0"
-                       data-i18n="notifications.all_caught_up">
-                        You're all caught up. New notifications will appear here.
-                    </p>
-
-                </div>
-
-            {% endif %}
+            </div>
 
         </div>
+
+
+        <!-- Notification Summary -->
+        <div class="col-12 col-xl-3 order-1 order-xl-2">
+
+            <div class="row g-3">
+
+                <!-- Total Notifications -->
+                <div class="col-6 col-xl-12">
+
+                    <div class="card shadow-sm total-card h-100">
+
+                        <div class="card-body d-flex align-items-center gap-3">
+
+                            <div class="notification-summary-icon total-icon flex-shrink-0">
+                                <i class="bi bi-bell"></i>
+                            </div>
+
+                            <div class="min-w-0">
+                                <div class="text-muted small"
+                                     data-i18n="notifications.total_notifications">
+                                    Total Notifications
+                                </div>
+
+                                <h4 class="fw-bold mb-0">
+                                    {{ notifications|length }}
+                                </h4>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- Unread Notifications -->
+                <div class="col-6 col-xl-12">
+
+                    <div class="card shadow-sm unread-card h-100">
+
+                        <div class="card-body d-flex align-items-center gap-3">
+
+                            <div class="notification-summary-icon unread-icon flex-shrink-0">
+                                <i class="bi bi-envelope"></i>
+                            </div>
+
+                            <div class="min-w-0">
+                                <div class="text-muted small"
+                                     data-i18n="notifications.unread_notifications">
+                                    Unread Notifications
+                                </div>
+
+                                <h4 class="fw-bold mb-0">
+                                    {{ unread_count }}
+                                </h4>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
 
 </div>

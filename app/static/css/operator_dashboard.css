@@ -1,0 +1,245 @@
+
+/* =========================================
+   OPERATOR DASHBOARD GRID
+========================================= */
+
+.operator-dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+}
+
+/* Prevent dashboard children from overflowing */
+.operator-dashboard-grid > * {
+    min-width: 0;
+    margin-bottom: 0 !important;
+}
+
+/* Dashboard Header */
+.dashboard-header-grid {
+    grid-column: 1 / -1;
+}
+
+/* =========================================
+   DESKTOP LAYOUT
+========================================= */
+
+.dashboard-room-status,
+.dashboard-payment-overview {
+    grid-column: span 3;
+}
+
+.dashboard-checkins,
+.dashboard-checkouts,
+.dashboard-reminders {
+    grid-column: span 2;
+}
+
+.dashboard-financial {
+    grid-column: 1 / -1;
+}
+
+.dashboard-recent-bookings,
+.dashboard-recent-payments {
+    grid-column: span 3;
+}
+
+/* =========================================
+   ROOM STATUS GRID
+========================================= */
+
+.dashboard-room-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.dashboard-room-grid > div {
+    min-width: 0;
+    min-height: 85px;
+    padding: 10px !important;
+}
+
+.dashboard-room-grid h3 {
+    font-size: 1.25rem !important;
+    margin-bottom: 2px !important;
+}
+
+.dashboard-room-grid small {
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   PAYMENT OVERVIEW GRID
+========================================= */
+
+.dashboard-payment-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.dashboard-payment-grid > div {
+    min-width: 0;
+    min-height: 80px;
+    padding: 10px !important;
+}
+
+.dashboard-payment-grid h3 {
+    font-size: 1.2rem !important;
+    margin-bottom: 2px !important;
+}
+
+.dashboard-payment-grid small {
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   TABLET LAYOUT
+========================================= */
+
+@media (max-width: 1199.98px) {
+
+    .operator-dashboard-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .dashboard-header-grid,
+    .dashboard-room-status,
+    .dashboard-payment-overview,
+    .dashboard-reminders,
+    .dashboard-financial {
+        grid-column: 1 / -1;
+    }
+
+    .dashboard-checkins,
+    .dashboard-checkouts,
+    .dashboard-recent-bookings,
+    .dashboard-recent-payments {
+        grid-column: span 1;
+    }
+
+}
+
+/* =========================================
+   MOBILE LAYOUT
+========================================= */
+
+@media (max-width: 767.98px) {
+
+    .operator-dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .dashboard-header-grid,
+    .dashboard-room-status,
+    .dashboard-payment-overview,
+    .dashboard-checkins,
+    .dashboard-checkouts,
+    .dashboard-reminders,
+    .dashboard-financial,
+    .dashboard-recent-bookings,
+    .dashboard-recent-payments {
+        grid-column: 1 / -1;
+    }
+
+    /* Room Status: 2 columns */
+    .dashboard-room-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .dashboard-room-grid > div {
+        min-height: 70px;
+        padding: 8px !important;
+    }
+
+    .dashboard-room-grid h3 {
+        font-size: 1.1rem !important;
+    }
+
+    .dashboard-room-grid small {
+        font-size: 0.7rem;
+    }
+
+    /* Payment Overview: 2 columns */
+    .dashboard-payment-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .dashboard-payment-grid > div {
+        min-height: 68px;
+        padding: 8px !important;
+    }
+
+    .dashboard-payment-grid > div:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .dashboard-payment-grid h3 {
+        font-size: 1.05rem !important;
+    }
+
+    .dashboard-payment-grid small {
+        font-size: 0.7rem;
+    }
+
+    /* Dashboard Header */
+    .dashboard-header-grid {
+        align-items: stretch !important;
+    }
+
+    .dashboard-header-grid form {
+        width: 100%;
+    }
+
+    .dashboard-header-grid form > div {
+        width: 100%;
+    }
+
+    .dashboard-header-grid select {
+        width: 100%;
+    }
+
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 380px) {
+
+    .operator-dashboard-grid {
+        gap: 12px;
+    }
+
+    .dashboard-room-grid,
+    .dashboard-payment-grid {
+        gap: 8px;
+    }
+
+    .dashboard-room-grid > div,
+    .dashboard-payment-grid > div {
+        padding: 7px !important;
+    }
+
+    .dashboard-room-grid h3 {
+        font-size: 1rem !important;
+    }
+
+    .dashboard-payment-grid h3 {
+        font-size: 0.95rem !important;
+    }
+
+    .operator-dashboard-card .card-header,
+    .operator-dashboard-card .card-body {
+        padding: 12px;
+    }
+
+}

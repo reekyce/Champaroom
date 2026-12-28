@@ -46,7 +46,7 @@
             <div class="row align-items-center g-4">
 
                 <!-- LEFT: PROFILE PICTURE AND IDENTITY -->
-                <div class="col-md-6">
+                <div class="col-12 col-md-6">
 
                     <div class="d-flex align-items-center gap-3">
 
@@ -114,7 +114,7 @@
                 </div>
 
                 <!-- RIGHT: ACCOUNT DETAILS -->
-                <div class="col-md-6">
+                <div class="col-12 col-md-6">
 
                     <div class="d-flex flex-column gap-3">
 
@@ -180,7 +180,7 @@
     <div class="row g-4 align-items-stretch">
 
         <!-- PERSONAL INFORMATION -->
-        <div class="col-lg-7">
+        <div class="col-12 col-xl-7">
 
             <div class="profile-section-card h-100">
 
@@ -211,7 +211,8 @@
 
                     <div class="row g-3">
 
-                        <div class="col-md-6">
+                        <!-- FIRST NAME -->
+                        <div class="col-12 col-md-6">
                             <label for="first_name" class="form-label">
                                 <span data-i18n="my_profile.first_name">First Name</span>
                                 <span class="required">*</span>
@@ -227,7 +228,8 @@
                                    required>
                         </div>
 
-                        <div class="col-md-6">
+                        <!-- LAST NAME -->
+                        <div class="col-12 col-md-6">
                             <label for="last_name" class="form-label">
                                 <span data-i18n="my_profile.last_name">Last Name</span>
                                 <span class="required">*</span>
@@ -243,7 +245,8 @@
                                    required>
                         </div>
 
-                        <div class="col-md-6">
+                        <!-- USERNAME -->
+                        <div class="col-12 col-md-6">
                             <label for="username" class="form-label">
                                 <span data-i18n="my_profile.username">Username</span>
                                 <span class="required">*</span>
@@ -259,7 +262,8 @@
                                    required>
                         </div>
 
-                        <div class="col-md-6">
+                        <!-- EMAIL -->
+                        <div class="col-12 col-md-6">
                             <label for="email" class="form-label">
                                 <span data-i18n="my_profile.email_address">Email Address</span>
                                 <span class="required">*</span>
@@ -275,7 +279,8 @@
                                    required>
                         </div>
 
-                        <div class="col-md-6">
+                        <!-- PHONE NUMBER -->
+                        <div class="col-12 col-md-6">
                             <label for="phone_number" class="form-label"
                                    data-i18n="my_profile.phone_number">
                                 Phone Number
@@ -290,7 +295,8 @@
                                    autocomplete="tel">
                         </div>
 
-                        <div class="col-md-6">
+                        <!-- GENDER -->
+                        <div class="col-12 col-md-6">
                             <label for="gender" class="form-label"
                                    data-i18n="my_profile.gender">
                                 Gender
@@ -333,7 +339,8 @@
                             </select>
                         </div>
 
-                        <div class="col-md-6">
+                        <!-- ACCOUNT ROLE -->
+                        <div class="col-12 col-md-6">
                             <label for="account_role" class="form-label"
                                    data-i18n="my_profile.account_role">
                                 Account Role
@@ -351,7 +358,8 @@
                             </small>
                         </div>
 
-                        <div class="col-md-6">
+                        <!-- JOINED DATE -->
+                        <div class="col-12 col-md-6">
                             <label for="joined_date" class="form-label"
                                    data-i18n="my_profile.joined_date">
                                 Joined Date
@@ -366,6 +374,7 @@
 
                     </div>
 
+                    <!-- FORM ACTIONS -->
                     <div class="profile-form-actions">
 
                         <button type="reset"
@@ -386,7 +395,7 @@
         </div>
 
         <!-- CHANGE PASSWORD -->
-        <div class="col-lg-5">
+        <div class="col-12 col-xl-5">
 
             <div class="profile-section-card password-section h-100">
 
@@ -415,7 +424,8 @@
 
                     <div class="row g-3">
 
-                        <div class="col-12">
+                        <!-- CURRENT PASSWORD -->
+                        <div class="col-12 col-md-4 col-xl-12">
                             <label for="current_password" class="form-label">
                                 <span data-i18n="my_profile.current_password">Current Password</span>
                                 <span class="required">*</span>
@@ -438,7 +448,8 @@
                             </div>
                         </div>
 
-                        <div class="col-12">
+                        <!-- NEW PASSWORD -->
+                        <div class="col-12 col-md-4 col-xl-12">
                             <label for="new_password" class="form-label">
                                 <span data-i18n="my_profile.new_password">New Password</span>
                                 <span class="required">*</span>
@@ -467,7 +478,8 @@
                             </small>
                         </div>
 
-                        <div class="col-12">
+                        <!-- CONFIRM PASSWORD -->
+                        <div class="col-12 col-md-4 col-xl-12">
                             <label for="confirm_password" class="form-label">
                                 <span data-i18n="my_profile.confirm_password">Confirm New Password</span>
                                 <span class="required">*</span>
@@ -493,11 +505,13 @@
 
                     </div>
 
+                    <!-- PASSWORD MATCH MESSAGE -->
                     <div id="passwordMatchMessage"
                          class="password-match-message"
                          aria-live="polite">
                     </div>
 
+                    <!-- PASSWORD ACTION -->
                     <div class="profile-form-actions">
                         <button type="submit"
                                 class="btn btn-profile-save">
